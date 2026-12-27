@@ -875,7 +875,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.28-tutorial-once-training';
+const BUILD_VERSION='v2026.12.28-grip-hand-front';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -3152,6 +3152,16 @@ function animeArmPolygon(skin,rect,pose,bodyCut){
   ];
   return pts.map(([x,y])=>[r.x+x*r.size,r.y+y*r.size]);
 }
+// 手のパーツだけを切り分ける（2026-12-28 本人指示「手のパーツをわけて前面にだすとか」）。
+// 腕全体を武器の前に出すと銃身まで隠れるため、拳の周りだけを楕円で切り取り、
+// 武器を描いた後に重ねる。拳がグリップを巻き込む前後関係になる。
+function clipAnimeHand(c,skin,rect,pose){
+  const r=rect||ANIME_HITBOX_RECT;
+  const hand=animeHandPos(skin,r,pose);
+  c.beginPath();
+  c.ellipse(hand.x-r.size*0.038,hand.y-r.size*0.008,r.size*0.050,r.size*0.056,-0.18,0,7); // 手位置データは指先基準なので拳中心へ寄せる
+  c.clip();
+}
 function clipAnimeArm(c,skin,rect,pose,bodyCut){
   const r=rect||ANIME_HITBOX_RECT;
   const pts=animeArmPolygon(skin,r,pose,bodyCut);
@@ -3171,7 +3181,9 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
   const r=rect||ANIME_HITBOX_RECT;
   const sx=col*ANIME_FRAME,sy=row*ANIME_FRAME;
   c.save();
-  if(layer)clipAnimeArm(c,skin,r,p,layer==='body');
+  // 手前レイヤーは武器の揺れ・反動（wx,wy）に追従させ、グリップから離れないようにする
+  if(layer==='hand'){c.translate(p.wx||0,p.wy||0);clipAnimeHand(c,skin,r,p);}
+  else if(layer)clipAnimeArm(c,skin,r,p,layer==='body');
   if(layer==='far'){c.translate(-r.size*0.014,r.size*0.012);try{c.filter='brightness(0.72) saturate(0.85)';}catch(e){}}
   // ダッシュ残像（本体より先に、薄く後ろへ）。配信用は残像なし（2026-12-26 本人指示）
   if(p.ghost>0.15&&!(mode==='spectate'&&streamMode)){
@@ -3304,11 +3316,11 @@ function weaponGripPoint(skin){
       sora_raygun:[3.0, 12.2],kon_wa_pistol:[0.1, 8.0],xmas_snowman:[2,13.8],aurora_post:[0,8.3]};
     return g[skin.img]||[0,10];
   }
-  return [5.5,5.5];
+  return [5.5,7.6]; // 描画武器グリップ矩形(2,3,7,9.5)の中心
 }
 // 追加イラストキャラが武器を持っているように描く（2026-12-26 本人指示
 // 「キャラに武器をもたせるようにして」「今のままだと張り付けたみたい」）。
-// 奥の手→袖→接触影→武器→手前の指、の順で前後関係を作り、
+// 奥の腕→手前の腕→接触影→武器→手のパーツ（前面）、の順で前後関係を作り、
 // グリップ中心を手位置データに合わせる。丸キャラ・アニメ描画は対象外。
 function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   const p=pose||idleAnimePose(performance.now()/1000);
@@ -3325,11 +3337,49 @@ function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   const grip=weaponGripPoint(weaponSkin);
   c.save();c.shadowColor='rgba(8,6,20,.40)';
   c.shadowBlur=3*(r.size/74);c.shadowOffsetX=1.1*(r.size/74);c.shadowOffsetY=1.8*(r.size/74);
+  // 手位置データは指先基準のため、グリップ中心を拳中心（左へ0.038・上へ0.008）へ合わせる
   drawAnimatedWeapon(c,weaponSkin,charSkin.dark||'#0d6e96',p,
-    hand.x-grip[0]*wsc+((charSkin.img==='img_silver'?4:(charSkin.img==='img_magical'||charSkin.img==='img_aurora')?2:0)*(r.size/74)),hand.y-grip[1]*wsc,scaleMul); // 拳が体に近い2体だけ銃身後端が顔に被らないよう前へ
+    hand.x-r.size*0.038-grip[0]*wsc+((charSkin.img==='img_silver'?4:(charSkin.img==='img_magical'||charSkin.img==='img_aurora')?2:0)*(r.size/74)),hand.y-r.size*0.008-grip[1]*wsc,scaleMul); // 拳が体に近い2体だけ銃身後端が顔に被らないよう前へ
   c.restore();
+  // 手のパーツだけを分けて武器の前面に出す（拳がグリップを握る形）
+  drawAnimeIllust(c,charSkin,0,p,r,'hand');
   // 顔は武器より前に出して常に見えるようにする
   drawAnimeFace(c,charSkin,p,r);
+}
+// 丸キャラ・アニメキャラ用: 腕を武器の後ろ、手（拳）パーツをグリップの前面に分けて描く
+// （2026-12-28 本人指示「銃もっと握ってる感だせない？」「手のパーツをわけて前面にだすとか」）。
+// 武器の位置は従来どおりで、グリップ中心に拳を重ねて指の溝を入れる。
+function drawHeldWeaponWithHand(c,charSkin,weaponSkin,gripColor,pose,baseX,baseY,scaleMul,bodyColor,bodyDark){
+  const p=pose||idleAnimePose(performance.now()/1000);
+  const wsc=weaponScaleFor(weaponSkin)*(scaleMul||1);
+  const grip=weaponGripPoint(weaponSkin);
+  const ox=baseX+p.wx,oy=baseY+p.wy;
+  const gx=ox+(grip[0]*Math.cos(p.wrot)-grip[1]*Math.sin(p.wrot))*wsc;
+  const gy=oy+(grip[0]*Math.sin(p.wrot)+grip[1]*Math.cos(p.wrot))*wsc;
+  // 腕（武器の後ろ。肩からグリップへ、肘を少し落とす）
+  c.save();c.lineCap='round';
+  const sx=charSkin.anime?8:7,sy=charSkin.anime?1:0;
+  const ex=(sx+gx)/2-1,ey=(sy+gy)/2+3.2;
+  for(const [w,col] of [[8.8,bodyDark||'#0d6e96'],[6.6,bodyColor||charSkin.color||'#22c8f5']]){
+    c.strokeStyle=col;c.lineWidth=w;
+    c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(ex,ey,gx,gy);c.stroke();
+  }
+  c.restore();
+  drawAnimatedWeapon(c,weaponSkin,gripColor,p,baseX,baseY,scaleMul);
+  // 手のパーツ（前面）: 拳＋親指＋指の溝。グリップの下端だけ下に覗く大きさ
+  c.save();c.translate(gx,gy);c.rotate(p.wrot-0.12);
+  const handCol=charSkin.anime?'#ffe2cf':(charSkin.accent||'#ffe259');
+  const groove=charSkin.anime?'rgba(120,72,52,.55)':'rgba(0,0,0,.35)';
+  c.fillStyle='rgba(0,0,0,.25)';
+  c.beginPath();c.ellipse(0.9,1.4,4.6,4.1,0,0,7);c.fill();
+  c.fillStyle=handCol;c.strokeStyle='rgba(0,0,0,.38)';c.lineWidth=1.2;
+  c.beginPath();c.ellipse(-3.5,-2.7,2.3,1.6,-0.6,0,7);c.fill();c.stroke(); // 親指
+  c.beginPath();c.ellipse(0,0,4.6,4.2,0,0,7);c.fill();c.stroke(); // 拳
+  c.strokeStyle=groove;c.lineWidth=1.1;c.lineCap='round';
+  for(const fy of [-1.9,0,1.9]){ // 指の溝（グリップを巻く向き）
+    c.beginPath();c.moveTo(-3.4,fy-0.5);c.quadraticCurveTo(0.4,fy+0.8,3.6,fy-0.4);c.stroke();
+  }
+  c.restore();
 }
 function skinRarity(item){
   if(!item)return '';
@@ -11872,11 +11922,6 @@ function drawFighter(f){
     const hand=animeHandPos(charSkin,null,pose);
     ctx.save();ctx.translate(hand.x,hand.y);ctx.scale(1/pose.sx,1/pose.sy);ctx.translate(-hand.x,-hand.y);
     drawIllustHeldWeapon(ctx,charSkin,skinItem('weapon',f.skinWeapon),pose,null,74/60);
-    if(false){
-    // 握った手（指）を銃のグリップの上に重ねて、持っているように見せる
-    ctx.fillStyle='#f2d7c4';ctx.beginPath();
-    ctx.ellipse(hand.x+pose.wx,hand.y+pose.wy,aim?2.9:3.0,aim?2.5:2.6,0,0,7);ctx.fill();if(aim){ctx.strokeStyle='rgba(120,72,52,.55)';ctx.lineWidth=.7;for(const fy of[-1.2,0,1.2]){ctx.beginPath();ctx.moveTo(hand.x+pose.wx-2.2,hand.y+pose.wy+fy);ctx.lineTo(hand.x+pose.wx+2.2,hand.y+pose.wy+fy);ctx.stroke();}}
-    }
     ctx.restore();
     ctx.restore();
   }else if(charSkin.anime){
@@ -11995,8 +12040,8 @@ function drawFighter(f){
   }
   // gun（武器スキン。イラスト版は上で手元に描画済み）
   if(!charSkin.img){
-    drawAnimatedWeapon(ctx,skinItem('weapon',f.skinWeapon),bodyDark,pose,
-      charSkin.anime?9:8,charSkin.anime?3:0,1.12);
+    drawHeldWeaponWithHand(ctx,charSkin,skinItem('weapon',f.skinWeapon),bodyDark,pose,
+      charSkin.anime?9:8,charSkin.anime?3:0,1.12,bodyColor,bodyDark);
   }
   ctx.restore();
   // 開幕無敵中はシールドの輪郭を表示（判定と同じ大きさ）
@@ -13449,10 +13494,6 @@ function drawPreviewChar(c,x,y,scale,combo){
       c.fillStyle=cs.color||'#888';c.beginPath();c.ellipse(0,-6,15,24,0,0,7);c.fill();
     }
     if(!combo.hideWeapon)drawIllustHeldWeapon(c,cs,ws,previewPose,ANIME_PREVIEW_RECT,1.35);
-    if(false){ const phand=animeHandPos(cs,ANIME_PREVIEW_RECT,previewPose); const paim=animeAimPose(cs);
-    c.fillStyle='#f2d7c4';c.beginPath();
-    c.ellipse(phand.x+previewPose.wx,phand.y+previewPose.wy,paim?4.2:4.6,paim?3.6:4.0,0,0,7);c.fill();if(paim){c.strokeStyle='rgba(120,72,52,.55)';c.lineWidth=.9;for(const fy of[-1.7,0,1.7]){c.beginPath();c.moveTo(phand.x+previewPose.wx-3.2,phand.y+previewPose.wy+fy);c.lineTo(phand.x+previewPose.wx+3.2,phand.y+previewPose.wy+fy);c.stroke();}}
-    }
     c.restore();
   }else if(cs.anime){
     drawAnimeCharacter(c,cs,1,3);
@@ -13485,7 +13526,7 @@ function drawPreviewChar(c,x,y,scale,combo){
   drawCharHat(c,cs,1);
   }
   if(!cs.img&&!combo.hideWeapon){
-    drawAnimatedWeapon(c,ws,cs.dark||'#0d6e96',previewPose,cs.anime?9:8,cs.anime?3:0,1.12);
+    drawHeldWeaponWithHand(c,cs,ws,cs.dark||'#0d6e96',previewPose,cs.anime?9:8,cs.anime?3:0,1.12,cs.color,cs.dark);
   }
   c.restore();
 }
