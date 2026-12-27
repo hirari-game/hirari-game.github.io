@@ -875,7 +875,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.28-settings-only-links';
+const BUILD_VERSION='v2026.12.28-online-first-shot';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -6827,6 +6827,7 @@ function onlineApplyFighter(f,st,isSelf){
   f.crouch=st.crouch;f.slideT=st.slideT;f.dashT=st.dashT;f.strafeT=st.strafeT;
   f.fastFall=st.fastFall;f.wallSliding=st.wallSliding;f.dashStock=st.dashStock;
   f.counterCd=st.counterCd;f.counterT=st.counterT; // animはローカルで進める（受信ごとの巻き戻し防止）
+  if(isFinite(st.shootCd))f.shootCd=st.shootCd; // 相手の次弾表示も権威側に合わせる
   if(st.counterT>0)f.counterFxT=Math.max(f.counterFxT||0,st.counterT+0.2); // 相手の輪も判定窓より少し長く見せる
   return {x:tx,y:ty,vx:st.vx,vy:st.vy,ground:st.ground,at:performance.now()};
 }
@@ -6938,6 +6939,11 @@ function onlineApplySnapshot(snap){
     // スナップさせない（初期位置に戻らないバグの本体）。
     const s1=p1.score,s2=p2.score;
     resetPositions();p1.score=s1;p2.score=s2;
+    // resetPositionsはshootCdを1.2へ戻すので、カウント中のスナップショットごとに
+    // 開幕クールダウンが巻き戻り、GO直後の予測で撃てなくなっていた。
+    // 位置は初期位置に固定しつつ、クールダウンだけ権威側の値を使う。
+    if(snap.p1&&isFinite(snap.p1.shootCd))p1.shootCd=snap.p1.shootCd;
+    if(snap.p2&&isFinite(snap.p2.shootCd))p2.shootCd=snap.p2.shootCd;
     t1={x:p1.x,y:p1.y,vx:0,vy:0,ground:p1.ground,at:performance.now()};
     t2={x:p2.x,y:p2.y,vx:0,vy:0,ground:p2.ground,at:performance.now()};
     tSelf=online.role==='host'?t1:t2;
@@ -14178,6 +14184,10 @@ function simStep(rawDt,now){
   shake=Math.max(0,shake-fxVal(46,62)*dt);
 
   if(roundState==='count'&&mode==='online'&&(online.role==='guest'||online.serverAuth)){
+    // 開幕クールダウンはカウント中に減らす（オフラインと同じ）。ここで減らさないと
+    // GO直後に予測でも撃てず、最初の弾が1.2秒遅れて出る。
+    p1.shootCd=Math.max(0,p1.shootCd-dt);
+    p2.shootCd=Math.max(0,p2.shootCd-dt);
     onlineGuestInterpolate(dt);onlineGuestCorrect(dt);
   }else if(roundState==='count'){
     p1.shootCd=Math.max(0,p1.shootCd-dt);
