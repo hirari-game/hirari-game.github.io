@@ -849,7 +849,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.27-champion-trail';
+const BUILD_VERSION='v2026.12.27-counter-split-fix';
 const W=960,H=540; // 画面（キャンバス）の大きさ
 const WORLD_W=1240,WORLD_CX=WORLD_W/2; // ステージ（ワールド）の横幅。画面より広く、カメラを引いて全体を見渡す
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -5676,7 +5676,7 @@ function onlineSnapshot(){
       bullets:bullets.map(b=>({id:b.id,x:Math.round(b.x),y:Math.round(b.y),
         vx:Math.round(b.vx),vy:Math.round(b.vy),owner:b.owner===p1?0:1,
         speed:Math.round(b.speed||Math.hypot(b.vx,b.vy)),age:+b.age.toFixed(2),
-        countered:!!b.countered}))};
+        countered:!!b.countered,counterSplit:!!(b.counterSplit||b.countered)}))};
   }
   // コンパクト形式: キー名を削って約615B→約260B。TCPリレーの詰まりを減らす
   return {t:'s',q:++online.seq,a:Math.round(online.ackT),k:online.ackSeq,e:online.epoch,m:currentMap.id,
@@ -5686,7 +5686,7 @@ function onlineSnapshot(){
     p:[onlineFighterArr(p1),onlineSnapshotP2Arr()],sk:[skinIdxArr(p1),skinIdxArr(p2)],
     b:bullets.map(b=>[b.id,Math.round(b.x),Math.round(b.y),Math.round(b.vx),Math.round(b.vy),
       b.owner===p1?0:1,Math.round(b.speed||Math.hypot(b.vx,b.vy)),Math.round(b.age*100),
-      b.countered?1:0])};
+      b.countered?1:0,(b.counterSplit||b.countered)?1:0])};
 }
 function onlineExpandSnapshot(msg){
   if(msg.t!=='s')return msg;
@@ -5695,7 +5695,7 @@ function onlineExpandSnapshot(msg){
     fightAge:msg.r[3]/100,winner:msg.r[4],shake:msg.r[5],slowmo:(msg.r[6]||0)/100,
     p1:onlineFighterFromArr(msg.p[0]),p2:onlineFighterFromArr(msg.p[1]),skins:msg.sk,
     bullets:(msg.b||[]).map(a=>({id:a[0],x:a[1],y:a[2],vx:a[3],vy:a[4],owner:a[5],
-      speed:a[6],age:a[7]/100,countered:!!a[8]}))};
+      speed:a[6],age:a[7]/100,countered:!!a[8],counterSplit:a[9]===undefined?!!a[8]:!!a[9]}))};
 }
 function onlineApplyFighter(f,st,isSelf){
   if(!st)return;
@@ -5910,6 +5910,7 @@ function onlineApplySnapshot(snap){
     }
     b.tx=bs.x+bs.vx*bAge;b.ty=bs.y+bs.vy*bAge;b.vx=bs.vx;b.vy=bs.vy;b.tAt=performance.now();
     b.owner=newOwner;b.speed=bs.speed;b.age=bs.age;b.countered=bs.countered;
+    b.counterSplit=bs.counterSplit===undefined?!!bs.countered:!!bs.counterSplit;
     next.push(b);
   }
   // 予測で出した自弾は、ホストの弾が届くまで残す（消えて後ろから出直すのを防ぐ）
@@ -8705,7 +8706,10 @@ function tryCounterBullet(b,f,foe){
   const tx=foe.x+foe.w/2,ty=foe.y+foe.h/2;
   const ang=Math.atan2(ty-b.y,tx-b.x);
   const returnSpeed=Math.min(880,speed*1.25+60); // ジャストで返した分、返しも速い（避けられる上限内）
-  const split=!b.counterSplit;
+  // 分割は最初のカウンター1回だけ。counterSplitはオンライン同期で
+  // 落ちることがあるため、countered済みの弾も二度と割れないようにする
+  // （落ちた状態で返し合うと2発→4発に増えるバグになる）。
+  const split=!b.counterSplit&&!b.countered;
   const spread=split?0.14:0; // 上下に分かれる角度（約8度ずつ）
   b.owner=f; b.countered=true; b.counterSplit=true; b.grazed=false; b.harmlessTo=null; b.life=1.8; b.speed=returnSpeed;
   b.vx=Math.cos(ang-spread)*returnSpeed; b.vy=Math.sin(ang-spread)*returnSpeed;
@@ -13051,7 +13055,7 @@ window.OneHitArena={
     p1:{name:p1.name,score:p1.score,x:p1.x,y:p1.y,vx:p1.vx,vy:p1.vy,alive:p1.alive,jumpCount:p1.jumpCount,wallJumpCount:p1.wallJumpCount,dashStock:p1.dashStock,crouch:p1.crouch,slideT:p1.slideT,ground:p1.ground,fastFall:p1.fastFall,momentumT:p1.momentumT,strafeT:p1.strafeT,strafeCount:p1.strafeCount,dashReverseCount:p1.dashReverseCount||0,dashReverseWindowT:+(p1.dashReverseWindowT||0).toFixed(2),counterCd:p1.counterCd,counterT:p1.counterT,counterFxT:p1.counterFxT||0,counterCount:p1.counterCount,jumpBuf:+p1.jumpBuf.toFixed(2),dashBuf:+p1.dashBuf.toFixed(2),shootBuf:+p1.shootBuf.toFixed(2),strafeBufT:+p1.strafeBufT.toFixed(2)},
     p2:{name:p2.name,score:p2.score,x:p2.x,y:p2.y,vx:p2.vx,vy:p2.vy,alive:p2.alive,jumpCount:p2.jumpCount,wallJumpCount:p2.wallJumpCount,dashStock:p2.dashStock,crouch:p2.crouch,slideT:p2.slideT,ground:p2.ground,fastFall:p2.fastFall,momentumT:p2.momentumT,strafeT:p2.strafeT,strafeCount:p2.strafeCount,dashReverseCount:p2.dashReverseCount||0,dashReverseWindowT:+(p2.dashReverseWindowT||0).toFixed(2),counterCd:p2.counterCd,counterT:p2.counterT,counterFxT:p2.counterFxT||0,counterCount:p2.counterCount,jumpBuf:+p2.jumpBuf.toFixed(2),dashBuf:+p2.dashBuf.toFixed(2),shootBuf:+p2.shootBuf.toFixed(2),strafeBufT:+p2.strafeBufT.toFixed(2)},
     bulletSpeed:currentBulletSpeed(),
-    bullets:bullets.map(b=>({id:b.id,x:b.x,y:b.y,vx:b.vx,vy:b.vy,speed:b.speed||Math.hypot(b.vx,b.vy),age:b.age,grazed:b.grazed,harmlessTo:b.harmlessTo?b.harmlessTo.name:null,countered:!!b.countered})),
+    bullets:bullets.map(b=>({id:b.id,x:b.x,y:b.y,vx:b.vx,vy:b.vy,speed:b.speed||Math.hypot(b.vx,b.vy),age:b.age,grazed:b.grazed,harmlessTo:b.harmlessTo?b.harmlessTo.name:null,countered:!!b.countered,counterSplit:!!(b.counterSplit||b.countered)})),
     hitbox:{bulletCoreRadius:BULLET_CORE_RADIUS,p1:fighterHitbox(p1),p2:fighterHitbox(p2)},
     counter:{window:COUNTER_WINDOW,radius:COUNTER_RADIUS,cooldown:COUNTER_COOLDOWN,inputBuffer:COUNTER_INPUT_BUFFER,p1Cd:+p1.counterCd.toFixed(2),p2Cd:+p2.counterCd.toFixed(2),p1T:+p1.counterT.toFixed(2),p2T:+p2.counterT.toFixed(2),p1Buf:+p1.counterBufT.toFixed(2),p2Buf:+p2.counterBufT.toFixed(2)},
     slowmo,frameError,training,fightAge}),
