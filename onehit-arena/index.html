@@ -479,7 +479,7 @@
 
     <div id="accountPanel" class="hidden">
       <h2 id="accountTitle">ONE SHOT アカウント</h2>
-      <p id="accountIntro">登録しなくても「ゲスト」としてそのまま遊べるよ。名前＋パスワードで登録・ログインすると、コイン・スキン・レベル・レートがアカウントに保存されて、端末が変わっても引き継げる。パスワードはサーバーでハッシュ化して保存する（平文では保存しない）。</p>
+      <p id="accountIntro">登録しなくても「あなた」としてそのまま遊べるよ。名前＋パスワードで登録・ログインすると、コイン・スキン・レベル・レートがアカウントに保存されて、端末が変わっても引き継げる。パスワードはサーバーでハッシュ化して保存する（平文では保存しない）。</p>
       <div><input id="accountName" maxlength="16" placeholder="名前（3〜16文字）" autocomplete="username"></div>
       <div><input id="accountPassword" type="password" maxlength="72" placeholder="パスワード（6文字以上）" autocomplete="current-password"></div>
       <div id="accountChangePassword" class="hidden">
@@ -511,7 +511,7 @@
       </div>
       <div id="lobbyMain">
         <div class="lobbyCard">
-          <div id="lobbyProfileName">ゲスト</div>
+          <div id="lobbyProfileName">あなた</div>
           <div id="lobbyLevel">プレイヤーLv1</div>
           <div id="lobbyRank">ランク ブロンズ 1000</div>
           <div id="lobbyBpLevel">バトルパス 未解放（準備中）</div>
@@ -823,7 +823,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.27-guest-play';
+const BUILD_VERSION='v2026.12.27-you-display';
 const W=960,H=540; // 画面（キャンバス）の大きさ
 const WORLD_W=1240,WORLD_CX=WORLD_W/2; // ステージ（ワールド）の横幅。画面より広く、カメラを引いて全体を見渡す
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -2468,7 +2468,7 @@ async function accountFetch(path,opts){
   if(!res.ok)throw new Error(data.error||('通信エラー '+res.status));
   return data;
 }
-function myDisplayName(){ return accountName||'ゲスト'; }
+function myDisplayName(){ return accountName||'あなた'; }
 function cleanDisplayName(v){ return (typeof v==='string'&&/^[\p{L}\p{N}_-]{3,16}$/u.test(v))?v:'ゲスト'; }
 function accountSyncUi(){
   const el=document.getElementById('lobbyAccountName');
@@ -2480,7 +2480,7 @@ function accountSyncUi(){
   const btn=document.getElementById('lobbyAccountBtn');
   if(btn)btn.textContent=accountName?('アカウント: '+accountName):'アカウント登録（任意）';
   const pn=document.getElementById('lobbyProfileName');
-  if(pn)pn.textContent=accountName||'ゲスト';
+  if(pn)pn.textContent=accountName||'あなた';
   if(typeof refreshLobby==='function')refreshLobby();
 }
 async function accountAfterAuth(data){
@@ -12259,8 +12259,8 @@ function refreshLobby(){
   });
   drawLobbyPreview();
 }
-// 初回フロー（2026-12-27 本人指示「アカウンとなしでもできるようにしよう」「ゲストにする名前を」）
-// 登録なしでも「ゲスト」としてロビーに入り、CPU戦をすぐ遊べる。
+// 初回フロー（2026-12-27 本人指示「アカウンとなしでもできるようにしよう」「あなたをプレイヤーの名前にして」）
+// 登録なしでも「あなた」としてロビーに入り、CPU戦をすぐ遊べる。
 // アカウント登録・事前登録は任意で、ロビーの導線と試合後の案内ボタンからいつでもできる。
 // 配信用 ?stream=1 と devアカウントの挙動は従来どおり。
 let onboardingActive=false,onboardingStep=null;
@@ -12303,7 +12303,7 @@ function onboardingAdvance(){
   if(onboardingActive)onboardingFinish(true);
 }
 function startInitialFlow(){
-  openLobby(); // ゲストのままロビーへ。登録は任意導線から
+  openLobby(); // 「あなた」のままロビーへ。登録は任意導線から
 }
 function openLobby(){
   lobbyOpen=true;
@@ -12669,7 +12669,7 @@ try{
     applyVolumeSetting();
     startSpectate(true);
   }else{
-    startInitialFlow(); // 起動したらゲストのままロビーから始まる（登録は任意）
+    startInitialFlow(); // 起動したら「あなた」のままロビーから始まる（登録は任意）
   }
 }catch(e){ try{ startInitialFlow(); }catch(e2){ try{ openLobby(); }catch(e3){} } }
 scheduleFrame();
