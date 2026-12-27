@@ -292,7 +292,8 @@
   #lobbyModes #trainCountRow .smallBtn { font-size:11px; padding:5px 8px; white-space:nowrap; }
   #lobbyModes #trainProgressWrap { grid-column:1/-1; width:100%; margin:0; }
   #lobbyModes #trainStatus { grid-column:1/-1; min-height:0; font-size:10px; }
-  #lobbyFoot { flex-wrap:nowrap; }
+  /* nowrapだとボタンが左右にはみ出して端のボタンが押せなくなるため折り返す */
+  #lobbyFoot { flex-wrap:wrap; }
   #lobbyFoot .smallBtn { min-height:32px; padding:4px 14px; white-space:nowrap; }
   #lobbyHead h2 { font-size:19px; }
   .lobbyPill { font-size:11px; padding:3px 10px; }
@@ -890,7 +891,43 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.27-settings-terms-fullscreen';
+const BUILD_VERSION='v2026.12.27-tap-guard';
+// ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
+// 誤反応しないようにして」） ----------
+// ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
+// パネルが開閉すると、指の下には別のボタンが現れる。環境によっては同じ
+// タップの click がその「裏／下に現れた別ボタン」に当たって誤反応する
+// （閉じるを押したつもりがロビーのボタンも押される、等）。
+// そこで pointerdown の当たった先を覚え、同じタップの click が
+// 「pointerdown と違う操作要素」に当たったら、その click を捨てる。
+// 同じ要素への click は通す（click だけで反応するボタン・入力・リンク用）。
+// キーボード操作の click（detail=0）も通す。マルチタッチは pointerId ごと。
+(function(){
+  const SEL='button,a,input,select,textarea,summary,.touch,[role="button"]';
+  const taps=new Map(); // pointerId -> {el,x,y,t}
+  const controlOf=e=>(e.target&&e.target.closest)?e.target.closest(SEL):null;
+  addEventListener('pointerdown',e=>{
+    taps.set(e.pointerId,{el:controlOf(e),x:e.clientX,y:e.clientY,t:performance.now()});
+    if(taps.size>12){ const k=taps.keys().next().value; taps.delete(k); }
+  },true);
+  addEventListener('click',e=>{
+    if(e.detail===0)return; // キーボード（Enter/Space）の click は正規の操作
+    const now=performance.now();
+    let rec=(e.pointerId!==undefined)?taps.get(e.pointerId):null;
+    if(!rec){ // pointerId の無い click 向け: 近くで直近の pointerdown を探す
+      let best=null,bd=1e9;
+      for(const r of taps.values()){
+        if(now-r.t>1500)continue;
+        const d=Math.hypot(e.clientX-r.x,e.clientY-r.y);
+        if(d<bd){bd=d;best=r;}
+      }
+      if(best&&bd<80)rec=best;
+    }
+    if(!rec||now-rec.t>3000)return;
+    const el=controlOf(e);
+    if(el&&el!==rec.el){ e.preventDefault();e.stopPropagation(); }
+  },true);
+})();
 let recordMode=false,recordAuto=false,recordAutoT=0; // 録画用: ゆっくり動くボット＋固定カメラ（素材用）
 const W=960,H=540; // 画面（キャンバス）の大きさ
 const WORLD_W=1240,WORLD_CX=WORLD_W/2; // ステージ（ワールド）の横幅。画面より広く、カメラを引いて全体を見渡す
@@ -4120,10 +4157,14 @@ applyLayout(settings.layout);
 function bindOnlineTap(id,fn){
   const el=document.getElementById(id);
   if(!el)return;
-  let lastAt=-1000; // ページ表示直後の初回タップも通す
+  let lastAt=-1000,lastPointerAt=-10000; // ページ表示直後の初回タップも通す
   const handler=e=>{
     const now=performance.now();
-    if(now-lastAt<600)return;
+    // 1タップ＝1反応: pointerdownで反応済みの同じタップのclickは捨てる
+    // （長押しして離しても二重に反応しない。clickだけの環境は通す）
+    if(e&&e.type==='click'&&e.detail!==0&&now-lastPointerAt<3000)return;
+    if(e&&e.type==='pointerdown')lastPointerAt=now;
+    if(now-lastAt<100)return;
     lastAt=now;
     if(e&&e.preventDefault)e.preventDefault();
     try{ playSfx('ui'); }catch(err){}
@@ -8100,11 +8141,13 @@ function onlineGuestPredict(dt){
 
 // clickだけでなくpointerdownでも開始する（タッチ環境でclickが潰れる場合の保険）。
 // 二重発火は時刻ガードで防ぐ。
-let lastStartTap=0;
+let lastStartTap=0,lastStartPointerAt=-10000;
 function onStartTap(e){
   if(e)e.preventDefault();
   const now=performance.now();
-  if(now-lastStartTap<600)return;
+  if(e&&e.type==='click'&&e.detail!==0&&now-lastStartPointerAt<3000)return;
+  if(e&&e.type==='pointerdown')lastStartPointerAt=now;
+  if(now-lastStartTap<100)return;
   lastStartTap=now;
   fit();
   startMatch();
@@ -12908,9 +12951,12 @@ document.querySelectorAll('.diffBtn').forEach(btn=>{
   });
 });
 document.querySelectorAll('.trainCountBtn').forEach(btn=>{
-  let lastAt=-1000;
+  let lastAt=-1000,lastPointerAt=-10000;
   const handler=e=>{
-    const now=performance.now();if(now-lastAt<600)return;lastAt=now;
+    const now=performance.now();
+    if(e&&e.type==='click'&&e.detail!==0&&now-lastPointerAt<3000)return;
+    if(e&&e.type==='pointerdown')lastPointerAt=now;
+    if(now-lastAt<100)return;lastAt=now;
     e.preventDefault();if(training)return;
     settings.trainMatches=Number(btn.dataset.count)===1000?1000:100;
     storageSet(SETTINGS_KEY,settings);
@@ -12919,9 +12965,12 @@ document.querySelectorAll('.trainCountBtn').forEach(btn=>{
   btn.addEventListener('pointerdown',handler);
   btn.addEventListener('click',handler);
 });
-{ let lastAt=-1000;
+{ let lastAt=-1000,lastPointerAt=-10000;
   const handler=async e=>{
-    const now=performance.now();if(now-lastAt<600)return;lastAt=now;
+    const now=performance.now();
+    if(e&&e.type==='click'&&e.detail!==0&&now-lastPointerAt<3000)return;
+    if(e&&e.type==='pointerdown')lastPointerAt=now;
+    if(now-lastAt<100)return;lastAt=now;
     e.preventDefault();if(training)return;
     await trainChampion(settings.trainMatches);
   };
@@ -12934,10 +12983,14 @@ document.getElementById('trainStopBtn').addEventListener('pointerdown',e=>{
 });
 function bindTitleTap(id,fn){
   const el=document.getElementById(id);if(!el)return;
-  let lastAt=-1000;
+  let lastAt=-1000,lastPointerAt=-10000;
   const handler=e=>{
     const now=performance.now();
-    if(now-lastAt<600)return;
+    // 1タップ＝1反応: pointerdownで反応済みの同じタップのclickは捨てる
+    // （長押しして離しても二重に反応しない。clickだけの環境は通す）
+    if(e&&e.type==='click'&&e.detail!==0&&now-lastPointerAt<3000)return;
+    if(e&&e.type==='pointerdown')lastPointerAt=now;
+    if(now-lastAt<100)return;
     lastAt=now;
     if(e&&e.preventDefault)e.preventDefault();
     fn(e);
