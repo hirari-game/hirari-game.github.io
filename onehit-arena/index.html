@@ -875,7 +875,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.28-online-first-shot';
+const BUILD_VERSION='v2026.12.28-tutorial-once-training';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -6363,22 +6363,25 @@ function startPractice(fromFirstLaunch){
   fightAge=2; // 開幕無敵の輪を出さず、すぐ練習できる
   roundState='fight';roundTimer=0;
   practiceStats={dummyHits:0,deaths:0,turretShots:0,techniques:{}};
-  tutorialStep=0;tutorialFirstLaunch=!!fromFirstLaunch;tutorialDoneT=0;
+  // チュートリアルは最初だけ（2026-12-28 本人指示）。終わったあとは訓練場。
+  const doTutorial=!!fromFirstLaunch||!settings.tutorialDone;
+  tutorialStep=doTutorial?0:-1;tutorialFirstLaunch=!!fromFirstLaunch;tutorialDoneT=0;
   tutorialBaseCounter=p1.counterCount;
-  practiceTurretOn=false; // まずルールだけ。装置はカウンターの番で出す
-  practiceTurretT=1.6;practiceClearBullets=false;
+  practiceTurretOn=!doTutorial; // チュートリアル中はまずルールだけ。訓練場では装置オン
+  practiceTurretT=doTutorial?1.6:1.2;practiceClearBullets=false;
   resetPracticeDelayQueue();applyPracticeDelaySetting();
   practiceLastTech={name:'訓練場',how:'自由に動いて技を出そう。真ん中の装置の弾はジャストカウンターで返せる',t:0};
   practicePrev=practiceSnapshot();
   document.getElementById('overlay').classList.add('hidden');
   const stopBtn=document.getElementById('stopBtn');
-  stopBtn.textContent='スキップ';
+  stopBtn.textContent=doTutorial?'スキップ':'ロビーへ';
   stopBtn.classList.remove('hidden');
   const turretBtn=document.getElementById('practiceTurretBtn');
   turretBtn.textContent='練習装置：'+(practiceTurretOn?'オン':'オフ');
-  turretBtn.classList.add('hidden'); // チュートリアル中は余計なボタンを出さない
-  document.getElementById('practiceDelayBtn').classList.add('hidden');
-  document.getElementById('practiceCenterControls').classList.add('hidden');
+  // チュートリアル中は余計なボタンを出さない。訓練場では出す
+  turretBtn.classList.toggle('hidden',doTutorial);
+  document.getElementById('practiceDelayBtn').classList.toggle('hidden',doTutorial);
+  document.getElementById('practiceCenterControls').classList.toggle('hidden',doTutorial);
   updateBgm();
 }
 // チュートリアル進行（ルール→カウンター→おわり、それだけ）
@@ -6399,19 +6402,25 @@ function updateTutorial(dt){
     if(tutorialDoneT<=0)finishTutorial();
   }
 }
-function finishTutorial(){
-  const first=tutorialFirstLaunch;
+function enterFreePractice(){ // チュートリアル終了後はそのまま訓練場（自由練習）
   tutorialStep=-1;tutorialFirstLaunch=false;
   settings.tutorialDone=true;storageSet(SETTINGS_KEY,settings);
-  if(first){ stopToTitle();return; } // 一番最初は終わったらロビーへ
-  // ロビーから来た場合はそのまま自由練習に移る
-  practiceTurretOn=true;practiceTurretT=1.2;
+  practiceTurretOn=true;practiceTurretT=1.2;practiceClearBullets=true;
   practiceLastTech={name:'訓練場',how:'自由に動いて技を出そう。真ん中の装置の弾はジャストカウンターで返せる',t:0};
-  const stopBtn=document.getElementById('stopBtn');stopBtn.textContent='ロビーへ';
+  const stopBtn=document.getElementById('stopBtn');
+  stopBtn.textContent='ロビーへ';stopBtn.classList.remove('hidden');
   const turretBtn=document.getElementById('practiceTurretBtn');
   turretBtn.textContent='練習装置：オン';turretBtn.classList.remove('hidden');
   document.getElementById('practiceDelayBtn').classList.remove('hidden');
   document.getElementById('practiceCenterControls').classList.remove('hidden');
+  if(typeof syncPracticeButtonLabel==='function')syncPracticeButtonLabel();
+}
+function finishTutorial(){
+  enterFreePractice(); // 一番最初でもロビーへ戻らず訓練場にする（2026-12-28 本人指示）
+}
+function skipTutorial(){
+  if(tutorialStep<0)return;
+  enterFreePractice(); // スキップしても次回は出さず、そのまま訓練場
 }
 function updatePracticeTurret(dt){
   if(!practiceTurretOn){ practiceTurretT=Math.max(practiceTurretT,0.8);return; }
@@ -13173,7 +13182,9 @@ document.getElementById('mapSelect').addEventListener('change',e=>{
 });
 document.getElementById('stopBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();
-  if(mode==='online')onlineLeave();else stopToTitle();
+  if(mode==='online')onlineLeave();
+  else if(mode==='practice'&&tutorialStep>=0)skipTutorial();
+  else stopToTitle();
 });
 document.getElementById('rematchBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();rematchFromEnd();
@@ -13860,7 +13871,18 @@ function drawLobbyPreview(){
   }
   drawPreviewChar(c,charX,charY,charScale,combo);
 }
+function syncPracticeButtonLabel(){
+  const btn=document.getElementById('lobbyPracticeBtn');if(!btn)return;
+  const state=settings.tutorialDone?'training':'tutorial';
+  if(btn.dataset.practiceLabel===state)return;
+  btn.dataset.practiceLabel=state;
+  btn.innerHTML=settings.tutorialDone
+    ?'訓練場<small>キャラコン練習</small>'
+    :'チュートリアル<small>ルールとカウンターだけ</small>';
+  if(typeof applyLanguageToDom==='function')applyLanguageToDom(btn);
+}
 function refreshLobby(){
+  syncPracticeButtonLabel();
   const r=loadRating();
   const rankEl=document.getElementById('lobbyRank');
   if(rankEl)rankEl.textContent=rankText(r);
