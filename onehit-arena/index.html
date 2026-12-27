@@ -184,8 +184,6 @@
   #lobbyMatchBar[data-mode="menu"] #onlineWaitCancelRow { display:flex; }
   #onlineWaitCancelBtn { font-size:13px; padding:6px 26px; border-color:#ff8a8a; background:rgba(255,90,90,.25); }
   #onlineJoinCode { width:130px; padding:5px 10px; font-size:14px; font-weight:bold; text-align:center; letter-spacing:.14em; text-transform:uppercase; color:#08122e; background:#fff; border:2px solid #8df5ff; border-radius:999px; }
-  #onlineManualText { width:96%; height:56px; margin-top:6px; padding:7px; font-size:10px; color:#08122e; background:#fff; border:2px solid #8df5ff; border-radius:10px; resize:none; }
-  #onlineManual p { font-size:11px; color:#cfdcff; line-height:1.4; }
   #settingsPanel { position:absolute; z-index:24; left:50%; top:50%; transform:translate(-50%,-50%); width:min(620px,96%); max-height:96%; overflow-y:auto; padding:14px 16px; text-align:center; color:#fff; background:#0a102c; border:2px solid rgba(141,245,255,.7); border-radius:18px; }
   #settingsPanel h2 { font-size:clamp(16px,2.6cqw,22px); margin-bottom:6px; }
   #settingsPanel h3 { font-size:13px; color:#ffe9a8; margin:10px 0 2px; }
@@ -594,16 +592,6 @@
         <div id="onlineWaitCancelRow">
           <button class="smallBtn" id="onlineWaitCancelBtn">キャンセル</button>
         </div>
-        <div id="onlineManual" class="hidden">
-          <p>手動コード交換: 1) ホストが「招待コードを作る」→相手へ送る　2) ゲストが貼って「返信コードを作る」→ホストへ送る　3) ホストが返信を貼って「接続する」</p>
-          <textarea id="onlineManualText" placeholder="ここにコードを貼る／作ったコードが出る"></textarea>
-          <div class="btnRow">
-            <button class="smallBtn" id="onlineManualHostBtn">招待コードを作る（ホスト）</button>
-            <button class="smallBtn" id="onlineManualGuestBtn">返信コードを作る（ゲスト）</button>
-            <button class="smallBtn" id="onlineManualConnectBtn">返信で接続する（ホスト）</button>
-            <button class="smallBtn" id="onlineManualCopyBtn">コードをコピー</button>
-          </div>
-        </div>
       </div>
       <div id="lobbyFoot">
         <button class="smallBtn" id="lobbyLockerBtn" style="border-color:#ffe259;background:rgba(255,226,89,.22)">スキン／ショップ</button>
@@ -612,7 +600,6 @@
         <button class="smallBtn" id="lobbySetPackBtn" style="border-color:#ffd23d;background:rgba(255,210,61,.25)">一式パック</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <button class="smallBtn" id="onlineBotBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.18)">日本サーバーボット</button>
-        <button class="smallBtn" id="onlineManualToggle">手動コード交換</button>
         <button class="smallBtn" id="lobbyFullscreenBtn">全画面</button>
         <a class="smallBtn" href="terms.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">利用規約</a>
         <a class="smallBtn" href="privacy.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">プライバシー</a>
@@ -891,7 +878,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.27-tap-guard';
+const BUILD_VERSION='v2026.12.27-no-manual-code';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -1796,6 +1783,13 @@ let currentLang=LANGS.includes(settings.lang)?settings.lang:detectedLang;
 try{ const q=new URLSearchParams(location.search).get('lang'); if(LANGS.includes(q))currentLang=q; }catch(e){}
 // [English, 한국어, 中文]。日本語が原文（キー）
 const I18N={
+"）。無料ブローカーが混んでいるか止まっているかもしれない。少し待ってね。":[") . The free broker may be busy or down. Wait a bit."," ). 무료 브로커가 혼잡하거나 멈췄을 수 있어요. 잠시 기다려 주세요.","）。免费中介可能拥堵或停止，请稍等。"],
+"）。Wi-Fi同士で試してね。":[") . Try Wi-Fi to Wi-Fi."," ). Wi-Fi끼리 시도해 주세요.","）。请尝试Wi-Fi之间连接。"],
+"）。もう一度押してね。":[") . Press again."," ). 다시 눌러 주세요.","）。请再按一次。"],
+"つながらなかったよ。コードが合っているか、相手が部屋を開いたままか確認して、もう一度「コードで参加」を押してね。スマホ回線同士は中継でもつながらない場合がある。Wi-Fi同士で試してね。":["Could not connect. Check the code and that the opponent keeps the room open, then press \"Join by Code\" again. Mobile-to-mobile may fail even via relay; try Wi-Fi.","연결되지 않았어요. 코드가 맞는지, 상대가 방을 열어 두었는지 확인하고 \"코드로 참가\"를 다시 눌러 주세요. 모바일끼리는 중계로도 안 될 수 있어요. Wi-Fi끼리 시도해 주세요.","连接失败。请确认代码正确且对方保持房间开启，再按一次“用代码加入”。手机网络之间即使中继也可能失败，请尝试Wi-Fi。"],
+"オンライン用ライブラリを読み込めなかったよ。ネット接続を確認してね。":["Could not load the online library. Check your connection.","온라인 라이브러리를 불러오지 못했어요. 연결을 확인해 주세요.","无法加载在线库，请检查网络。"],
+"回線の接続に失敗したよ。Wi-Fi同士で試してね。":["Connection failed. Try Wi-Fi to Wi-Fi.","연결에 실패했어요. Wi-Fi끼리 시도해 주세요.","连接失败，请尝试Wi-Fi之间连接。"],
+'スキン／ショップ':['Skins / Shop','스킨 / 상점','皮肤／商店'],
 '設定':['Settings','설정','设置'],'言語 / Language':['Language','언어','语言'],
 '音量':['Volume','음량','音量'],'音量（配信用）':['Volume (Stream)','음량 (방송용)','音量（直播）'],
 'BGM音量':['BGM Volume','BGM 음량','BGM音量'],'効果音音量':['SFX Volume','효과음 음량','音效音量'],
@@ -1831,11 +1825,6 @@ const I18N={
 'バトルパス 未解放（準備中）':['Battle Pass: Locked (coming soon)','배틀 패스 미개방 (준비 중)','战斗通行证 未开放（准备中）'],
 '鍛錬を止める':['Stop Training','훈련 멈추기','停止训练'],'オンライン対戦':['Online Battle','온라인 대전','在线对战'],
 'コードで参加':['Join by Code','코드로 참가','用代码加入'],'キャンセル':['Cancel','취소','取消'],
-'手動コード交換':['Manual Code Exchange','수동 코드 교환','手动交换代码'],
-'招待コードを作る（ホスト）':['Create Invite Code (Host)','초대 코드 만들기 (호스트)','创建邀请码（房主）'],
-'返信コードを作る（ゲスト）':['Create Reply Code (Guest)','답신 코드 만들기 (게스트)','创建回复码（客人）'],
-'返信で接続する（ホスト）':['Connect with Reply (Host)','답신으로 연결 (호스트)','用回复码连接（房主）'],
-'コードをコピー':['Copy Code','코드 복사','复制代码'],'スキン／ショップ':['Skins / Shop','스킨 / 상점','皮肤／商店'],
 '一式パック':['Full Set Pack','풀세트 팩','整套礼包'],'事前登録（特典）':['Pre-register (Bonus)','사전 등록 (특전)','预注册（奖励）'],
 '日本サーバーボット':['Japan Server Bot','일본 서버 봇','日本服务器机器人'],'規約':['Terms & Privacy','약관','条款'],'利用規約':['Terms','이용약관','使用条款'],
 'プライバシー':['Privacy','개인정보','隐私'],'プライバシーポリシー':['Privacy Policy','개인정보처리방침','隐私政策'],
@@ -1895,7 +1884,6 @@ const I18N={
 '新しいパスワード（6文字以上）':['New password (6+ chars)','새 비밀번호 (6자 이상)','新密码（6字以上）'],
 'メールアドレス':['Email address','이메일 주소','邮箱地址'],
 '相手のコード':["Opponent's code",'상대 코드','对方的代码'],
-'ここにコードを貼る／作ったコードが出る':['Paste code here / your code appears here','여기에 코드 붙여넣기 / 만든 코드 표시','在此粘贴代码／生成的代码显示在此'],
 '全画面表示の切り替え':['Toggle fullscreen','전체 화면 전환','切换全屏'],
 '配信用の音量調節を開く':['Open stream volume','방송용 음량 열기','打开直播音量'],
 '配信用の音量調節':['Stream volume','방송용 음량','直播音量'],
@@ -2133,10 +2121,6 @@ const I18N={
 "購入画面を開けなかった。":["Could not open the purchase screen.", "구매 화면을 열지 못했어요.", "无法打开购买界面。"],
 "購入できなかった。もう一度試してね。":["Purchase failed. Try again.", "구매하지 못했어요. 다시 시도해 주세요.", "购买失败，请重试。"],
 "広告なしが有効だよ。":["No Ads is active.", "광고 제거가 활성화됐어요.", "去广告已生效。"],
-"手動コード交換だよ。サーバーが使えない時の予備で、判定はホスト側になる。":["Manual code exchange. A backup when the server is unavailable; the host judges the match.", "수동 코드 교환이에요. 서버를 못 쓸 때의 예비로, 판정은 호스트가 합니다.", "手动交换代码。服务器不可用时的备用方式，由房主判定。"],
-"手動コード交換: 1) ホストが「招待コードを作る」→相手へ送る　2) ゲストが貼って「返信コードを作る」→ホストへ送る　3) ホストが返信を貼って「接続する」":["Manual code exchange: 1) Host creates an invite code and sends it  2) Guest pastes it and creates a reply code  3) Host pastes the reply and connects", "수동 코드 교환: 1) 호스트가 초대 코드를 만들어 전송  2) 게스트가 붙여넣고 답신 코드 생성  3) 호스트가 답신을 붙여넣고 연결", "手动交换代码：1）房主创建邀请码并发送 2）客人粘贴并创建回复码 3）房主粘贴回复并连接"],
-"コードをコピーしたよ。相手に送ってね。":["Code copied. Send it to your opponent.", "코드를 복사했어요. 상대에게 보내 주세요.", "代码已复制，请发给对方。"],
-"コピーできなかったよ。コードを長押しで選んでコピーしてね。":["Copy failed. Long-press the code to select and copy it.", "복사하지 못했어요. 코드를 길게 눌러 선택해 복사해 주세요.", "复制失败，请长按代码选择并复制。"],
 "まだ解放されていません":["Not unlocked yet", "아직 개방되지 않았습니다", "尚未开放"],
 "有料枠 解放済み":["Premium Unlocked", "유료 개방 완료", "付费档已开放"],
 "準備中":["Coming soon", "준비 중", "准备中"],
@@ -2228,25 +2212,12 @@ const I18N={
 "再戦を準備中…":["Preparing rematch…", "재대전 준비 중…", "再战准备中…"],
 "オンラインを出たよ。":["Left online mode.", "온라인에서 나왔어요.", "已退出在线模式。"],
 "コードは6文字だよ。相手の画面のコードをそのまま入れてね。":["Codes are 6 characters. Enter the code from your opponent's screen as-is.", "코드는 6자예요. 상대 화면의 코드를 그대로 입력해 주세요.", "代码为6位，请原样输入对方画面上的代码。"],
-"招待コードを作ってるよ…":["Creating invite code…", "초대 코드 만드는 중…", "正在创建邀请码…"],
-"招待コードを相手に送ってね。相手から返信コードが来たら、それを貼って「返信で接続する」を押してね。":["Send the invite code to your opponent. When their reply code arrives, paste it and press \"Connect with Reply\".", "초대 코드를 상대에게 보내 주세요. 답신 코드가 오면 붙여넣고 \"답신으로 연결\"을 눌러 주세요.", "把邀请码发给对方。收到回复码后粘贴并点击“用回复码连接”。"],
-"招待コードを作れなかったよ。このブラウザではWebRTCが使えないかもしれない。":["Could not create an invite code. WebRTC may be unavailable in this browser.", "초대 코드를 만들지 못했어요. 이 브라우저에서는 WebRTC를 못 쓸 수 있어요.", "无法创建邀请码，此浏览器可能不支持WebRTC。"],
-"招待コードが読めなかったよ。ホストのコードを全部貼ってね。":["Could not read the invite code. Paste the host's full code.", "초대 코드를 읽지 못했어요. 호스트 코드를 전부 붙여넣어 주세요.", "无法读取邀请码，请粘贴房主的完整代码。"],
-"返信コードを作ってるよ…":["Creating reply code…", "답신 코드 만드는 중…", "正在创建回复码…"],
-"返信コードをホストに送ってね。ホストが接続したら自動で始まるよ。この画面は開いたままにしてね。":["Send the reply code to the host. It starts automatically when the host connects. Keep this screen open.", "답신 코드를 호스트에게 보내 주세요. 호스트가 연결하면 자동으로 시작돼요. 이 화면은 열어 두세요.", "把回复码发给房主。房主连接后自动开始，请保持此画面打开。"],
-"返信コードを作れなかったよ。招待コードが合っているか確認してね。":["Could not create a reply code. Check the invite code.", "답신 코드를 만들지 못했어요. 초대 코드가 맞는지 확인해 주세요.", "无法创建回复码，请确认邀请码正确。"],
-"先に「招待コードを作る」でホストの招待コードを作ってね。":["First create a host invite code with \"Create Invite Code\".", "먼저 \"초대 코드 만들기\"로 호스트 초대 코드를 만들어 주세요.", "请先用“创建邀请码”生成房主邀请码。"],
-"返信コードが読めなかったよ。ゲストの返信を全部貼ってね。":["Could not read the reply code. Paste the guest's full reply.", "답신 코드를 읽지 못했어요. 게스트 답신을 전부 붙여넣어 주세요.", "无法读取回复码，请粘贴客人的完整回复。"],
 "接続してるよ…つながったら自動で始まるよ。":["Connecting… it starts automatically once connected.", "연결 중…연결되면 자동으로 시작돼요.", "正在连接…连接后自动开始。"],
-"つながらなかったよ。スマホ回線同士は中継でもつながらない場合がある。Wi-Fi同士か、下の手動コード交換も試してね。":["Could not connect. Mobile-to-mobile may fail even via relay. Try Wi-Fi or manual code exchange below.", "연결되지 않았어요. 모바일끼리는 중계로도 안 될 수 있어요. Wi-Fi끼리나 아래 수동 코드 교환을 시도해 주세요.", "连接失败。手机网络之间即使中继也可能失败，请尝试Wi-Fi或下方手动交换代码。"],
-"接続できなかったよ。返信コードが合っているか確認してね。":["Connection failed. Check the reply code.", "연결하지 못했어요. 답신 코드가 맞는지 확인해 주세요.", "连接失败，请确认回复码正确。"],
 "相手が来た！回線をつないでるよ…（中継経由だと少し時間がかかる）":["Opponent found! Connecting… (relay may take a while)", "상대가 왔어요! 연결 중…(중계 경유 시 시간이 걸릴 수 있어요)", "对手来了！正在连接…（中继可能稍慢）"],
 "相手の部屋は見つかった。回線をつないでるよ…（中継経由だと少し時間がかかる）":["Opponent room found. Connecting… (relay may take a while)", "상대 방을 찾았어요. 연결 중…(중계 경유 시 시간이 걸릴 수 있어요)", "已找到对方房间，正在连接…（中继可能稍慢）"],
-"回線の接続に失敗したよ。Wi-Fi同士で試すか、下の手動コード交換を使ってね。":["Connection failed. Try Wi-Fi to Wi-Fi or manual code exchange below.", "연결에 실패했어요. Wi-Fi끼리 시도하거나 아래 수동 코드 교환을 이용해 주세요.", "连接失败，请尝试Wi-Fi之间连接或下方手动交换代码。"],
 "相手が退出したよ。もう一度プライベートを押すか、コードで参加してね。":["Opponent left. Press Private again or join by code.", "상대가 나갔어요. 프라이빗을 다시 누르거나 코드로 참가해 주세요.", "对手已退出，请再按私人房间或用代码加入。"],
 "相手が来た！対戦を始めるよ。":["Opponent found! Starting the match.", "상대가 왔어요! 대전을 시작해요.", "对手来了！开始对战。"],
 "つながった！ホストの開始を待ってるよ。":["Connected! Waiting for the host to start.", "연결됐어요! 호스트 시작을 기다리는 중이에요.", "已连接！等待房主开始。"],
-"接続が切れたよ。Wi-Fi同士で試すか、手動コード交換を使ってね。スマホ回線同士はNATの壁でつながらない場合がある。":["Disconnected. Try Wi-Fi to Wi-Fi or manual code exchange. Mobile-to-mobile may be blocked by NAT.", "연결이 끊겼어요. Wi-Fi끼리 시도하거나 수동 코드 교환을 이용해 주세요. 모바일끼리는 NAT 때문에 안 될 수 있어요.", "连接已断开。请尝试Wi-Fi之间或手动交换代码。手机网络之间可能被NAT阻挡。"],
 "相手の接続が途中で切れたよ。部屋は開いたまま。同じコードでもう一度参加してもらってね。":["Opponent disconnected mid-match. The room stays open; have them rejoin with the same code.", "상대 연결이 중간에 끊겼어요. 방은 열린 채예요. 같은 코드로 다시 참가하게 해 주세요.", "对手中途断线。房间保持开启，请让对方用同一代码重新加入。"],
 "直接接続に切り替えたよ。":["Switched to direct connection.", "직접 연결로 전환했어요.", "已切换为直连。"],
 "直接接続できた！ホストの開始を待ってるよ。":["Direct connection established! Waiting for the host to start.", "직접 연결됐어요! 호스트 시작을 기다리는 중이에요.", "直连成功！等待房主开始。"],
@@ -2270,10 +2241,8 @@ const I18N={
 "部屋を作ってるよ…":["Creating room…", "방 만드는 중…", "正在创建房间…"],
 "サーバーが使えなかったので、P2P方式で部屋を作ってるよ…":["Server unavailable, creating a P2P room…", "서버를 못 써서 P2P 방식으로 방 만드는 중이에요…", "服务器不可用，正在创建P2P房间…"],
 "部屋を作ってるよ…（接続の準備中）":["Creating room… (preparing connection)", "방 만드는 중…(연결 준비 중)", "正在创建房间…（准备连接）"],
-"オンライン用ライブラリを読み込めなかったよ。ネット接続を確認するか、下の手動コード交換を使ってね。":["Could not load the online library. Check your connection or use manual code exchange below.", "온라인 라이브러리를 불러오지 못했어요. 연결을 확인하거나 아래 수동 코드 교환을 이용해 주세요.", "无法加载在线库，请检查网络或使用下方手动交换代码。"],
 "このコードを相手に伝えてね。相手が参加したら自動で始まるよ。部屋を作った側がホスト（青・左）で、マップは今の設定になる。":["Share this code with your opponent. It starts automatically when they join. The room creator is the host (blue, left) and the current map setting is used.", "이 코드를 상대에게 알려 주세요. 상대가 참가하면 자동 시작돼요. 방을 만든 쪽이 호스트(파랑·왼쪽)이고 맵은 현재 설정이에요.", "把代码告诉对方，对方加入后自动开始。建房者是房主（蓝·左），地图使用当前设置。"],
 "部屋がなかったので、P2P方式で探してるよ…":["Room not found on server, searching via P2P…", "방이 없어서 P2P 방식으로 찾는 중이에요…", "未找到房间，正在用P2P查找…"],
-"つながらなかったよ。コードが合っているか、相手が部屋を開いたままか確認して、もう一度「コードで参加」を押してね。スマホ回線同士は中継でもつながらない場合がある。Wi-Fi同士か、下の手動コード交換も試してね。":["Could not connect. Check the code and that the opponent keeps the room open, then press \"Join by Code\" again. Mobile-to-mobile may fail even via relay; try Wi-Fi or manual code exchange.", "연결되지 않았어요. 코드가 맞는지, 상대가 방을 열어 두었는지 확인하고 \"코드로 참가\"를 다시 눌러 주세요. 모바일끼리는 중계로도 안 될 수 있어요. Wi-Fi끼리나 수동 코드 교환도 시도해 주세요.", "连接失败。请确认代码正确且对方保持房间开启，再按“用代码加入”。手机网络之间即使中继也可能失败，请尝试Wi-Fi或手动交换代码。"],
 "ブローカーにつながった。相手の部屋を探してるよ…":["Connected to broker. Searching for the opponent room…", "브로커에 연결됐어요. 상대 방을 찾는 중이에요…", "已连接中介，正在查找对方房间…"],
 "部屋が見つからないよ。少し待って自動でもう一度探すね…":["Room not found. Waiting and searching again automatically…", "방을 찾지 못했어요. 잠시 후 자동으로 다시 찾을게요…", "未找到房间，稍后自动重试查找…"],
 "そのコードの部屋が見つからなかったよ。コードと、相手が部屋を開いたままかを確認してね。相手にもう一度「プライベート」を押してもらうと新しいコードになるよ。":["No room with that code. Check the code and that the opponent keeps the room open. If they press Private again, a new code is issued.", "그 코드의 방을 찾지 못했어요. 코드와 상대가 방을 열어 두었는지 확인해 주세요. 상대가 프라이빗을 다시 누르면 새 코드가 돼요.", "未找到该代码的房间。请确认代码且对方保持房间开启。对方再按私人房间会生成新代码。"],
@@ -2376,13 +2345,10 @@ const I18N={
 "円":[" yen", "엔", "日元"],
 "通信エラー":["Connection error", "통신 오류", "连接错误"],
 "エラーが出たよ（":["An error occurred (", "오류가 발생했어요 (", "发生错误（"],
-"）。もう一度押すか、手動コード交換を使ってね。":["). Press again or use manual code exchange.", " ). 다시 누르거나 수동 코드 교환을 이용해 주세요.", "）。请再按一次或使用手动交换代码。"],
 "相手の接続でエラーが出たよ（":["Opponent connection error (", "상대 연결 오류 (", "对方连接错误（"],
 "）。部屋は開いたまま。同じコードでもう一度参加してもらってね。":["). The room stays open; have them rejoin with the same code.", " ). 방은 열린 채예요. 같은 코드로 다시 참가하게 해 주세요.", "）。房间保持开启，请让对方用同一代码重新加入。"],
 "接続でエラーが出たよ（":["Connection error (", "연결 오류 (", "连接错误（"],
-"）。Wi-Fi同士で試すか、下の手動コード交換を使ってね。":["). Try Wi-Fi to Wi-Fi or manual code exchange below.", " ). Wi-Fi끼리 시도하거나 아래 수동 코드 교환을 이용해 주세요.", "）。请尝试Wi-Fi之间或下方手动交换代码。"],
 "部屋を作れなかったよ（":["Could not create the room (", "방을 만들지 못했어요 (", "无法创建房间（"],
-"）。無料ブローカーが混んでいるか止まっているかもしれない。少し待つか、下の手動コード交換を使ってね。":["). The free broker may be busy or down. Wait a bit or use manual code exchange below.", " ). 무료 브로커가 혼잡하거나 멈췄을 수 있어요. 잠시 기다리거나 아래 수동 코드 교환을 이용해 주세요.", "）。免费中介可能拥堵或停止，请稍等或使用下方手动交换代码。"],
 "ブローカーにつながらなかったよ。同じコードで自動でもう一度作るね…（":["Could not reach the broker. Recreating with the same code automatically… (", "브로커에 연결되지 않았어요. 같은 코드로 자동으로 다시 만들게요… (", "无法连接中介，将用同一代码自动重建…（"],
 "回目）":[")", "회째)", "次）"],
 "ブローカーとの接続が切れたので、同じコードでつなぎ直してるよ…":["Broker disconnected, reconnecting with the same code…", "브로커 연결이 끊겨 같은 코드로 다시 연결 중이에요…", "中介断开，正在用同一代码重连…"],
@@ -4171,10 +4137,10 @@ function bindOnlineTap(id,fn){
     try{
       const r=fn(e);
       if(r&&r.catch)r.catch(err=>{
-        try{ onlineOpenPanel('menu');onlineSetStatus('エラーが出たよ（'+(err&&err.message||err)+'）。もう一度押すか、手動コード交換を使ってね。',''); }catch(e2){}
+        try{ onlineOpenPanel('menu');onlineSetStatus('エラーが出たよ（'+(err&&err.message||err)+'）。もう一度押してね。',''); }catch(e2){}
       });
     }catch(err){
-      try{ onlineOpenPanel('menu');onlineSetStatus('エラーが出たよ（'+(err&&err.message||err)+'）。もう一度押すか、手動コード交換を使ってね。',''); }catch(e2){}
+      try{ onlineOpenPanel('menu');onlineSetStatus('エラーが出たよ（'+(err&&err.message||err)+'）。もう一度押してね。',''); }catch(e2){}
     }
   };
   el.addEventListener('pointerdown',handler);
@@ -4200,25 +4166,6 @@ bindOnlineTap('onlineWaitCancelBtn',()=>{ onlineLeave(); });
     if(e.key==='Enter'){ e.preventDefault();onlineJoinRoom(); }
     e.stopPropagation();
   }); }
-bindOnlineTap('onlineManualToggle',()=>{
-  onlineOpenPanel('menu');
-  document.getElementById('onlineManual').classList.toggle('hidden');
-  onlineSetStatus('手動コード交換だよ。サーバーが使えない時の予備で、判定はホスト側になる。','');
-});
-bindOnlineTap('onlineManualHostBtn',()=>onlineManualHost());
-bindOnlineTap('onlineManualGuestBtn',()=>onlineManualGuest());
-bindOnlineTap('onlineManualConnectBtn',()=>onlineManualConnect());
-bindOnlineTap('onlineManualCopyBtn',async()=>{
-  const ta=document.getElementById('onlineManualText');
-  ta.select();
-  try{ await navigator.clipboard.writeText(ta.value);
-    onlineSetStatus('コードをコピーしたよ。相手に送ってね。','');
-  }catch(err){
-    try{ document.execCommand('copy');
-      onlineSetStatus('コードをコピーしたよ。相手に送ってね。','');
-    }catch(e2){ onlineSetStatus('コピーできなかったよ。コードを長押しで選んでコピーしてね。',''); }
-  }
-});
 for(const c of LAYOUT_CONTROLS){
   const el=document.getElementById(c.id);
   if(!el)continue;
@@ -6555,19 +6502,17 @@ function backToTitleFromEnd(){
 // ---------- オンライン対戦 ----------
 // WebRTC P2P＋ルームコード。合図交換はPeerJSの無料公開ブローカー
 // （登録・課金なし。混雑・停止時はつながらないことがある）を使い、
-// ゲーム中の通信は2人のブラウザ同士で直接行う。ブローカーが使えない
-// 環境向けに、招待コード／返信コードを手で交換する予備も付ける。
+// ゲーム中の通信は2人のブラウザ同士で直接行う。
 // 同期はサーバー権威方式（クイック／ランク／プライベート／ボット）:
 // 両者とも入力だけを送り、物理・弾・死亡判定はCloudflare側が決める。
 // 自キャラは予測、相手は外挿補間で描く。サーバーが使えない時の
-// P2P／手動コード交換だけは従来のホスト権威フォールバックになる。
+// P2Pだけは従来のホスト権威フォールバックになる。
 // 運要素は入れない。スマホ回線同士はNATの壁でつながらない場合がある
 // 中継はPeerJS公開TURN＋（設定が済めば）自前Cloudflare TURN。
 // それでもスマホ回線同士はつながらない場合がある。Wi-Fi同士が成功しやすい。
 const ONLINE_PREFIX='onehit-arena-';
 // ICEサーバー: STUN複数＋PeerJS公開TURN（PeerJS既定の中継。登録不要で
 // PeerJS利用者向けに公開されているもの。混雑・停止時は効かないことがある）。
-// 手動コード交換でも同じものを使う（以前は手動だけSTUN1個で中継なしだった）。
 const ONLINE_ICE_SERVERS=[
   {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302',
          'stun:stun.cloudflare.com:3478']},
@@ -6609,7 +6554,7 @@ const online={role:null,peer:null,conn:null,pc:null,dc:null,ws:null,queueWs:null
   lastRemoteAt:0,lastSentAt:0,seq:0,inputSeq:0,lastSnapSeq:0,lastInputSeq:0,rtt:60,ackT:0,localInput:null,targets:null,prevScores:[0,0],prevBulletIds:new Set(),
   pendingEdges:null,prevLocalInput:null,counterSeq:0,lastCounterSeq:0,lastPingAt:0,sentCount:0,recvCount:0,peerLegacy:false,rttMin:9999,
   jitter:0,prevRttSample:0,lastSnapAt:0,snapGapCount:0,snapBurstCount:0,snapCount:0,hostOppOff:{x:0,y:0},
-  joinTimer:0,iceTimer:0,joinAttempt:0,reconnects:0,manualRole:null,manualConnected:false,
+  joinTimer:0,iceTimer:0,joinAttempt:0,reconnects:0,
   inputQueue:[],ackSeq:0,ackState:null,inputHistory:[],oppManeuver:0,oppPrevVel:null,epoch:0,selfOff:{x:0,y:0},
   rtcState:null,rtcTimer:0,rtcCapTimer:0,peerCap:false,rtcIceQueue:[],rtcStartedAt:0,connectMs:0,serverAuth:false};
 function onlineSelf(){ return online.role==='host'?p1:p2; }
@@ -6626,7 +6571,6 @@ function onlineSetPanelMode(mode){
   const bar=onlineEl('lobbyMatchBar'); if(!bar)return;
   bar.dataset.mode=mode||'menu';
   const t=onlineEl('lobbyMatchTitle'); if(t)t.textContent=ONLINE_PANEL_TITLES[bar.dataset.mode]||ONLINE_PANEL_TITLES.menu;
-  if(bar.dataset.mode!=='menu'){ const m=onlineEl('onlineManual'); if(m)m.classList.add('hidden'); }
 }
 function onlineOpenPanel(mode){
   // オンライン画面はなく、ロビーの中で待機状態を見せる
@@ -6660,7 +6604,7 @@ function onlineSend(obj){
   try{
     // 直接接続（WebRTC）が開いていればそちらを本命にする。サーバー経由は
     // 合図交換と、直接接続が切れた時のフォールバックとして残す。
-    if((online.transport==='direct'||online.transport==='manual')&&
+    if(online.transport==='direct'&&
        online.dc&&online.dc.readyState==='open'){ online.dc.send(JSON.stringify(obj)); online.sentCount++; return true; }
     if(online.ws&&online.ws.readyState===1){ online.ws.send(JSON.stringify(obj)); online.sentCount++; return true; }
     if(online.conn&&online.conn.open){ online.conn.send(obj); online.sentCount++; return true; }
@@ -6689,22 +6633,15 @@ function onlineCleanup(){
   try{ if(online.pc)online.pc.close(); }catch(e){}
   online.peer=null;online.conn=null;online.pc=null;online.dc=null;online.peerLegacy=false;online.rttMin=9999;
   online.connected=false;online.connecting=false;online.role=null;online.code='';online.serverAuth=false;
-  online.targets=null;online.manualRole=null;online.manualConnected=false;
+  online.targets=null;
   online.remoteInput={x:0,y:0,jump:false,jumpHeld:false,dash:false,shoot:false,counter:false};
 }
-function onlineFail(msg,showManual){
+function onlineFail(msg){
   const wasInMatch=(mode==='online');
   onlineCleanup();
   if(wasInMatch)stopToTitle();
   onlineOpenPanel('menu'); // 失敗時だけ再試行メニューを出す
-  if(showManual){
-    const m=onlineEl('onlineManual'); if(m)m.classList.remove('hidden');
-  }
   onlineSetStatus(msg,'');
-}
-function onlineShowManual(){
-  onlineSetPanelMode('menu');
-  const m=onlineEl('onlineManual'); if(m)m.classList.remove('hidden');
 }
 // 接続中の段階表示（ICEの状態を1秒ごとに見て伝える）
 function onlineWatchIce(conn,role){
@@ -6719,7 +6656,7 @@ function onlineWatchIce(conn,role){
                                   :'相手の部屋は見つかった。回線をつないでるよ…（中継経由だと少し時間がかかる）',
                       role==='host'?online.code:'');
     else if(st==='failed')
-      onlineSetStatus('回線の接続に失敗したよ。Wi-Fi同士で試すか、下の手動コード交換を使ってね。',
+      onlineSetStatus('回線の接続に失敗したよ。Wi-Fi同士で試してね。',
                       role==='host'?online.code:'');
   },1000);
 }
@@ -7197,7 +7134,7 @@ function onlineWireConn(conn,role){
   });
   conn.on('close',()=>{
     if(online.connected||mode==='online')
-      onlineFail('接続が切れたよ。Wi-Fi同士で試すか、手動コード交換を使ってね。スマホ回線同士はNATの壁でつながらない場合がある。',true);
+      onlineFail('接続が切れたよ。Wi-Fi同士で試してね。スマホ回線同士はNATの壁でつながらない場合がある。');
     else if(role==='host'&&online.peer&&!online.peer.destroyed){
       // 開始前に切れただけなら部屋は残す。同じコードで相手に再試行してもらえる。
       online.conn=null;clearInterval(online.iceTimer);online.iceTimer=0;
@@ -7210,7 +7147,7 @@ function onlineWireConn(conn,role){
       onlineSetStatus('相手の接続でエラーが出たよ（'+(err&&err.type||'unknown')+'）。部屋は開いたまま。同じコードでもう一度参加してもらってね。',online.code);
       return;
     }
-    onlineFail('接続でエラーが出たよ（'+(err&&err.type||'unknown')+'）。Wi-Fi同士で試すか、下の手動コード交換を使ってね。',true);
+    onlineFail('接続でエラーが出たよ（'+(err&&err.type||'unknown')+'）。Wi-Fi同士で試してね。');
   });
 }
 
@@ -7291,7 +7228,7 @@ function onlineWireDirectChannel(dc,role){
       return;
     }
     if(online.connected||mode==='online')
-      onlineFail('接続が切れたよ。もう一度プライベートを押すか、コードで参加してね。',true);
+      onlineFail('接続が切れたよ。もう一度プライベートを押すか、コードで参加してね。');
   };
   dc.onerror=()=>{};
 }
@@ -7446,7 +7383,7 @@ function onlineTryRelay(role,code){
         return; // 直接接続で対戦中。サーバー経由は合図交換用だったので問題ない
       }
       if(online.connected||mode==='online'){
-        onlineFail('サーバーとの接続が切れたよ。もう一度プライベートを押すか、コードで参加してね。',true);
+        onlineFail('サーバーとの接続が切れたよ。もう一度プライベートを押すか、コードで参加してね。');
       }else if(role==='host'){
         // 相手待ちの間にリレーが切れたら、同じコードでP2P部屋へ自動で切り替え
         onlineSetStatus('サーバーが切れたので、P2P方式の部屋に切り替えてるよ…',code);
@@ -7558,7 +7495,7 @@ function onlineMatchmake(ranked){
       }
     }
     if(online.gen===gen)
-      onlineFail('対戦部屋に入れなかったよ。もう一度マッチングを押してね。',true);
+      onlineFail('対戦部屋に入れなかったよ。もう一度マッチングを押してね。');
   };
   ws.onerror=()=>{ clearTimeout(timer);
     fail('マッチメイキングサーバーがまだ使えないみたい。プライベートを使ってね。'); };
@@ -7582,7 +7519,7 @@ function onlineBotMatch(){
   const timer=setTimeout(()=>{
     if(online.gen!==gen||mode==='online')return;
     try{ws.close();}catch(e){}
-    onlineFail('ボットサーバーにつながらなかったよ。少し待ってからもう一度押してね。',true);
+    onlineFail('ボットサーバーにつながらなかったよ。少し待ってからもう一度押してね。');
   },8000);
   ws.onmessage=e=>{
     let msg=null;
@@ -7593,12 +7530,12 @@ function onlineBotMatch(){
   };
   ws.onerror=()=>{ clearTimeout(timer);
     if(online.gen===gen&&mode!=='online')
-      onlineFail('ボットサーバーがまだ使えないみたい。少し待ってからもう一度押してね。',true); };
+      onlineFail('ボットサーバーがまだ使えないみたい。少し待ってからもう一度押してね。'); };
   ws.onclose=()=>{ clearTimeout(timer);
     if(online.ws!==ws)return;
     online.ws=null;
     if(online.gen===gen&&(online.connected||mode==='online'))
-      onlineFail('ボットサーバーとの接続が切れたよ。もう一度押してね。',true); };
+      onlineFail('ボットサーバーとの接続が切れたよ。もう一度押してね。'); };
 }
 let peerJsLoadPromise=null;
 function loadPeerJs(){
@@ -7653,7 +7590,7 @@ async function onlineCreateRoom(retry,keepCode,skipRelay){
   let PeerCtor,iceServers;
   try{ PeerCtor=await loadPeerJs();iceServers=await onlineIceServers(); }
   catch(e){
-    onlineFail('オンライン用ライブラリを読み込めなかったよ。ネット接続を確認するか、下の手動コード交換を使ってね。',true);
+    onlineFail('オンライン用ライブラリを読み込めなかったよ。ネット接続を確認してね。');
     return;
   }
   const code=keepCode||onlineMakeCode();online.code=code;
@@ -7677,7 +7614,7 @@ async function onlineCreateRoom(retry,keepCode,skipRelay){
       setTimeout(()=>{ if(online.peer===peer&&!online.connected)onlineCreateRoom(retry+1,code,true); },2500);
       return;
     }
-    onlineFail('部屋を作れなかったよ（'+(err&&err.type||'unknown')+'）。無料ブローカーが混んでいるか止まっているかもしれない。少し待つか、下の手動コード交換を使ってね。',true);
+    onlineFail('部屋を作れなかったよ（'+(err&&err.type||'unknown')+'）。無料ブローカーが混んでいるか止まっているかもしれない。少し待ってね。');
   });
   peer.on('disconnected',()=>{
     if(online.connected||mode==='online'||online.peer!==peer||peer.destroyed)return;
@@ -7717,14 +7654,14 @@ async function onlineJoinRoom(attempt,skipRelay){
   let PeerCtor,iceServers;
   try{ PeerCtor=await loadPeerJs();iceServers=await onlineIceServers(); }
   catch(e){
-    onlineFail('オンライン用ライブラリを読み込めなかったよ。ネット接続を確認するか、下の手動コード交換を使ってね。',true);
+    onlineFail('オンライン用ライブラリを読み込めなかったよ。ネット接続を確認してね。');
     return;
   }
   const peer=new PeerCtor({debug:0,config:{iceServers,sdpSemantics:'unified-plan'}});
   online.peer=peer;
   online.joinTimer=setTimeout(()=>{
     if(!online.connected)
-      onlineFail('つながらなかったよ。コードが合っているか、相手が部屋を開いたままか確認して、もう一度「コードで参加」を押してね。スマホ回線同士は中継でもつながらない場合がある。Wi-Fi同士か、下の手動コード交換も試してね。',true);
+      onlineFail('つながらなかったよ。コードが合っているか、相手が部屋を開いたままか確認して、もう一度「コードで参加」を押してね。スマホ回線同士は中継でもつながらない場合がある。Wi-Fi同士で試してね。');
   },30000);
   peer.on('open',()=>{
     onlineSetStatus('ブローカーにつながった。相手の部屋を探してるよ…','');
@@ -7747,14 +7684,14 @@ async function onlineJoinRoom(attempt,skipRelay){
         setTimeout(()=>{ if(!online.connected)onlineJoinRoom(attempt+1,true); },2500);
         return;
       }
-      onlineFail('そのコードの部屋が見つからなかったよ。コードと、相手が部屋を開いたままかを確認してね。相手にもう一度「プライベート」を押してもらうと新しいコードになるよ。',true);
+      onlineFail('そのコードの部屋が見つからなかったよ。コードと、相手が部屋を開いたままかを確認してね。相手にもう一度「プライベート」を押してもらうと新しいコードになるよ。');
     }else if(err&&['network','server-error','socket-error','socket-closed'].includes(err.type)
              &&attempt<2&&!online.connected){
       clearTimeout(online.joinTimer);
       onlineSetStatus('ブローカーにつながらなかったよ。自動でもう一度探すね…','');
       setTimeout(()=>{ if(!online.connected)onlineJoinRoom(attempt+1,true); },2500);
     }else if(!online.connected){
-      onlineFail('参加できなかったよ（'+(err&&err.type||'unknown')+'）。Wi-Fi同士で試すか、下の手動コード交換を使ってね。',true);
+      onlineFail('参加できなかったよ（'+(err&&err.type||'unknown')+'）。Wi-Fi同士で試してね。');
     }
   });
 }
@@ -7765,104 +7702,6 @@ function onlineLeave(){
   else { document.getElementById('overlay').classList.add('hidden');
     document.getElementById('lobbyMatchBar').classList.add('hidden');openLobby(); }
   onlineSetStatus('オンラインを出たよ。','');
-}
-// --- 手動コード交換（ブローカー不要の予備） ---
-function onlineEncodeSdp(obj){
-  const json=JSON.stringify(obj);
-  return 'OH1.'+btoa(unescape(encodeURIComponent(json)))
-    .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-}
-function onlineDecodeSdp(text){
-  const t=(text||'').trim();
-  if(!t.startsWith('OH1.'))throw new Error('bad code');
-  let b64=t.slice(4).replace(/-/g,'+').replace(/_/g,'/');
-  while(b64.length%4)b64+='=';
-  return JSON.parse(decodeURIComponent(escape(atob(b64))));
-}
-function onlineWaitIce(pc){
-  return new Promise(resolve=>{
-    if(pc.iceGatheringState==='complete'){ resolve();return; }
-    const timer=setTimeout(resolve,3500);
-    pc.addEventListener('icegatheringstatechange',()=>{
-      if(pc.iceGatheringState==='complete'){ clearTimeout(timer);resolve(); }
-    });
-  });
-}
-function onlineWireDataChannel(dc,role){
-  online.dc=dc;online.role=role;online.transport='manual';
-  dc.onopen=()=>{
-    online.connected=true;online.connecting=false;online.lastRemoteAt=performance.now();
-    if(role==='host'){
-      onlineSetStatus('相手が来た！対戦を始めるよ。','');
-      startOnlineMatch('host');
-      onlineSend({t:'hello',v:3,epoch:online.epoch,mapId:currentMap.id,rating:online.myRating||loadRating().rating,level:playerLevel(),name:myDisplayName(),ranked:online.ranked,skins:localSkinPayload()});
-      onlineSend(onlineSnapshot());
-    }else{
-      onlineSetStatus('つながった！ホストの開始を待ってるよ。','');
-      onlineSend({t:'ready',v:3,rating:online.myRating||loadRating().rating,level:playerLevel(),name:myDisplayName(),ranked:online.ranked,skins:localSkinPayload()});
-    }
-  };
-  dc.onmessage=e=>onlineOnData(e.data);
-  dc.onclose=()=>{
-    if(online.connected||mode==='online')
-      onlineFail('接続が切れたよ。Wi-Fi同士で試してね。スマホ回線同士はNATの壁でつながらない場合がある。');
-  };
-  dc.onerror=()=>{};
-}
-function onlineNewPeerConnection(role,iceServers){
-  const pc=new RTCPeerConnection({iceServers:iceServers||ONLINE_ICE_SERVERS});
-  online.pc=pc;
-  pc.onconnectionstatechange=()=>{
-    if((pc.connectionState==='failed'||pc.connectionState==='disconnected')&&!online.connected)
-      onlineFail('つながらなかったよ。スマホ回線同士はNATの壁でつながらない場合がある。Wi-Fi同士で試してね。');
-  };
-  if(role==='guest')pc.ondatachannel=e=>onlineWireDataChannel(e.channel,'guest');
-  return pc;
-}
-async function onlineManualHost(){
-  onlineCleanup();onlineOpenPanel('menu');online.connecting=true;online.role='host';online.manualRole='host';
-  onlineSetStatus('招待コードを作ってるよ…','');
-  try{
-    const pc=onlineNewPeerConnection('host',await onlineIceServers());
-    const dc=pc.createDataChannel('onehit',{ordered:false,maxRetransmits:0});
-    onlineWireDataChannel(dc,'host');
-    await pc.setLocalDescription(await pc.createOffer());
-    await onlineWaitIce(pc);
-    onlineEl('onlineManualText').value=onlineEncodeSdp(pc.localDescription);
-    onlineSetStatus('招待コードを相手に送ってね。相手から返信コードが来たら、それを貼って「返信で接続する」を押してね。','');
-  }catch(e){ onlineFail('招待コードを作れなかったよ。このブラウザではWebRTCが使えないかもしれない。'); }
-}
-async function onlineManualGuest(){
-  onlineOpenPanel('menu');
-  let offer;
-  try{ offer=onlineDecodeSdp(onlineEl('onlineManualText').value); }
-  catch(e){ onlineSetStatus('招待コードが読めなかったよ。ホストのコードを全部貼ってね。','');return; }
-  onlineCleanup();online.connecting=true;online.role='guest';online.manualRole='guest';
-  onlineSetStatus('返信コードを作ってるよ…','');
-  try{
-    const pc=onlineNewPeerConnection('guest',await onlineIceServers());
-    await pc.setRemoteDescription(offer);
-    await pc.setLocalDescription(await pc.createAnswer());
-    await onlineWaitIce(pc);
-    onlineEl('onlineManualText').value=onlineEncodeSdp(pc.localDescription);
-    onlineSetStatus('返信コードをホストに送ってね。ホストが接続したら自動で始まるよ。この画面は開いたままにしてね。','');
-  }catch(e){ onlineFail('返信コードを作れなかったよ。招待コードが合っているか確認してね。'); }
-}
-async function onlineManualConnect(){
-  if(!online.pc||online.manualRole!=='host'){
-    onlineSetStatus('先に「招待コードを作る」でホストの招待コードを作ってね。','');return;
-  }
-  let answer;
-  try{ answer=onlineDecodeSdp(onlineEl('onlineManualText').value); }
-  catch(e){ onlineSetStatus('返信コードが読めなかったよ。ゲストの返信を全部貼ってね。','');return; }
-  try{
-    await online.pc.setRemoteDescription(answer);
-    onlineSetStatus('接続してるよ…つながったら自動で始まるよ。','');
-    online.joinTimer=setTimeout(()=>{
-      if(!online.connected)
-        onlineFail('つながらなかったよ。スマホ回線同士は中継でもつながらない場合がある。Wi-Fi同士で試してね。',true);
-    },30000);
-  }catch(e){ onlineFail('接続できなかったよ。返信コードが合っているか確認してね。'); }
 }
 // ホスト: 状態を約60回/秒送る。ゲスト: 入力を約60回/秒送る。
 // チャネルは順序保証なし・再送なし（ゲーム用）。古い状態はseqで捨てるので、
@@ -12426,7 +12265,7 @@ function drawHUD(){
   if(mode==='online'){
     const stale=performance.now()-online.lastRemoteAt>2500;
     const via=online.transport==='server'?'サーバー権威':online.transport==='direct'?'直接接続':online.transport==='bot'?'日本サーバー':
-      online.transport==='manual'?'直接接続':online.transport==='p2p'?'P2P':'サーバー経由';
+      online.transport==='p2p'?'P2P':'サーバー経由';
     ctx.fillText('オンライン対戦　'+(online.serverAuth?'サーバー判定':(online.role==='host'?'ホスト（青）':'ゲスト（ピンク）'))+'　'+via+
       (stale?'　相手の通信待ち…':'　ping '+Math.round(online.rtt)+'ms ±'+Math.round(online.jitter||0)),W/2,66);
   }else if(recordMode){
