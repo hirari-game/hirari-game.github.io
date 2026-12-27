@@ -479,6 +479,17 @@
     #lockerPreview { width:340px; height:232px; }
   }
   .hidden { display:none !important; }
+  .langBtn.active { background:#ffe259; color:#08122e; border-color:#ffe259; }
+  #langPicker { position:absolute; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; background:rgba(5,8,25,.92); border-radius:10px; color:#fff; text-align:center; padding:16px; }
+  #langPicker.hidden { display:none !important; }
+  #langPickerBox { width:min(520px,94%); background:#0a102c; border:2px solid rgba(141,245,255,.7); border-radius:20px; padding:22px 18px; box-shadow:0 14px 44px rgba(0,0,0,.6); }
+  #langPickerBox h2 { font-size:clamp(18px,3.4cqw,28px); margin-bottom:6px; }
+  #langPickerNote { font-size:13px; color:#cfdcff; margin-bottom:14px; line-height:1.5; }
+  #langPickerBtns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  #langPickerBtns button { padding:16px 8px; font-size:19px; font-weight:bold; color:#eaf1ff; background:rgba(255,255,255,.10); border:2px solid rgba(255,255,255,.4); border-radius:16px; cursor:pointer; }
+  #langPickerBtns button small { display:block; font-size:11px; font-weight:normal; color:#9fb4e8; margin-top:3px; }
+  #langPickerBtns button.detected { border-color:#ffe259; background:rgba(255,226,89,.20); }
+  #langPickerBtns button:active { background:rgba(255,226,89,.45); }
 </style>
 </head>
 <body>
@@ -596,6 +607,7 @@
       <div id="lobbyFoot">
         <button class="smallBtn" id="lobbyLockerBtn" style="border-color:#ffe259;background:rgba(255,226,89,.22)">スキン／ショップ</button>
         <button class="smallBtn" id="lobbySettingsBtn">設定</button>
+        <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbySetPackBtn" style="border-color:#ffd23d;background:rgba(255,210,61,.25)">一式パック</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <button class="smallBtn" id="onlineBotBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.18)">日本サーバーボット</button>
@@ -692,6 +704,13 @@
     </div>
     <div id="settingsPanel" class="hidden">
       <h2>設定</h2>
+      <h3>言語 / Language</h3>
+      <div class="btnRow" id="langRow">
+        <button class="smallBtn langBtn" data-lang="ja">日本語</button>
+        <button class="smallBtn langBtn" data-lang="en">English</button>
+        <button class="smallBtn langBtn" data-lang="ko">한국어</button>
+        <button class="smallBtn langBtn" data-lang="zh">中文</button>
+      </div>
       <h3>音量</h3>
       <div class="volRow">
         <label for="bgmVolumeRange">BGM音量</label>
@@ -846,11 +865,23 @@
         </div>
       </div>
     </div>
+    <div id="langPicker" class="hidden" role="dialog" aria-modal="true" aria-label="Language">
+      <div id="langPickerBox">
+        <h2>言語 / Language / 언어 / 语言</h2>
+        <div id="langPickerNote">言語を選んでね / Choose your language / 언어를 선택하세요 / 请选择语言</div>
+        <div id="langPickerBtns">
+          <button data-lang="ja">日本語<small>Japanese</small></button>
+          <button data-lang="en">English<small>English</small></button>
+          <button data-lang="ko">한국어<small>Korean</small></button>
+          <button data-lang="zh">中文<small>Chinese (Simplified)</small></button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.27-record-slowbot';
+const BUILD_VERSION='v2026.12.27-lang-jp-en-ko-zh';
 let recordMode=false,recordAuto=false,recordAutoT=0; // 録画用: ゆっくり動くボット＋固定カメラ（素材用）
 const W=960,H=540; // 画面（キャンバス）の大きさ
 const WORLD_W=1240,WORLD_CX=WORLD_W/2; // ステージ（ワールド）の横幅。画面より広く、カメラを引いて全体を見渡す
@@ -1696,6 +1727,295 @@ stickSensitivity=settings.stickSensitivity;
 const PRACTICE_DELAY_OPTIONS=[0,20,40,60,100];
 if(!PRACTICE_DELAY_OPTIONS.includes(Number(settings.practiceDelayMs)))settings.practiceDelayMs=0;
 else settings.practiceDelayMs=Number(settings.practiceDelayMs);
+
+// ---------- 言語設定（日本語／English／한국어／中文） ----------
+// 初回起動はブラウザ言語で初期値を判別して選択画面を出す。選択は保存され、
+// 設定画面・ロビーの「言語」からいつでも変えられる。?lang=ja|en|ko|zh でも指定可。
+// 配信用（?stream=1）・録画用（?record=）では選択画面で止めない。
+const LANGS=['ja','en','ko','zh'];
+function detectLang(){
+  try{
+    const q=new URLSearchParams(location.search).get('lang');
+    if(LANGS.includes(q))return q;
+  }catch(e){}
+  const list=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||'ja'];
+  for(const raw of list){
+    const code=String(raw||'').toLowerCase().split('-')[0];
+    if(LANGS.includes(code))return code;
+  }
+  return 'en'; // 対応外の国・言語は英語を初期値にする
+}
+const detectedLang=detectLang();
+let currentLang=LANGS.includes(settings.lang)?settings.lang:detectedLang;
+try{ const q=new URLSearchParams(location.search).get('lang'); if(LANGS.includes(q))currentLang=q; }catch(e){}
+// [English, 한국어, 中文]。日本語が原文（キー）
+const I18N={
+'設定':['Settings','설정','设置'],'言語 / Language':['Language','언어','语言'],
+'音量':['Volume','음량','音量'],'音量（配信用）':['Volume (Stream)','음량 (방송용)','音量（直播）'],
+'BGM音量':['BGM Volume','BGM 음량','BGM音量'],'効果音音量':['SFX Volume','효과음 음량','音效音量'],
+'銃声音量':['Gun Volume','총소리 음량','枪声音量'],'キルモーション音量':['Kill Sound Volume','킬 모션 음량','击杀音效音量'],
+'足音音量':['Footstep Volume','발소리 음량','脚步声音量'],'スティック感度':['Stick Sensitivity','스틱 감도','摇杆灵敏度'],
+'感度':['Sensitivity','감도','灵敏度'],'カメラ':['Camera','카메라','镜头'],'視点の寄せ':['Camera Follow','시점 따라가기','镜头跟随'],
+'自キャラの立ち位置へ視点を寄せて、スマホの指やボタンと重なりにくくする。0%で従来の固定視点。':['Moves the view toward your character so fingers and buttons overlap less. 0% = fixed view.','내 캐릭터 쪽으로 시점을 옮겨 손가락·버튼과 덜 겹치게 합니다. 0%면 고정 시점.','镜头向自己的角色偏移，减少手指和按钮遮挡。0%为固定镜头。'],
+'演出':['Effects','연출','特效'],'ドパモード：オフ（目に優しい）':['Dopa Mode: OFF (gentle)','도파 모드: OFF (눈에 편함)','多巴模式：关（护眼）'],
+'通常はフラッシュ・揺れ・集中線を弱め。オンで今までの強い演出に戻る。':['Normally flash, shake and speed lines are weaker. Turn ON for the strong effects.','평소에는 플래시·흔들림·집중선이 약합니다. 켜면 강한 연출로 돌아갑니다.','平时闪光、震动和集中线较弱。开启后恢复强特效。'],
+'BGM・マップ':['BGM / Map','BGM·맵','BGM·地图'],'学習リセット':['Reset Learning','학습 초기화','重置学习'],
+'ボタン配置':['Button Layout','버튼 배치','按钮布局'],'キー設定':['Key Settings','키 설정','按键设置'],
+'キー設定（PC）':['Key Settings (PC)','키 설정 (PC)','按键设置（PC）'],'マップ':['Map','맵','地图'],
+'閉じる':['Close','닫기','关闭'],'全画面':['Fullscreen','전체 화면','全屏'],'音量':['Volume','음량','音量'],
+'撃つ':['Shoot','쏘기','射击'],'ジャンプ':['Jump','점프','跳跃'],'ダッシュ':['Dash','대시','冲刺'],'カウンター':['Counter','카운터','反击'],
+'ONE SHOT ロビー':['ONE SHOT Lobby','ONE SHOT 로비','ONE SHOT 大厅'],'デモ版':['Demo','데모판','演示版'],
+'アカウント登録（任意）':['Create Account (optional)','계정 등록 (선택)','注册账号（可选）'],
+'ゲスト':['Guest','게스트','游客'],'対戦モード':['Battle Modes','대전 모드','对战模式'],
+'CPU戦':['CPU Battle','CPU 대전','CPU对战'],'通常／癖を学ぶ／最強CPUと対戦':['Normal / Learning / Strongest CPU','일반 / 습관 학습 / 최강 CPU 대전','普通／学习习惯／最强CPU对战'],
+'通常CPU':['Normal CPU','일반 CPU','普通CPU'],'癖を学ぶCPU':['Learning CPU','습관 학습 CPU','学习型CPU'],'最強CPU':['Strongest CPU','최강 CPU','最强CPU'],
+'クイックマッチ':['Quick Match','퀵 매치','快速匹配'],'すぐ相手を探す':['Find an opponent now','바로 상대 찾기','立即寻找对手'],
+'ランクマッチ':['Ranked Match','랭크 매치','排位赛'],'すぐ相手を探す・レート戦':['Find an opponent now · Rated','바로 상대 찾기·레이팅전','立即寻找对手·积分赛'],
+'プライベート':['Private','프라이빗','私人房间'],'すぐ部屋作成／コード参加':['Create room / Join by code','바로 방 만들기 / 코드 참가','立即建房／用代码加入'],
+'訓練場':['Training','훈련장','训练场'],'キャラコン練習':['Practice movement','캐릭터 조작 연습','练习走位操作'],
+'観戦':['Spectate','관전','观战'],'最強CPU同士を観る':['Watch strongest CPUs fight','최강 CPU끼리 대전 보기','观看最强CPU对决'],
+'録画ボット':['Recording Bot','녹화 봇','录制机器人'],'ゆっくり動く・自分で操作して撮る':['Moves slowly · control it yourself to record','느리게 움직임·직접 조작해 촬영','移动缓慢·自己操作录制'],
+'バトルパス':['Battle Pass','배틀 패스','战斗通行证'],'未解放（準備中）':['Locked (coming soon)','미개방 (준비 중)','未开放（准备中）'],
+'バトルパス 未解放（準備中）':['Battle Pass: Locked (coming soon)','배틀 패스 미개방 (준비 중)','战斗通行证 未开放（准备中）'],
+'鍛錬を止める':['Stop Training','훈련 멈추기','停止训练'],'オンライン対戦':['Online Battle','온라인 대전','在线对战'],
+'コードで参加':['Join by Code','코드로 참가','用代码加入'],'キャンセル':['Cancel','취소','取消'],
+'手動コード交換':['Manual Code Exchange','수동 코드 교환','手动交换代码'],
+'招待コードを作る（ホスト）':['Create Invite Code (Host)','초대 코드 만들기 (호스트)','创建邀请码（房主）'],
+'返信コードを作る（ゲスト）':['Create Reply Code (Guest)','답신 코드 만들기 (게스트)','创建回复码（客人）'],
+'返信で接続する（ホスト）':['Connect with Reply (Host)','답신으로 연결 (호스트)','用回复码连接（房主）'],
+'コードをコピー':['Copy Code','코드 복사','复制代码'],'スキン／ショップ':['Skins / Shop','스킨 / 상점','皮肤／商店'],
+'一式パック':['Full Set Pack','풀세트 팩','整套礼包'],'事前登録（特典）':['Pre-register (Bonus)','사전 등록 (특전)','预注册（奖励）'],
+'日本サーバーボット':['Japan Server Bot','일본 서버 봇','日本服务器机器人'],'利用規約':['Terms','이용약관','使用条款'],
+'プライバシー':['Privacy','개인정보','隐私'],'プライバシーポリシー':['Privacy Policy','개인정보처리방침','隐私政策'],
+'ONE SHOT アカウント':['ONE SHOT Account','ONE SHOT 계정','ONE SHOT 账号'],
+'登録しなくても「ゲスト」としてそのまま遊べるよ。名前＋パスワードで登録・ログインすると、コイン・スキン・レベル・レートがアカウントに保存されて、端末が変わっても引き継げる。':['You can play as a Guest without registering. Register or log in with a name + password to save coins, skins, level and rating across devices.','등록하지 않아도 게스트로 플레이할 수 있어요. 이름+비밀번호로 등록·로그인하면 코인·스킨·레벨·레이팅이 계정에 저장되어 기기가 바뀌어도 이어집니다.','不注册也可以作为游客游玩。用名字+密码注册或登录后，金币、皮肤、等级和积分会保存在账号中，换设备也能继承。'],
+'パスワードはそのまま保存されません。':['Passwords are never stored as-is.','비밀번호는 그대로 저장되지 않습니다.','密码不会以原文保存。'],
+'ランダムなsalt付きPBKDF2-SHA256（10万回）でハッシュ化した値だけを保存するので、保存データを見ても元のパスワードは分かりません。開発者でも、保存済みのパスワードを取り出して使うことはできません。念のため、他のサービスと同じパスワードの使い回しは避けてね。':['Only a PBKDF2-SHA256 hash (100k rounds, random salt) is stored, so the original password cannot be recovered from saved data — not even by the developer. Please do not reuse passwords from other services.','무작위 salt를 붙인 PBKDF2-SHA256(10만 회) 해시값만 저장하므로, 저장 데이터를 봐도 원래 비밀번호를 알 수 없습니다. 개발자도 저장된 비밀번호를 꺼내 쓸 수 없습니다. 다른 서비스와 같은 비밀번호 재사용은 피해 주세요.','只保存加随机盐的 PBKDF2-SHA256（10万次）哈希值，即使查看保存数据也无法得知原密码，开发者也无法取出使用。请不要与其他服务共用密码。'],
+'パスワード変更（ログイン中だけ）':['Change Password (logged in only)','비밀번호 변경 (로그인 중만)','修改密码（仅登录时）'],
+'パスワードを変更する':['Change Password','비밀번호 변경하기','修改密码'],'ログイン中…':['Logging in…','로그인 중…','登录中…'],
+'登録する':['Register','등록하기','注册'],'ログイン':['Log In','로그인','登录'],'ログアウト':['Log Out','로그아웃','退出登录'],
+'登録・ログインすることで、':['By registering / logging in, you agree to the ','등록·로그인하면 ','注册或登录即表示同意'],
+'と':[' and ','와 ','和'],'に同意したものとみなします。':['.','에 동의한 것으로 봅니다.','。'],
+'ASMR自動（眠くなる12曲）':['ASMR Auto (12 sleepy tracks)','ASMR 자동 (졸리는 12곡)','ASMR自动（12首助眠曲）'],
+'通常BGM自動':['Normal BGM Auto','일반 BGM 자동','普通BGM自动'],'BGM曲':['BGM Track','BGM 곡','BGM曲目'],'次の曲へ':['Next Track','다음 곡','下一首'],
+'キーボード音':['Keyboard Sound','키보드 소리','键盘音'],'マウス音':['Mouse Sound','마우스 소리','鼠标音'],
+'弾1発即死の1v1シューティング':['One-hit-kill 1v1 shooter','한 발 즉사 1v1 슈팅','一发必杀1v1射击'],
+'iPhoneはこのボタンで全画面にできないよ。':['This button cannot make it fullscreen on iPhone.','iPhone에서는 이 버튼으로 전체 화면이 안 돼요.','iPhone无法用此按钮全屏。'],
+'Safariで開いて → 共有ボタン → ホーム画面に追加':['Open in Safari → Share → Add to Home Screen','Safari로 열기 → 공유 버튼 → 홈 화면에 추가','用Safari打开 → 分享按钮 → 添加到主屏幕'],
+'追加したアイコンから開くと全画面になる。':['Open it from the added icon for fullscreen.','추가한 아이콘으로 열면 전체 화면이 됩니다.','从添加的图标打开即可全屏。'],
+'わかった':['Got it','알겠어요','知道了'],'有料枠 500円（準備中）':['Premium: ¥500 (coming soon)','유료枠 500엔 (준비 중)','付费档 500日元（准备中）'],
+'無料枠':['Free','무료枠','免费档'],'有料枠':['Premium','유료枠','付费档'],
+'バトルパスはまだ解放されていません（準備中）。報酬は受け取れません。':['The Battle Pass is not unlocked yet (coming soon). Rewards cannot be claimed.','배틀 패스는 아직 개방되지 않았습니다 (준비 중). 보상을 받을 수 없습니다.','战斗通行证尚未开放（准备中），无法领取奖励。'],
+'ONE SHOT 事前登録':['ONE SHOT Pre-registration','ONE SHOT 사전 등록','ONE SHOT 预注册'],
+'事前登録は任意だよ。登録しなくても遊べる。事前登録すると、アプリ公開時に特典の':['Pre-registration is optional — you can play without it. Pre-register to receive the bonus ','사전 등록은 선택이에요. 등록하지 않아도 플레이할 수 있어요. 사전 등록하면 앱 공개 시 특전 ','预注册是可选的，不注册也能游玩。预注册后，应用发布时可获得奖励'],
+'クリスマススキン一式':['Christmas Skin Set','크리스마스 스킨 풀세트','圣诞皮肤整套'],
+'のコードをメールで送るよ。':[' code by email.',' 코드를 메일로 보내드려요.','的代码（通过邮件发送）。'],
+'事前登録する':['Pre-register','사전 등록하기','预注册'],'登録を解除する（配信停止）':['Unsubscribe','등록 해제 (수신 거부)','取消注册（停止邮件）'],
+'・集めるのはメールアドレスだけです。名前などは聞きません。':['· We only collect your email address. No name required.','· 수집하는 것은 이메일 주소뿐입니다. 이름은 묻지 않습니다.','・只收集邮箱地址，不询问姓名。'],
+'・使い道は、アプリ公開のお知らせと、特典のクリスマススキン一式のコード送付だけです。それ以外の目的には使いません。':['· Used only for the app release notice and the Christmas Skin Set bonus code.','· 용도는 앱 공개 안내와 특전 크리스마스 스킨 풀세트 코드 발송뿐입니다.','・仅用于应用发布通知和圣诞皮肤整套奖励代码的发送。'],
+'・メールアドレスを公開したり、第三者に渡したりしません。画面に出るのは登録人数だけです。':['· Your email is never published or shared. Only the registration count is shown.','· 이메일 주소를 공개하거나 제3자에게渡하지 않습니다. 화면에는 등록 인원수만 나옵니다.','・不会公开或向第三方提供邮箱地址，画面只显示注册人数。'],
+'・配信停止（登録解除）は、この画面でメールアドレスを入れて「登録を解除する」を押せばいつでもできます。解除するとアドレスは削除されます。':['· You can unsubscribe anytime on this screen; your address will be deleted.','· 수신 거부(등록 해제)는 이 화면에서 이메일을 넣고 버튼을 누르면 언제든 가능하며 주소는 삭제됩니다.','・可随时在此画面输入邮箱取消注册，地址将被删除。'],
+'・詳しくは':['· See ','· 자세한 내용은 ','・详情见'],'を見てね。':[' for details.','를 봐 주세요.','。'],
+'訓練場の人工遅延':['Training Artificial Delay','훈련장 인공 지연','训练场人工延迟'],'0ms（なし）':['0ms (none)','0ms (없음)','0ms（无）'],
+'スキンロッカー／ショップ':['Skin Locker / Shop','스킨 라커 / 상점','皮肤柜／商店'],
+'デモ版のため、対戦や広告でコインは増えません。':['Demo version: coins do not increase from battles or ads.','데모판이라 대전이나 광고로 코인이 늘지 않습니다.','演示版中，对战和广告不会增加金币。'],
+'キャラスキン':['Character Skins','캐릭터 스킨','角色皮肤'],'武器スキン':['Weapon Skins','무기 스킨','武器皮肤'],
+'弾道スキン':['Trail Skins','탄도 스킨','弹道皮肤'],'玉スキン':['Bullet Skins','탄환 스킨','子弹皮肤'],
+'キルモーション':['Kill Motion','킬 모션','击杀动作'],'背景':['Background','배경','背景'],'装備する':['Equip','장착하기','装备'],
+'広告を見て +100コイン':['Watch Ad +100 Coins','광고 보고 +100 코인','看广告 +100金币'],
+'広告なしパック 500円':['No-Ads Pack ¥500','광고 제거 팩 500엔','去广告包 500日元'],
+'変えたい項目をクリック → キーかマウスボタンを押す（Escでキャンセル）。重複したら入れ替わる。エイムはマウスの方向、左クリックでも撃てる。':['Click an item → press a key or mouse button (Esc to cancel). Duplicates swap. Aim with the mouse; left-click also shoots.','바꿀 항목 클릭 → 키나 마우스 버튼 누르기 (Esc 취소). 중복되면 서로 바뀝니다. 에임은 마우스 방향, 왼쪽 클릭으로도 쏠 수 있어요.','点击要改的项目 → 按键或鼠标按钮（Esc取消）。重复时互换。用鼠标瞄准，左键也能射击。'],
+'初期値に戻す':['Reset to Default','초기값으로','恢复默认'],'ロビーへ':['To Lobby','로비로','回大厅'],'再戦':['Rematch','재대전','再战'],
+'ロビーへ戻る':['Back to Lobby','로비로 돌아가기','返回大厅'],'事前登録で特典':['Pre-register for Bonus','사전 등록 특전','预注册领奖励'],
+'スティックと各ボタンをドラッグして好きな位置へ動かそう。選んだボタンの大きさと表示／非表示は下で変えられる。非表示にしたものは半透明で表示され、再表示や位置・大きさ調整ができる。縦持ちの回転表示でもそのまま配置できる。':['Drag the stick and buttons anywhere. Change size and visibility below. Hidden controls show semi-transparent so you can restore or adjust them. Works in rotated portrait too.','스틱과 버튼을 드래그해 원하는 위치로 옮기세요. 선택한 버튼의 크기와 표시/숨김은 아래에서 바꿀 수 있습니다. 숨긴 것은 반투명으로 보여 다시 표시·조정할 수 있습니다. 세로 회전 화면에서도 배치할 수 있습니다.','拖动摇杆和按钮到任意位置。可在下方改大小和显示/隐藏。隐藏的控件会半透明显示，可恢复或调整。竖屏旋转时也能布局。'],
+'表示中（タップで消す）':['Shown (tap to hide)','표시 중 (탭해 숨기기)','显示中（点按隐藏）'],'保存':['Save','저장','保存'],
+'初期位置に戻す':['Reset Layout','초기 위치로','恢复初始位置'],'キャンター':['Counter','카운터','反击'],
+'カウンター！':['COUNTER!','카운터!','反击！'],'ワンパン！':['ONE SHOT!','원샷!','一发必杀！'],
+'ギリギリ回避！':['CLOSE DODGE!','아슬아슬 회피!','惊险躲避！'],'場外！':['RING OUT!','장외!','出界！'],
+'上画面外！':['OUT THE TOP!','화면 위로 이탈!','飞出画面上方！'],'あなたの勝ち！':['YOU WIN!','당신의 승리!','你赢了！'],
+'相手の勝ち':['OPPONENT WINS','상대의 승리','对手获胜'],'CPUの勝ち':['CPU WINS','CPU 승리','CPU获胜'],'引き分け':['DRAW','무승부','平局'],
+'訓練場':['Training','훈련장','训练场'],'カウンター練習装置':['Counter Trainer','카운터 연습 장치','反击练习装置'],
+'大会オーラ：大会スキン装備で使える':['Tournament Aura: equip a tournament skin','대회 오라: 대회 스킨 장착 시 사용 가능','大赛光环：装备大赛皮肤可用'],
+'スタンダード':['Standard','스탠다드','标准'],'大会報酬':['Tournament Reward','대회 보상','大赛奖励'],'バトルパス報酬':['Battle Pass Reward','배틀 패스 보상','战斗通行证奖励'],
+'名前（3〜16文字）':['Name (3-16 chars)','이름 (3~16자)','名字（3-16字）'],
+'パスワード（6文字以上）':['Password (6+ chars)','비밀번호 (6자 이상)','密码（6字以上）'],
+'今のパスワード':['Current password','현재 비밀번호','当前密码'],
+'新しいパスワード（6文字以上）':['New password (6+ chars)','새 비밀번호 (6자 이상)','新密码（6字以上）'],
+'メールアドレス':['Email address','이메일 주소','邮箱地址'],
+'相手のコード':["Opponent's code",'상대 코드','对方的代码'],
+'ここにコードを貼る／作ったコードが出る':['Paste code here / your code appears here','여기에 코드 붙여넣기 / 만든 코드 표시','在此粘贴代码／生成的代码显示在此'],
+'全画面表示の切り替え':['Toggle fullscreen','전체 화면 전환','切换全屏'],
+'配信用の音量調節を開く':['Open stream volume','방송용 음량 열기','打开直播音量'],
+'配信用の音量調節':['Stream volume','방송용 음량','直播音量'],
+'ドパモード切り替え':['Toggle Dopa Mode','도파 모드 전환','切换多巴模式'],
+'マップ選択':['Select map','맵 선택','选择地图'],'BGM選択':['Select BGM','BGM 선택','选择BGM'],
+'BGMループ切り替え':['Toggle BGM loop','BGM 루프 전환','切换BGM循环'],
+'配信用BGM選択':['Select stream BGM','방송용 BGM 선택','选择直播BGM'],
+'処理中':['Processing','처리 중','处理中'],
+'キャラ':['Character','캐릭터','角色'],'武器':['Weapon','무기','武器'],'玉':['Bullet','탄환','子弹'],
+'弾道':['Trail','탄도','弹道'],'キル':['Kill','킬','击杀'],'幻想夜空':['Fantasy Night Sky','환상 밤하늘','幻想夜空'],
+'スタンダード玉':['Standard Bullet','스탠다드 탄환','标准子弹'],
+'装備中':['Equipped','장착 중','已装备'],'購入する':['Buy','구매하기','购买'],'ロック中':['Locked','잠김','已锁定'],
+};
+const I18N_PATTERNS=[
+ [/^コイン (.+)$/,['Coins $1','코인 $1','金币 $1']],
+ [/^事前登録 (.+) 人$/,['Pre-registered: $1','사전 등록 $1명','预注册 $1人']],
+ [/^現在 (.+) 人が事前登録中$/,['$1 people pre-registered','현재 $1명 사전 등록 중','目前 $1人已预注册']],
+ [/^プレイヤーLv(.+)$/,['Player Lv$1','플레이어 Lv$1','玩家 Lv$1']],
+ [/^ランク (.+) (.+)$/,['Rank $1 $2','랭크 $1 $2','段位 $1 $2']],
+ [/^ブロンズ$/ ,['Bronze','브론즈','青铜']],[/^シルバー$/ ,['Silver','실버','白银']],
+ [/^ゴールド$/ ,['Gold','골드','黄金']],[/^プラチナ$/ ,['Platinum','플래티넘','铂金']],
+ [/^ダイヤ$/ ,['Diamond','다이아','钻石']],[/^マスター$/ ,['Master','마스터','大师']],
+ [/^CPU学習 Lv(.+)$/,['CPU Learning Lv$1','CPU 학습 Lv$1','CPU学习 Lv$1']],
+ [/^(\d+)試合$/,['$1 matches','$1경기','$1场比赛']],
+ [/^鍛える（(\d+)試合）$/,['Train ($1 matches)','단련하기 ($1경기)','训练（$1场比赛）']],
+ [/^ミュート：(オン|オフ)$/,['Mute: $1','음소거: $1','静音：$1']],
+ [/^効果音：(オン|オフ)$/,['SFX: $1','효과음: $1','音效：$1']],
+ [/^キーボード音：(オン|オフ)$/,['Keyboard: $1','키보드 소리: $1','键盘音：$1']],
+ [/^マウス音：(オン|オフ)$/,['Mouse: $1','마우스 소리: $1','鼠标音：$1']],
+ [/^宣伝バナー：(オン|オフ)$/,['Promo Banner: $1','홍보 배너: $1','宣传横幅：$1']],
+ [/^タップエイム：(オン|オフ)$/,['Tap Aim: $1','탭 에임: $1','点按瞄准：$1']],
+ [/^ループ：(ON|OFF)$/,['Loop: $1','루프: $1','循环：$1']],
+ [/^ジャンプボタン：(表示|非表示)$/,['Jump Button: $1','점프 버튼: $1','跳跃按钮：$1']],
+ [/^攻撃：(スティック|ボタン)$/,['Attack: $1','공격: $1','攻击：$1']],
+ [/^ドパモード：オン（今までの強い演出）$/,['Dopa Mode: ON (strong effects)','도파 모드: ON (강한 연출)','多巴模式：开（强特效）']],
+ [/^練習装置：(オン|オフ)$/,['Trainer: $1','연습 장치: $1','练习装置：$1']],
+ [/^人工遅延：(.+)$/,['Artificial Delay: $1','인공 지연: $1','人工延迟：$1']],
+ [/^大きさ：(.+)$/,['Size: $1','크기: $1','大小：$1']],
+ [/^表示：(.+)$/,['Visibility: $1','표시: $1','显示：$1']],
+ [/^次の弾まで (.+)$/,['Next shot in $1','다음 탄까지 $1','下一发 $1']],
+ [/^(\d+)本先取　タップ／キーでスキップ$/,['First to $1 · Tap / key to skip','$1선승 · 탭/키로 건너뛰기','先胜$1局 · 点按/按键跳过']],
+ [/^オンライン対戦　(.+)$/,['Online · $1','온라인 대전 · $1','在线对战 · $1']],
+ [/^サーバー判定$/,['Server judged','서버 판정','服务器判定']],
+ [/^ホスト（青）$/,['Host (Blue)','호스트 (파랑)','房主（蓝）']],
+ [/^ゲスト（ピンク）$/,['Guest (Pink)','게스트 (분홍)','客人（粉）']],
+ [/^録画用ゆっくりボット同士（自動）$/,['Recording slow bots (auto)','녹화용 느린 봇끼리 (자동)','录制用慢速机器人对战（自动）']],
+ [/^録画用ゆっくりボット（自分で操作）$/,['Recording slow bot (you control)','녹화용 느린 봇 (직접 조작)','录制用慢速机器人（自己操作）']],
+ [/^(.+)の勝ち！$/,['$1 WINS!','$1 승리!','$1 获胜！']],
+ [/^プレイヤーLv(\d+)（次まで(\d+)）$/,['Player Lv$1 ($2 to next)','플레이어 Lv$1 (다음까지 $2)','玩家 Lv$1（距下一级 $2）']],
+ [/^ランク (.+) (\d+)（(\d+)勝(\d+)敗）$/,['Rank $1 $2 ($3W $4L)','랭크 $1 $2 ($3승 $4패)','段位 $1 $2（$3胜 $4败）']],
+ [/^癖学習 Lv(\d+)（対戦(\d+)回・(\d+)ラウンド・学習(\d+)回）$/,['Habit Learning Lv$1 ($2 matches · $3 rounds · $4 updates)','습관 학습 Lv$1 (대전 $2회·$3라운드·학습 $4회)','习惯学习 Lv$1（对战$2次·$3回合·学习$4次）']],
+ [/^最強CPU 第(\d+)世代・自己対戦(\d+)試合$/,['Strongest CPU Gen $1 · $2 self-play matches','최강 CPU 제$1세대·자기 대전 $2경기','最强CPU 第$1代·自我对战$2场']],
+ [/^大会オーラ：(.+)$/,['Tournament Aura: $1','대회 오라: $1','大赛光环：$1']],
+ [/^大会スキン装備で使える$/,['equip a tournament skin','대회 스킨 장착 시 사용 가능','装备大赛皮肤可用']],
+ [/^事前登録 … 人$/,['Pre-registered: …','사전 등록 …명','预注册 …人']],
+ [/^オン$/,['ON','ON','开']],[/^オフ$/,['OFF','OFF','关']],
+ [/^表示$/,['Shown','표시','显示']],[/^非表示$/,['Hidden','숨김','隐藏']],
+ [/^スティック$/,['Stick','스틱','摇杆']],[/^ボタン$/,['Button','버튼','按钮']],
+];
+function trText(src){
+  if(currentLang==='ja'||src==null)return src;
+  const idx={en:0,ko:1,zh:2}[currentLang];
+  const str=String(src);
+  const m=str.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  const core=m[2];
+  if(!core)return src;
+  let out=I18N[core]?I18N[core][idx]:null;
+  if(out==null){
+    for(const [re,reps] of I18N_PATTERNS){
+      if(re.test(core)){ out=core.replace(re,reps[idx]); break; }
+    }
+  }
+  if(out==null){
+    // 複合文（トグル値など）向けに既知の語だけ置換する
+    out=core;
+    for(const key of ['オン','オフ','表示','非表示','スティック','ボタン','ブロンズ','シルバー','ゴールド','プラチナ','ダイヤ','マスター']){
+      if(out.includes(key)&&I18N[key])out=out.split(key).join(I18N[key][idx]);
+    }
+    if(out===core)return src;
+  }
+  return m[1]+out+m[3];
+}
+// DOMテキスト・属性を原文保持のまま差し替える（動的更新はMutationObserverで追従）
+const i18nNodeState=new WeakMap(), i18nAttrState=new WeakMap();
+let i18nApplying=false;
+function translateTextNode(node){
+  if(!node||node.nodeType!==3)return;
+  const parent=node.parentElement;
+  if(parent&&(parent.closest('#langPicker')||parent.tagName==='SCRIPT'||parent.tagName==='STYLE'))return;
+  let st=i18nNodeState.get(node);
+  if(!st){ st={orig:node.nodeValue,rendered:node.nodeValue}; i18nNodeState.set(node,st); }
+  else if(node.nodeValue!==st.rendered){ st.orig=node.nodeValue; }
+  const next=currentLang==='ja'?st.orig:trText(st.orig);
+  st.rendered=next;
+  if(node.nodeValue!==next){ i18nApplying=true; node.nodeValue=next; i18nApplying=false; }
+}
+function translateAttrs(el){
+  if(!el||el.nodeType!==1||el.closest('#langPicker'))return;
+  for(const attr of ['placeholder','aria-label','title']){
+    if(!el.hasAttribute(attr))continue;
+    let per=i18nAttrState.get(el); if(!per){ per={}; i18nAttrState.set(el,per); }
+    const cur=el.getAttribute(attr);
+    if(!per[attr])per[attr]={orig:cur,rendered:cur};
+    else if(cur!==per[attr].rendered)per[attr].orig=cur;
+    const next=currentLang==='ja'?per[attr].orig:trText(per[attr].orig);
+    per[attr].rendered=next;
+    if(cur!==next){ i18nApplying=true; el.setAttribute(attr,next); i18nApplying=false; }
+  }
+}
+function applyLanguageToDom(root){
+  const scope=root||document.body; if(!scope)return;
+  if(scope.nodeType===3){ translateTextNode(scope); return; }
+  if(scope.nodeType!==1)return;
+  translateAttrs(scope);
+  const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);
+  let n; const nodes=[];
+  while((n=walker.nextNode()))nodes.push(n);
+  for(const node of nodes){ if(node.nodeType===3)translateTextNode(node); else translateAttrs(node); }
+}
+const i18nObserver=new MutationObserver(muts=>{
+  if(i18nApplying)return;
+  for(const mu of muts){
+    if(mu.type==='characterData')translateTextNode(mu.target);
+    else if(mu.type==='attributes')translateAttrs(mu.target);
+    else for(const node of mu.addedNodes)applyLanguageToDom(node);
+  }
+});
+function applyLanguage(lang,save){
+  currentLang=LANGS.includes(lang)?lang:'ja';
+  settings.lang=currentLang;
+  if(save){ settings.langChosen=true; storageSet(SETTINGS_KEY,settings); }
+  document.documentElement.lang=currentLang==='zh'?'zh-CN':currentLang;
+  document.title=currentLang==='ja'?'ONE SHOT - 1v1 シューティング':'ONE SHOT - 1v1 Shooter';
+  document.querySelectorAll('.langBtn').forEach(b=>b.classList.toggle('active',b.dataset.lang===currentLang));
+  const lb=document.getElementById('lobbyLangBtn');
+  if(lb)lb.textContent={ja:'言語 / Language',en:'Language: English',ko:'언어: 한국어',zh:'语言：中文'}[currentLang];
+  applyLanguageToDom(document.body);
+}
+// キャンバス描画文字も同じ辞書で差し替える（判定・通信には影響しない）
+(function(){
+  const proto=CanvasRenderingContext2D.prototype;
+  const origFill=proto.fillText, origStroke=proto.strokeText, origMeasure=proto.measureText;
+  proto.fillText=function(t,...a){ return origFill.call(this,typeof t==='string'?trText(t):t,...a); };
+  proto.strokeText=function(t,...a){ return origStroke.call(this,typeof t==='string'?trText(t):t,...a); };
+  proto.measureText=function(t){ return origMeasure.call(this,typeof t==='string'?trText(t):t); };
+})();
+document.querySelectorAll('.langBtn').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{ e.preventDefault(); applyLanguage(b.dataset.lang,true); if(typeof playSfx==='function')playSfx('ui'); });
+});
+document.querySelectorAll('#langPickerBtns button').forEach(b=>{
+  b.classList.toggle('detected',b.dataset.lang===detectedLang);
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    applyLanguage(b.dataset.lang,true);
+    document.getElementById('langPicker').classList.add('hidden');
+    if(typeof playSfx==='function')playSfx('ui');
+  });
+});
+applyLanguage(currentLang,false);
+// 初回起動（未選択）だけ選択画面を出す。配信用・録画用では止めない。
+(function(){
+  let streamOrRecord=false;
+  try{ const q=new URLSearchParams(location.search);
+    streamOrRecord=q.get('stream')==='1'||q.has('record')||q.has('lang');
+  }catch(e){}
+  if(!settings.langChosen&&!streamOrRecord){
+    document.getElementById('langPicker').classList.remove('hidden');
+  }else if(!settings.langChosen){
+    settings.lang=currentLang; // 配信・録画は判別結果のまま開始（選択済みにはしない）
+  }
+})();
+
 // ---------- スキン／ショップ ----------
 // キャラ・武器・弾道の3種類。課金アイテムとして扱うが、実際の決済は
 // まだ入れない。今は対戦で稼ぐコインで購入でき、課金コインパックは
@@ -12212,6 +12532,7 @@ document.getElementById('lockerActionBtn').addEventListener('pointerdown',e=>{
 document.getElementById('tournamentAuraBtn').addEventListener('pointerdown',e=>{ e.preventDefault();toggleTournamentAura(); });
 document.getElementById('lobbyTournamentAuraBtn').addEventListener('pointerdown',e=>{ e.preventDefault();toggleTournamentAura(); });
 bindTitleTap('settingsCloseBtn',()=>closeSettings());
+bindTitleTap('lobbyLangBtn',()=>openSettings());
 document.getElementById('bgmVolumeRange').addEventListener('input',e=>setVolume('bgm',Number(e.target.value)));
 document.getElementById('sfxVolumeRange').addEventListener('input',e=>setVolume('sfx',Number(e.target.value)));
 document.getElementById('sfxVolumeRange').addEventListener('change',()=>playSfx('ui'));
