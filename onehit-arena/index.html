@@ -127,7 +127,7 @@
   #titleHelp[open] summary { margin-bottom:5px; }
   #fullscreenBtn { position:absolute; z-index:11; right:10px; top:10px; padding:7px 14px; font-size:12px; font-weight:bold; color:#fff; background:rgba(10,16,44,.78); border:2px solid rgba(141,245,255,.65); border-radius:999px; cursor:pointer; }
   #fullscreenBtn:active { background:rgba(80,200,255,.45); }
-  #iosGuide { position:absolute; z-index:20; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px,90%); padding:18px; text-align:center; color:#fff; background:#0a102c; border:2px solid rgba(141,245,255,.7); border-radius:18px; font-size:15px; line-height:1.7; }
+  #iosGuide { position:absolute; z-index:50; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px,90%); padding:18px; text-align:center; color:#fff; background:#0a102c; border:2px solid rgba(141,245,255,.7); border-radius:18px; font-size:15px; line-height:1.7; }
   #iosGuide b { color:#ffe259; }
   #iosGuide button { margin-top:10px; padding:8px 28px; font-size:14px; font-weight:bold; color:#08122e; background:#ffe259; border:none; border-radius:999px; cursor:pointer; }
   #stopBtn { position:absolute; z-index:8; left:50%; top:13.5%; transform:translateX(-50%); padding:8px 14px; font-size:13px; font-weight:bold; color:#fff; background:rgba(10,16,44,.72); border:2px solid rgba(255,255,255,.45); border-radius:999px; cursor:pointer; }
@@ -787,6 +787,15 @@
         <div id="bgmCredit"></div>
         <div id="bgmStatus" style="margin-top:2px;font-size:10px;color:#ffe9a8;font-weight:bold"></div>
       </div>
+      <h3>画面</h3>
+      <div class="btnRow" id="settingsDisplayRow">
+        <button class="smallBtn" id="settingsFullscreenBtn" aria-label="全画面表示の切り替え">全画面</button>
+      </div>
+      <h3>規約</h3>
+      <div class="btnRow" id="settingsTermsRow">
+        <a class="smallBtn" href="terms.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">利用規約</a>
+        <a class="smallBtn" href="privacy.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">プライバシーポリシー</a>
+      </div>
       <div class="btnRow" style="margin-top:12px">
         <button class="smallBtn" id="settingsCloseBtn" style="font-size:13px;padding:7px 26px">閉じる</button>
       </div>
@@ -881,7 +890,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.27-tutorial-first';
+const BUILD_VERSION='v2026.12.27-settings-terms-fullscreen';
 let recordMode=false,recordAuto=false,recordAutoT=0; // 録画用: ゆっくり動くボット＋固定カメラ（素材用）
 const W=960,H=540; // 画面（キャンバス）の大きさ
 const WORLD_W=1240,WORLD_CX=WORLD_W/2; // ステージ（ワールド）の横幅。画面より広く、カメラを引いて全体を見渡す
@@ -1762,7 +1771,7 @@ const I18N={
 'BGM・マップ':['BGM / Map','BGM·맵','BGM·地图'],'学習リセット':['Reset Learning','학습 초기화','重置学习'],
 'ボタン配置':['Button Layout','버튼 배치','按钮布局'],'キー設定':['Key Settings','키 설정','按键设置'],
 'キー設定（PC）':['Key Settings (PC)','키 설정 (PC)','按键设置（PC）'],'マップ':['Map','맵','地图'],
-'閉じる':['Close','닫기','关闭'],'全画面':['Fullscreen','전체 화면','全屏'],'音量':['Volume','음량','音量'],
+'閉じる':['Close','닫기','关闭'],'画面':['Display','화면','画面'],'全画面':['Fullscreen','전체 화면','全屏'],'音量':['Volume','음량','音量'],
 '撃つ':['Shoot','쏘기','射击'],'ジャンプ':['Jump','점프','跳跃'],'ダッシュ':['Dash','대시','冲刺'],'カウンター':['Counter','카운터','反击'],
 'ONE SHOT ロビー':['ONE SHOT Lobby','ONE SHOT 로비','ONE SHOT 大厅'],'デモ版':['Demo','데모판','演示版'],
 'アカウント登録（任意）':['Create Account (optional)','계정 등록 (선택)','注册账号（可选）'],
@@ -1791,7 +1800,7 @@ const I18N={
 '返信で接続する（ホスト）':['Connect with Reply (Host)','답신으로 연결 (호스트)','用回复码连接（房主）'],
 'コードをコピー':['Copy Code','코드 복사','复制代码'],'スキン／ショップ':['Skins / Shop','스킨 / 상점','皮肤／商店'],
 '一式パック':['Full Set Pack','풀세트 팩','整套礼包'],'事前登録（特典）':['Pre-register (Bonus)','사전 등록 (특전)','预注册（奖励）'],
-'日本サーバーボット':['Japan Server Bot','일본 서버 봇','日本服务器机器人'],'利用規約':['Terms','이용약관','使用条款'],
+'日本サーバーボット':['Japan Server Bot','일본 서버 봇','日本服务器机器人'],'規約':['Terms & Privacy','약관','条款'],'利用規約':['Terms','이용약관','使用条款'],
 'プライバシー':['Privacy','개인정보','隐私'],'プライバシーポリシー':['Privacy Policy','개인정보처리방침','隐私政策'],
 'ONE SHOT アカウント':['ONE SHOT Account','ONE SHOT 계정','ONE SHOT 账号'],
 '登録しなくても「ゲスト」としてそのまま遊べるよ。名前＋パスワードで登録・ログインすると、コイン・スキン・レベル・レートがアカウントに保存されて、端末が変わっても引き継げる。':['You can play as a Guest without registering. Register or log in with a name + password to save coins, skins, level and rating across devices.','등록하지 않아도 게스트로 플레이할 수 있어요. 이름+비밀번호로 등록·로그인하면 코인·스킨·레벨·레이팅이 계정에 저장되어 기기가 바뀌어도 이어집니다.','不注册也可以作为游客游玩。用名字+密码注册或登录后，金币、皮肤、等级和积分会保存在账号中，换设备也能继承。'],
@@ -14057,6 +14066,7 @@ function lobbyToOnlinePanel(mode){
 }
 bindTitleTap('lobbyBtn',()=>openLobby());
 bindTitleTap('lobbyFullscreenBtn',()=>{ toggleFullscreen(); });
+bindTitleTap('settingsFullscreenBtn',()=>{ toggleFullscreen(); });
 bindTitleTap('lobbyCpuBtn',()=>{ if(training)return;closeLobby();startMatch(); });
 bindTitleTap('lobbyQuickBtn',()=>{ lobbyToOnlinePanel('quick');onlineMatchmake(false); }); // 押したらすぐ開始
 bindTitleTap('lobbyRankedBtn',()=>{ lobbyToOnlinePanel('ranked');onlineMatchmake(true); }); // 押したらすぐ開始
