@@ -479,7 +479,7 @@
 
     <div id="accountPanel" class="hidden">
       <h2 id="accountTitle">ONE SHOT アカウント</h2>
-      <p id="accountIntro">名前＋パスワードで登録・ログインできるよ。コイン・スキン・レベル・レートがアカウントに保存されて、端末が変わっても引き継げる。パスワードはサーバーでハッシュ化して保存する（平文では保存しない）。</p>
+      <p id="accountIntro">登録しなくても「ゲスト」としてそのまま遊べるよ。名前＋パスワードで登録・ログインすると、コイン・スキン・レベル・レートがアカウントに保存されて、端末が変わっても引き継げる。パスワードはサーバーでハッシュ化して保存する（平文では保存しない）。</p>
       <div><input id="accountName" maxlength="16" placeholder="名前（3〜16文字）" autocomplete="username"></div>
       <div><input id="accountPassword" type="password" maxlength="72" placeholder="パスワード（6文字以上）" autocomplete="current-password"></div>
       <div id="accountChangePassword" class="hidden">
@@ -504,7 +504,7 @@
           <span class="lobbyPill" id="demoBadge" style="color:#fff;border-color:rgba(255,138,216,.75);background:rgba(255,79,163,.28)">デモ版</span>
           <span class="lobbyPill hidden" id="devBadge" style="border-color:#ff8ad8;color:#ffd6ff">DEV</span>
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
-          <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント</button>
+          <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <span class="lobbyPill green" id="lobbyPreregCount">事前登録 … 人</span>
           <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.25-oneshot-randomcpu</div>
         </div>
@@ -574,7 +574,7 @@
         <button class="smallBtn" id="lobbyLockerBtn" style="border-color:#ffe259;background:rgba(255,226,89,.22)">スキン／ショップ</button>
         <button class="smallBtn" id="lobbySettingsBtn">設定</button>
         <button class="smallBtn" id="lobbySetPackBtn" style="border-color:#ffd23d;background:rgba(255,210,61,.25)">一式パック</button>
-        <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録</button>
+        <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <button class="smallBtn" id="onlineBotBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.18)">日本サーバーボット</button>
         <button class="smallBtn" id="onlineManualToggle">手動コード交換</button>
         <button class="smallBtn" id="lobbyFullscreenBtn">全画面</button>
@@ -642,7 +642,7 @@
     </div>
     <div id="preregPanel" class="hidden">
       <h2 id="preregTitle">ONE SHOT 事前登録</h2>
-      <p id="preregIntro">事前登録すると、アプリ公開時に特典の<b>クリスマススキン一式</b>のコードをメールで送るよ。</p>
+      <p id="preregIntro">事前登録は任意だよ。登録しなくても遊べる。事前登録すると、アプリ公開時に特典の<b>クリスマススキン一式</b>のコードをメールで送るよ。</p>
       <div id="preregCount">現在 … 人が事前登録中</div>
       <div>
         <input id="preregEmail" type="email" placeholder="メールアドレス" autocomplete="email" inputmode="email">
@@ -791,6 +791,7 @@
       <button id="rematchBtn">再戦</button>
       <button id="rewardedBtn" class="hidden" style="display:none">広告を見て +100コイン</button>
       <button id="backTitleBtn">ロビーへ戻る</button>
+      <button id="endPreregBtn" class="hidden" style="color:#08122e;background:linear-gradient(180deg,#8dffb0,#3ddc84);border:none">事前登録で特典</button>
       <div id="rewardedStatus"></div>
     </div>
     <div id="practiceCenterControls" class="hidden">
@@ -822,7 +823,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.26-demo-onboarding';
+const BUILD_VERSION='v2026.12.27-guest-play';
 const W=960,H=540; // 画面（キャンバス）の大きさ
 const WORLD_W=1240,WORLD_CX=WORLD_W/2; // ステージ（ワールド）の横幅。画面より広く、カメラを引いて全体を見渡す
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -2477,7 +2478,7 @@ function accountSyncUi(){
   const cp=document.getElementById('accountChangePassword');
   if(cp)cp.classList.toggle('hidden',!accountName);
   const btn=document.getElementById('lobbyAccountBtn');
-  if(btn)btn.textContent=accountName?('アカウント: '+accountName):'アカウント';
+  if(btn)btn.textContent=accountName?('アカウント: '+accountName):'アカウント登録（任意）';
   const pn=document.getElementById('lobbyProfileName');
   if(pn)pn.textContent=accountName||'ゲスト';
   if(typeof refreshLobby==='function')refreshLobby();
@@ -5287,7 +5288,9 @@ function syncEndPanel(){
   if(show&&typeof applyRankedResult==='function')applyRankedResult();
   if(show===_endPanelShown)return; _endPanelShown=show;
   document.getElementById('endPanel').classList.toggle('hidden',!show);
-  if(show){ const b=document.getElementById('rematchBtn');if(b)b.textContent='再戦'; }
+  if(show){ const b=document.getElementById('rematchBtn');if(b)b.textContent='再戦';
+    const pb=document.getElementById('endPreregBtn');
+    if(pb)pb.classList.toggle('hidden',streamMode||(typeof onboardingPreregDone==='function'&&onboardingPreregDone())); }
 }
 function rematchFromEnd(){
   if(roundState!=='over')return;
@@ -11632,6 +11635,9 @@ document.getElementById('rematchBtn').addEventListener('pointerdown',e=>{
 document.getElementById('backTitleBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();backToTitleFromEnd();
 });
+document.getElementById('endPreregBtn').addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();openPrereg();
+});
 document.getElementById('rewardedBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();claimRewardedCoins(true);
 });
@@ -12253,17 +12259,15 @@ function refreshLobby(){
   });
   drawLobbyPreview();
 }
-// 初回登録フロー（2026-12-26 本人指示「最初にアカウント登録と事前登録させて」「QRよみとったら」）
-// QR等の通常訪問者は、アカウント登録→事前登録（特典:クリスマススキン一式）を済ませてからロビーへ。
-// 配信用 ?stream=1 と devアカウントは出さない。スキップボタンなし。
+// 初回フロー（2026-12-27 本人指示「アカウンとなしでもできるようにしよう」「ゲストにする名前を」）
+// 登録なしでも「ゲスト」としてロビーに入り、CPU戦をすぐ遊べる。
+// アカウント登録・事前登録は任意で、ロビーの導線と試合後の案内ボタンからいつでもできる。
+// 配信用 ?stream=1 と devアカウントの挙動は従来どおり。
 let onboardingActive=false,onboardingStep=null;
 function onboardingIsStream(){ try{ return new URLSearchParams(location.search).get('stream')==='1'; }catch(e){ return false; } }
 function onboardingPreregDone(){ try{ return localStorage.getItem('oneshot-prereg')==='1'; }catch(e){ return false; } }
 function onboardingNeededStep(){
-  if(onboardingIsStream()||accountDev)return null;
-  if(!accountName&&!accountToken())return 'account';
-  if(!onboardingPreregDone())return 'prereg';
-  return null;
+  return null; // 登録は任意。初回でも止めずにロビーへ入れる
 }
 function onboardingShow(step){
   onboardingActive=true;onboardingStep=step;
@@ -12295,18 +12299,11 @@ function onboardingFinish(openIt){
   if(openIt&&was)openLobby();
 }
 function onboardingAdvance(){
-  if(onboardingIsStream())return;
-  const step=onboardingNeededStep();
-  if(step){
-    if(typeof lobbyOpen!=='undefined'&&lobbyOpen)closeLobby();
-    if(!onboardingActive||onboardingStep!==step)onboardingShow(step);
-  }else if(onboardingActive){
-    onboardingFinish(true);
-  }
+  // 登録完了時などに呼ばれるが、任意登録なので画面を強制遷移させない。
+  if(onboardingActive)onboardingFinish(true);
 }
 function startInitialFlow(){
-  const step=onboardingNeededStep();
-  if(step)onboardingShow(step); else openLobby();
+  openLobby(); // ゲストのままロビーへ。登録は任意導線から
 }
 function openLobby(){
   lobbyOpen=true;
@@ -12672,7 +12669,7 @@ try{
     applyVolumeSetting();
     startSpectate(true);
   }else{
-    startInitialFlow(); // 起動したら登録フロー（済んでいればロビー）から始まる
+    startInitialFlow(); // 起動したらゲストのままロビーから始まる（登録は任意）
   }
 }catch(e){ try{ startInitialFlow(); }catch(e2){ try{ openLobby(); }catch(e3){} } }
 scheduleFrame();
