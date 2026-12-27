@@ -567,7 +567,7 @@
           <button class="lobbyModeBtn" id="lobbyQuickBtn">クイックマッチ<small>すぐ相手を探す</small></button>
           <button class="lobbyModeBtn" id="lobbyRankedBtn">ランクマッチ<small>すぐ相手を探す・レート戦</small></button>
           <button class="lobbyModeBtn" id="lobbyRoomBtn">プライベート<small>すぐ部屋作成／コード参加</small></button>
-          <button class="lobbyModeBtn" id="lobbyPracticeBtn">訓練場<small>キャラコン練習</small></button>
+          <button class="lobbyModeBtn" id="lobbyPracticeBtn">チュートリアル<small>ルールとカウンターだけ</small></button>
           <button class="lobbyModeBtn" id="lobbySpectateBtn">観戦<small>最強CPU同士を観る</small></button>
           <button class="lobbyModeBtn" id="lobbyRecordBtn">録画ボット<small>ゆっくり動く・自分で操作して撮る</small></button>
           <button class="lobbyModeBtn" id="lobbyBattlePassBtn">バトルパス<small id="lobbyBpSub">未解放（準備中）</small></button>
@@ -881,7 +881,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.27-lang-jp-en-ko-zh';
+const BUILD_VERSION='v2026.12.27-tutorial-first';
 let recordMode=false,recordAuto=false,recordAutoT=0; // 録画用: ゆっくり動くボット＋固定カメラ（素材用）
 const W=960,H=540; // 画面（キャンバス）の大きさ
 const WORLD_W=1240,WORLD_CX=WORLD_W/2; // ステージ（ワールド）の横幅。画面より広く、カメラを引いて全体を見渡す
@@ -1773,6 +1773,12 @@ const I18N={
 'ランクマッチ':['Ranked Match','랭크 매치','排位赛'],'すぐ相手を探す・レート戦':['Find an opponent now · Rated','바로 상대 찾기·레이팅전','立即寻找对手·积分赛'],
 'プライベート':['Private','프라이빗','私人房间'],'すぐ部屋作成／コード参加':['Create room / Join by code','바로 방 만들기 / 코드 참가','立即建房／用代码加入'],
 '訓練場':['Training','훈련장','训练场'],'キャラコン練習':['Practice movement','캐릭터 조작 연습','练习走位操作'],
+'チュートリアル':['Tutorial','튜토리얼','教程'],'ルールとカウンターだけ':['Just the rules & counter','규칙과 카운터만','只讲规则和反击'],
+'弾1発で即死。5本先取':['One bullet = instant KO. First to 5.','총알 한 발이면 즉사. 먼저 5점.','一发子弹即死。先得5分。'],
+'的を撃ってみよう':['Shoot the dummy','표적을 쏴보세요','试着射击靶子'],
+'弾が近づいた瞬間にカウンター':['Counter the instant the bullet gets close','총알이 가까워진 순간 카운터','在子弹接近的瞬间反击'],
+'成功すると弾が2発に割れる':['Success splits it into 2 bullets','성공하면 총알이 2발로 갈라집니다','成功后子弹会分裂成2发'],
+'おわり！':['Done!','끝!','完成！'],'スキップ':['Skip','건너뛰기','跳过'],
 '観戦':['Spectate','관전','观战'],'最強CPU同士を観る':['Watch strongest CPUs fight','최강 CPU끼리 대전 보기','观看最强CPU对决'],
 '録画ボット':['Recording Bot','녹화 봇','录制机器人'],'ゆっくり動く・自分で操作して撮る':['Moves slowly · control it yourself to record','느리게 움직임·직접 조작해 촬영','移动缓慢·自己操作录制'],
 'バトルパス':['Battle Pass','배틀 패스','战斗通行证'],'未解放（準備中）':['Locked (coming soon)','미개방 (준비 중)','未开放（准备中）'],
@@ -1804,7 +1810,7 @@ const I18N={
 'Safariで開いて → 共有ボタン → ホーム画面に追加':['Open in Safari → Share → Add to Home Screen','Safari로 열기 → 공유 버튼 → 홈 화면에 추가','用Safari打开 → 分享按钮 → 添加到主屏幕'],
 '追加したアイコンから開くと全画面になる。':['Open it from the added icon for fullscreen.','추가한 아이콘으로 열면 전체 화면이 됩니다.','从添加的图标打开即可全屏。'],
 'わかった':['Got it','알겠어요','知道了'],'有料枠 500円（準備中）':['Premium: ¥500 (coming soon)','유료枠 500엔 (준비 중)','付费档 500日元（准备中）'],
-'無料枠':['Free','무료枠','免费档'],'有料枠':['Premium','유료枠','付费档'],
+'無料枠':['Free','무료','免费档'],'有料枠':['Premium','유료','付费档'],
 'バトルパスはまだ解放されていません（準備中）。報酬は受け取れません。':['The Battle Pass is not unlocked yet (coming soon). Rewards cannot be claimed.','배틀 패스는 아직 개방되지 않았습니다 (준비 중). 보상을 받을 수 없습니다.','战斗通行证尚未开放（准备中），无法领取奖励。'],
 'ONE SHOT 事前登録':['ONE SHOT Pre-registration','ONE SHOT 사전 등록','ONE SHOT 预注册'],
 '事前登録は任意だよ。登録しなくても遊べる。事前登録すると、アプリ公開時に特典の':['Pre-registration is optional — you can play without it. Pre-register to receive the bonus ','사전 등록은 선택이에요. 등록하지 않아도 플레이할 수 있어요. 사전 등록하면 앱 공개 시 특전 ','预注册是可选的，不注册也能游玩。预注册后，应用发布时可获得奖励'],
@@ -1856,8 +1862,576 @@ const I18N={
 '弾道':['Trail','탄도','弹道'],'キル':['Kill','킬','击杀'],'幻想夜空':['Fantasy Night Sky','환상 밤하늘','幻想夜空'],
 'スタンダード玉':['Standard Bullet','스탠다드 탄환','标准子弹'],
 '装備中':['Equipped','장착 중','已装备'],'購入する':['Buy','구매하기','购买'],'ロック中':['Locked','잠김','已锁定'],
+"オン":["ON", "ON", "开"],
+"オフ":["OFF", "OFF", "关"],
+"表示":["Shown", "표시", "显示"],
+"非表示":["Hidden", "숨김", "隐藏"],
+"スティック":["Stick", "스틱", "摇杆"],
+"ボタン":["Button", "버튼", "按钮"],
+"表示中（タップで消す）":["Shown (tap to hide)", "표시 중 (탭해 숨기기)", "显示中（点按隐藏）"],
+"非表示中（タップで表示）":["Hidden (tap to show)", "숨김 중 (탭해 표시)", "隐藏中（点按显示）"],
+"BGM：オフ":["BGM: OFF", "BGM: OFF", "BGM：关"],
+"BGM:オフ":["BGM: OFF", "BGM: OFF", "BGM：关"],
+"ミュート：オフ":["Mute: OFF", "음소거: OFF", "静音：关"],
+"ミュート：オン":["Mute: ON", "음소거: ON", "静音：开"],
+"効果音：オン":["SFX: ON", "효과음: ON", "音效：开"],
+"効果音：オフ":["SFX: OFF", "효과음: OFF", "音效：关"],
+"ジャンプボタン：表示":["Jump Button: Shown", "점프 버튼: 표시", "跳跃按钮：显示"],
+"ジャンプボタン：非表示":["Jump Button: Hidden", "점프 버튼: 숨김", "跳跃按钮：隐藏"],
+"攻撃：スティック":["Attack: Stick", "공격: 스틱", "攻击：摇杆"],
+"攻撃：ボタン":["Attack: Button", "공격: 버튼", "攻击：按钮"],
+"タップエイム：オン":["Tap Aim: ON", "탭 에임: ON", "点按瞄准：开"],
+"タップエイム：オフ":["Tap Aim: OFF", "탭 에임: OFF", "点按瞄准：关"],
+"キーボード音：オン":["Keyboard: ON", "키보드 소리: ON", "键盘音：开"],
+"キーボード音：オフ":["Keyboard: OFF", "키보드 소리: OFF", "键盘音：关"],
+"マウス音：オン":["Mouse: ON", "마우스 소리: ON", "鼠标音：开"],
+"マウス音：オフ":["Mouse: OFF", "마우스 소리: OFF", "鼠标音：关"],
+"宣伝バナー：オン":["Promo Banner: ON", "홍보 배너: ON", "宣传横幅：开"],
+"宣伝バナー：オフ":["Promo Banner: OFF", "홍보 배너: OFF", "宣传横幅：关"],
+"練習装置：オン":["Trainer: ON", "연습 장치: ON", "练习装置：开"],
+"練習装置：オフ":["Trainer: OFF", "연습 장치: OFF", "练习装置：关"],
+"ループ：ON":["Loop: ON", "루프: ON", "循环：开"],
+"ループ：OFF":["Loop: OFF", "루프: OFF", "循环：关"],
+"ドパモード：オン（今までの強い演出）":["Dopa Mode: ON (strong effects)", "도파 모드: ON (강한 연출)", "多巴模式：开（强特效）"],
+"ドパモード：オフ（目に優しい）":["Dopa Mode: OFF (gentle)", "도파 모드: OFF (눈에 편함)", "多巴模式：关（护眼）"],
+"大会オーラ：ON（外す）":["Tournament Aura: ON (remove)", "대회 오라: ON (끄기)", "大赛光环：开（关闭）"],
+"大会オーラ：OFF（付ける）":["Tournament Aura: OFF (enable)", "대회 오라: OFF (켜기)", "大赛光环：关（开启）"],
+"ON（外す）":["ON (remove)", "ON (끄기)", "开（关闭）"],
+"OFF（付ける）":["OFF (enable)", "OFF (켜기)", "关（开启）"],
+"コイン ∞":["Coins ∞", "코인 ∞", "金币 ∞"],
+"コイン∞":["Coins ∞", "코인 ∞", "金币 ∞"],
+"DEVモード：コイン無限。全部のスキンを買えるよ。":["DEV Mode: unlimited coins. You can buy every skin.", "DEV 모드: 코인 무한. 모든 스킨을 살 수 있어요.", "DEV模式：金币无限，可以购买全部皮肤。"],
+"所有済み":["Owned", "보유 중", "已拥有"],
+"未所有":["Not owned", "미보유", "未拥有"],
+"装備中":["Equipped", "장착 중", "已装备"],
+"未入手":["Not obtained", "미획득", "未获得"],
+"有料枠":["Premium", "유료", "付费档"],
+"無料枠":["Free", "무료", "免费档"],
+"ミントキャップ":["Mint Cap", "민트 캡", "薄荷帽"],
+"サンセット":["Sunset", "선셋", "日落"],
+"グレープスター":["Grape Star", "그레이프 스타", "葡萄星"],
+"ゴールドクラウン":["Gold Crown", "골드 크라운", "黄金王冠"],
+"シャドウホーン":["Shadow Horn", "섀도우 혼", "暗影角"],
+"ニンジャ":["Ninja", "닌자", "忍者"],
+"パンダ":["Panda", "판다", "熊猫"],
+"チャンピオン":["Champion", "챔피언", "冠军"],
+"セーラー制服":["Sailor Uniform", "세일러 교복", "水手服"],
+"魔法少女":["Magical Girl", "마법소녀", "魔法少女"],
+"ヒーロー":["Hero", "히어로", "英雄"],
+"メイド":["Maid", "메이드", "女仆"],
+"アイドル":["Idol", "아이돌", "偶像"],
+"魔女っ子":["Witch Girl", "마녀 소녀", "魔女少女"],
+"学ラン":["Gakuran Uniform", "가쿠란", "学生服"],
+"巫女":["Shrine Maiden", "무녀", "巫女"],
+"サイバージャケット":["Cyber Jacket", "사이버 재킷", "赛博夹克"],
+"魔法少女（イラスト）":["Magical Girl (Illustration)", "마법소녀 (일러스트)", "魔法少女（插画）"],
+"魔女っ子（イラスト）":["Witch Girl (Illustration)", "마녀 소녀 (일러스트)", "魔女少女（插画）"],
+"アイドル（イラスト）":["Idol (Illustration)", "아이돌 (일러스트)", "偶像（插画）"],
+"ヒーロー少年（イラスト）":["Hero Boy (Illustration)", "히어로 소년 (일러스트)", "英雄少年（插画）"],
+"キャプテン・ルビー（イラスト）":["Captain Ruby (Illustration)", "캡틴 루비 (일러스트)", "红宝石船长（插画）"],
+"レイ・探偵少年（イラスト）":["Rei, Detective Boy (Illustration)", "레이·탐정 소년 (일러스트)", "雷·侦探少年（插画）"],
+"ソラ・宇宙飛行士（イラスト）":["Sora, Astronaut (Illustration)", "소라·우주비행사 (일러스트)", "空·宇航员（插画）"],
+"コン・狐面少女（イラスト）":["Kon, Fox-Mask Girl (Illustration)", "콘·여우 가면 소녀 (일러스트)", "绀·狐面少女（插画）"],
+"ノエル・サンタ少女（イラスト）":["Noel, Santa Girl (Illustration)", "노엘·산타 소녀 (일러스트)", "诺艾尔·圣诞少女（插画）"],
+"ルミナ・オーロラ郵便（イラスト）":["Lumina Aurora Post (Illustration)", "루미나 오로라 우편 (일러스트)", "露米娜·极光邮局（插画）"],
+"一発の王冠（イラスト）":["Crown of the One Shot (Illustration)", "원샷의 왕관 (일러스트)", "一发王冠（插画）"],
+"一発の王冠":["Crown of the One Shot", "원샷의 왕관", "一发王冠"],
+"キャプテン・ルビー":["Captain Ruby", "캡틴 루비", "红宝石船长"],
+"レイ・探偵少年":["Rei, Detective Boy", "레이·탐정 소년", "雷·侦探少年"],
+"ソラ・宇宙飛行士":["Sora, Astronaut", "소라·우주비행사", "空·宇航员"],
+"コン・狐面少女":["Kon, Fox-Mask Girl", "콘·여우 가면 소녀", "绀·狐面少女"],
+"ノエル・サンタ少女":["Noel, Santa Girl", "노엘·산타 소녀", "诺艾尔·圣诞少女"],
+"ルミナ・オーロラ郵便":["Lumina Aurora Post", "루미나 오로라 우편", "露米娜·极光邮局"],
+"キャンディ":["Candy", "캔디", "糖果"],
+"ネオンブラスター":["Neon Blaster", "네온 블래스터", "霓虹爆破枪"],
+"ゴールドガン":["Gold Gun", "골드 건", "黄金枪"],
+"ヴォイドキャノン":["Void Cannon", "보이드 캐논", "虚空炮"],
+"ドラゴンブラスター":["Dragon Blaster", "드래곤 블래스터", "巨龙爆破枪"],
+"アイスブラスター":["Ice Blaster", "아이스 블래스터", "冰霜爆破枪"],
+"トロフィーキャノン":["Trophy Cannon", "트로피 캐논", "奖杯炮"],
+"魔法のステッキ":["Magic Wand", "마법 지팡이", "魔法棒"],
+"刀ブラスター":["Katana Blaster", "카타나 블래스터", "太刀爆破枪"],
+"アイドルマイク":["Idol Mic", "아이돌 마이크", "偶像麦克风"],
+"ヒーロービーム":["Hero Beam", "히어로 빔", "英雄光束"],
+"CB-01サイバーブラスター":["CB-01 Cyber Blaster", "CB-01 사이버 블래스터", "CB-01赛博爆破枪"],
+"スターリボンブラスター":["Star Ribbon Blaster", "스타 리본 블래스터", "星星缎带爆破枪"],
+"ムーンウィッチブラスター":["Moon Witch Blaster", "문 위치 블래스터", "月亮魔女爆破枪"],
+"メロディマイクキャノン":["Melody Mic Cannon", "멜로디 마이크 캐논", "旋律麦克风炮"],
+"ヒーロースターキャノン":["Hero Star Cannon", "히어로 스타 캐논", "英雄星星炮"],
+"セーラースターキャノン":["Sailor Star Cannon", "세일러 스타 캐논", "水手星星炮"],
+"神楽鈴ブラスター":["Kagura Bell Blaster", "카구라 방울 블래스터", "神乐铃爆破枪"],
+"ねこ肉球ブラスター":["Cat Paw Blaster", "고양이 젤리 블래스터", "猫爪爆破枪"],
+"忍者巻物ブラスター":["Ninja Scroll Blaster", "닌자 두루마리 블래스터", "忍者卷轴爆破枪"],
+"ルビーのフリントロック":["Ruby's Flintlock", "루비의 플린트록", "红宝石燧发枪"],
+"レイの真鍮リボルバー":["Rei's Brass Revolver", "레이의 황동 리볼버", "雷的黄铜左轮"],
+"ソラのレトロSFブラスター":["Sora's Retro SF Blaster", "소라의 레트로 SF 블래스터", "空的复古科幻爆破枪"],
+"コンの和風ピストル":["Kon's Japanese Pistol", "콘의 일본풍 피스톨", "绀的日式手枪"],
+"雪だるまブラスター":["Snowman Blaster", "눈사람 블래스터", "雪人爆破枪"],
+"オーロラ郵便ブラスター":["Aurora Post Blaster", "오로라 우편 블래스터", "极光邮局爆破枪"],
+"レインボー":["Rainbow", "레인보우", "彩虹"],
+"キラキラ":["Sparkle", "반짝반짝", "闪闪发光"],
+"フレイム":["Flame", "플레임", "火焰"],
+"アイス":["Ice", "아이스", "冰霜"],
+"ギャラクシー":["Galaxy", "갤럭시", "银河"],
+"ライトニング":["Lightning", "라이트닝", "闪电"],
+"さくら":["Sakura", "사쿠라", "樱花"],
+"紙吹雪":["Confetti", "색종이 조각", "五彩纸屑"],
+"ハート":["Heart", "하트", "爱心"],
+"音符":["Music Note", "음표", "音符"],
+"リボンスター":["Ribbon Star", "리본 스타", "缎带星"],
+"聖夜の雪結晶":["Holy Night Snowflake", "성야의 눈꽃", "圣夜雪花"],
+"オーロラの手紙":["Aurora Letter", "오로라 편지", "极光信件"],
+"チャンピオンの弾道":["Champion's Trail", "챔피언 탄도", "冠军弹道"],
+"なし":["None", "없음", "无"],
+"桜吹雪オーラ":["Sakura Blizzard Aura", "벚꽃 오라", "樱吹雪光环"],
+"業火オーラ":["Hellfire Aura", "업화 오라", "业火光环"],
+"絶対零度オーラ":["Absolute Zero Aura", "절대영도 오라", "绝对零度光环"],
+"雷霆オーラ":["Thunder Aura", "뇌정 오라", "雷霆光环"],
+"虹彩オーラ":["Iridescent Aura", "무지개 오라", "虹彩光环"],
+"銀河オーラ":["Galaxy Aura", "은하 오라", "银河光环"],
+"深淵オーラ":["Abyss Aura", "심연 오라", "深渊光环"],
+"神々しいオーラ":["Divine Aura", "신성한 오라", "神圣光环"],
+"彗星の尾":["Comet Tail", "혜성 꼬리", "彗星尾"],
+"桜の軌跡":["Sakura Trail", "벚꽃 궤적", "樱花轨迹"],
+"業火の軌跡":["Hellfire Trail", "업화 궤적", "业火轨迹"],
+"雷光の軌跡":["Lightning Trail", "뇌광 궤적", "雷光轨迹"],
+"虹の軌跡":["Rainbow Trail", "무지개 궤적", "彩虹轨迹"],
+"銀河の軌跡":["Galaxy Trail", "은하 궤적", "银河轨迹"],
+"覇王の軌跡":["Overlord Trail", "패왕 궤적", "霸王轨迹"],
+"光の輪":["Ring of Light", "빛의 고리", "光环"],
+"魔法陣":["Magic Circle", "마법진", "魔法阵"],
+"桜の魔法陣":["Sakura Magic Circle", "벚꽃 마법진", "樱花魔法阵"],
+"業火の魔法陣":["Hellfire Magic Circle", "업화 마법진", "业火魔法阵"],
+"氷結の魔法陣":["Frozen Magic Circle", "빙결 마법진", "冰结魔法阵"],
+"雷霆の魔法陣":["Thunder Magic Circle", "뇌정 마법진", "雷霆魔法阵"],
+"銀河の魔法陣":["Galaxy Magic Circle", "은하 마법진", "银河魔法阵"],
+"深淵の魔法陣":["Abyss Magic Circle", "심연 마법진", "深渊魔法阵"],
+"神聖な魔法陣":["Sacred Magic Circle", "신성한 마법진", "神圣魔法阵"],
+"爆発フィニッシュ":["Explosion Finish", "폭발 피니시", "爆炸终结"],
+"紙吹雪フィニッシュ":["Confetti Finish", "색종이 피니시", "五彩纸屑终结"],
+"ハートバースト":["Heart Burst", "하트 버스트", "爱心爆发"],
+"桜吹雪フィニッシュ":["Sakura Blizzard Finish", "벚꽃 피니시", "樱吹雪终结"],
+"雷落とし":["Lightning Strike", "번개 낙하", "落雷"],
+"虹の柱":["Rainbow Pillar", "무지개 기둥", "彩虹柱"],
+"銀河爆発":["Galaxy Explosion", "은하 폭발", "银河爆炸"],
+"深淵に吸い込まれる":["Swallowed by the Abyss", "심연에 빨려듦", "被深渊吞噬"],
+"神罰":["Divine Punishment", "신벌", "神罚"],
+"聖夜のプレゼント":["Holy Night Present", "성야의 선물", "圣夜礼物"],
+"オーロラ配達フィニッシュ":["Aurora Delivery Finish", "오로라 배달 피니시", "极光配送终结"],
+"星玉":["Star Bullet", "별 탄환", "星星子弹"],
+"ハート玉":["Heart Bullet", "하트 탄환", "爱心子弹"],
+"桜玉":["Sakura Bullet", "벚꽃 탄환", "樱花子弹"],
+"コイン玉":["Coin Bullet", "코인 탄환", "金币子弹"],
+"炎玉":["Flame Bullet", "불꽃 탄환", "火焰子弹"],
+"氷玉":["Ice Bullet", "얼음 탄환", "冰霜子弹"],
+"雷玉":["Lightning Bullet", "번개 탄환", "雷电子弹"],
+"雪結晶玉":["Snowflake Bullet", "눈꽃 탄환", "雪花子弹"],
+"プレゼント玉":["Present Bullet", "선물 탄환", "礼物子弹"],
+"銀河玉":["Galaxy Bullet", "은하 탄환", "银河子弹"],
+"チャンピオン玉":["Champion Bullet", "챔피언 탄환", "冠军子弹"],
+"オーロラ玉":["Aurora Bullet", "오로라 탄환", "极光子弹"],
+"桜吹雪の空":["Sakura Blizzard Sky", "벚꽃 하늘", "樱吹雪天空"],
+"夕焼け雲海":["Sunset Sea of Clouds", "노을 운해", "夕阳云海"],
+"オーロラ極夜":["Aurora Polar Night", "오로라 극야", "极光极夜"],
+"溶岩と火の粉":["Lava and Embers", "용암과 불꽃", "熔岩与火星"],
+"深海神殿":["Deep Sea Temple", "심해 신전", "深海神殿"],
+"銀河深宇宙":["Galaxy Deep Space", "은하 심우주", "银河深空"],
+"天空神殿":["Sky Temple", "천공 신전", "天空神殿"],
+"オーロラ郵便の町":["Aurora Post Town", "오로라 우편 마을", "极光邮局小镇"],
+"クリスマスツリーの夜":["Christmas Tree Night", "크리스마스 트리의 밤", "圣诞树之夜"],
+"サイバー一式":["Cyber Set", "사이버 풀세트", "赛博整套"],
+"クリスマス一式":["Christmas Set", "크리스마스 풀세트", "圣诞整套"],
+"銀河一式":["Galaxy Set", "은하 풀세트", "银河整套"],
+"深淵一式":["Abyss Set", "심연 풀세트", "深渊整套"],
+"魔法少女一式":["Magical Girl Set", "마법소녀 풀세트", "魔法少女整套"],
+"和風一式":["Japanese Set", "일본풍 풀세트", "日式整套"],
+"オーロラ郵便一式":["Aurora Post Set", "오로라 우편 풀세트", "极光邮局整套"],
+"オーロラ郵便":["Aurora Post", "오로라 우편", "极光邮局"],
+"バトルパス限定":["Battle Pass Exclusive", "배틀 패스 한정", "战斗通行证限定"],
+"バトルパス限定（所有済み）":["Battle Pass Exclusive (Owned)", "배틀 패스 한정 (보유 중)", "战斗通行证限定（已拥有）"],
+"バトルパス限定（販売なし）":["Battle Pass Exclusive (Not for sale)", "배틀 패스 한정 (판매 없음)", "战斗通行证限定（不售卖）"],
+"販売なし・バトルパス未解放（準備中）":["Not for sale · Battle Pass locked (coming soon)", "판매 없음·배틀 패스 미개방 (준비 중)", "不售卖·战斗通行证未开放（准备中）"],
+"一式パック":["Full Set Pack", "풀세트 팩", "整套礼包"],
+"一式を装備する":["Equip Full Set", "풀세트 장착하기", "装备整套"],
+"一式装備中":["Full Set Equipped", "풀세트 장착 중", "整套已装备"],
+"購入して一式装備（1,000コイン）":["Buy & Equip Set (1,000 Coins)", "구매해 풀세트 장착 (1,000 코인)", "购买并装备整套（1,000金币）"],
+"購入して一式装備（DEV・コイン無限）":["Buy & Equip Set (DEV · Unlimited Coins)", "구매해 풀세트 장착 (DEV·코인 무한)", "购买并装备整套（DEV·金币无限）"],
+"購入して装備（DEV・コイン無限）":["Buy & Equip (DEV · Unlimited Coins)", "구매해 장착 (DEV·코인 무한)", "购买并装备（DEV·金币无限）"],
+"専用キル音":["Exclusive Kill Sound", "전용 킬 사운드", "专属击杀音"],
+"専用銃声":["Exclusive Gun Sound", "전용 총소리", "专属枪声"],
+"峡谷ツインタワー":["Canyon Twin Towers", "협곡 트윈 타워", "峡谷双塔"],
+"要塞ウォール（遮蔽物）":["Fortress Wall (Cover)", "요새 월 (엄폐물)", "要塞墙（掩体）"],
+"達人CPU":["Master CPU", "달인 CPU", "达人CPU"],
+"登録中…":["Registering…", "등록 중…", "注册中…"],
+"名前は3〜16文字で入れてね。":["Enter a name of 3-16 characters.", "이름은 3~16자로 입력해 주세요.", "请输入3-16个字符的名字。"],
+"パスワードは6文字以上で入れてね。":["Enter a password of 6+ characters.", "비밀번호는 6자 이상 입력해 주세요.", "请输入6个字符以上的密码。"],
+"ログインしてるよ…":["Logging in…", "로그인 중…", "登录中…"],
+"登録してるよ…":["Registering…", "등록 중…", "注册中…"],
+"できなかったよ":["It failed.", "실패했어요.", "失败了。"],
+"開発者アカウント（DEV有効）。":["Developer account (DEV enabled).", "개발자 계정 (DEV 활성화).", "开发者账号（DEV已启用）。"],
+"ログインしてから変更してね。":["Log in first to change it.", "로그인 후 변경해 주세요.", "请先登录再修改。"],
+"新しいパスワードは6文字以上だよ。":["The new password must be 6+ characters.", "새 비밀번호는 6자 이상이어야 해요.", "新密码需6个字符以上。"],
+"パスワードを変更してるよ…":["Changing password…", "비밀번호 변경 중…", "正在修改密码…"],
+"パスワードを変更したよ。次から新しいパスワードでログインしてね。":["Password changed. Use the new password next time.", "비밀번호를 변경했어요. 다음부터 새 비밀번호로 로그인해 주세요.", "密码已修改，下次请用新密码登录。"],
+"変更できなかったよ":["Could not change it.", "변경하지 못했어요.", "无法修改。"],
+"ログアウトしたよ。":["Logged out.", "로그아웃했어요.", "已退出登录。"],
+"広告を読み込み中…":["Loading ad…", "광고 불러오는 중…", "广告加载中…"],
+"広告なし：購入済み":["No Ads: Purchased", "광고 제거: 구매 완료", "去广告：已购买"],
+"広告なし購入済み。デモ版のため、対戦や広告でコインは増えません。":["No Ads purchased. Demo version: coins do not increase from battles or ads.", "광고 제거 구매 완료. 데모판이라 대전·광고로 코인이 늘지 않습니다.", "已购买去广告。演示版中，对战和广告不会增加金币。"],
+"この試合の分は受け取り済みだよ。":["Already claimed for this match.", "이 경기분은 이미 받았어요.", "本场比赛已领取。"],
+"報酬広告はアプリ版で見られるよ。":["Rewarded ads are available in the app version.", "보상 광고는 앱 버전에서 볼 수 있어요.", "奖励广告可在应用版观看。"],
+"広告を開けなかった。もう一度試してね。":["Could not open the ad. Try again.", "광고를 열지 못했어요. 다시 시도해 주세요.", "无法打开广告，请重试。"],
+"最後まで見るとコインがもらえるよ。":["Watch to the end to get coins.", "끝까지 보면 코인을 받을 수 있어요.", "看完即可获得金币。"],
+"広告を読み込めなかった。通信を確認してもう一度試してね。":["Could not load the ad. Check your connection and try again.", "광고를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.", "广告加载失败，请检查网络后重试。"],
+"広告なしパックはアプリ版（Google Play）で購入できるよ。":["The No-Ads Pack can be bought in the app version (Google Play).", "광고 제거 팩은 앱 버전(Google Play)에서 구매할 수 있어요.", "去广告包可在应用版（Google Play）购买。"],
+"購入画面を開けなかった。":["Could not open the purchase screen.", "구매 화면을 열지 못했어요.", "无法打开购买界面。"],
+"購入できなかった。もう一度試してね。":["Purchase failed. Try again.", "구매하지 못했어요. 다시 시도해 주세요.", "购买失败，请重试。"],
+"広告なしが有効だよ。":["No Ads is active.", "광고 제거가 활성화됐어요.", "去广告已生效。"],
+"手動コード交換だよ。サーバーが使えない時の予備で、判定はホスト側になる。":["Manual code exchange. A backup when the server is unavailable; the host judges the match.", "수동 코드 교환이에요. 서버를 못 쓸 때의 예비로, 판정은 호스트가 합니다.", "手动交换代码。服务器不可用时的备用方式，由房主判定。"],
+"手動コード交換: 1) ホストが「招待コードを作る」→相手へ送る　2) ゲストが貼って「返信コードを作る」→ホストへ送る　3) ホストが返信を貼って「接続する」":["Manual code exchange: 1) Host creates an invite code and sends it  2) Guest pastes it and creates a reply code  3) Host pastes the reply and connects", "수동 코드 교환: 1) 호스트가 초대 코드를 만들어 전송  2) 게스트가 붙여넣고 답신 코드 생성  3) 호스트가 답신을 붙여넣고 연결", "手动交换代码：1）房主创建邀请码并发送 2）客人粘贴并创建回复码 3）房主粘贴回复并连接"],
+"コードをコピーしたよ。相手に送ってね。":["Code copied. Send it to your opponent.", "코드를 복사했어요. 상대에게 보내 주세요.", "代码已复制，请发给对方。"],
+"コピーできなかったよ。コードを長押しで選んでコピーしてね。":["Copy failed. Long-press the code to select and copy it.", "복사하지 못했어요. 코드를 길게 눌러 선택해 복사해 주세요.", "复制失败，请长按代码选择并复制。"],
+"まだ解放されていません":["Not unlocked yet", "아직 개방되지 않았습니다", "尚未开放"],
+"有料枠 解放済み":["Premium Unlocked", "유료 개방 완료", "付费档已开放"],
+"準備中":["Coming soon", "준비 중", "准备中"],
+"受け取る":["Claim", "받기", "领取"],
+"受取済み":["Claimed", "수령 완료", "已领取"],
+"未解放":["Locked", "미개방", "未开放"],
+"今シーズンの専用一式「オーロラ郵便」（キャラ＋武器＋玉＋弾道＋キルモーション＋背景）が、レベルを進めるとセットで揃うよ。経験値は試合終了で+100、勝つとさらに+50。300経験値で1レベル上がります。有料枠は購入準備中です。":["This season's exclusive Aurora Post set (character + weapon + bullet + trail + kill motion + background) completes as you level up. +100 XP per match, +50 more for a win. 300 XP per level. Premium purchase is coming soon.", "이번 시즌 전용 오로라 우편 풀세트(캐릭터+무기+탄환+탄도+킬 모션+배경)가 레벨을 올리면 세트로 완성돼요. 경험치는 경기 종료 +100, 승리 시 +50. 300 경험치마다 1레벨. 유료 구매는 준비 중입니다.", "本赛季专属极光邮局整套（角色+武器+子弹+弹道+击杀动作+背景）会随等级提升凑齐。每场+100经验，胜利再+50。300经验升1级。付费档购买准备中。"],
+"有料枠の購入は準備中です（決済はまだ導入していません）。一式「オーロラ郵便」は有料枠で玉→弾道→背景→キル→武器→キャラの順に揃います。":["Premium purchase is coming soon (payments not yet available). The Aurora Post set completes in the Premium track: bullet → trail → background → kill → weapon → character.", "유료 구매는 준비 중입니다(결제 미도입). 오로라 우편 풀세트는 유료에서 탄환→탄도→배경→킬→무기→캐릭터 순으로 완성됩니다.", "付费档购买准备中（尚未接入支付）。极光邮局整套在付费档按子弹→弹道→背景→击杀→武器→角色顺序凑齐。"],
+"メールアドレスの形が正しくないよ":["That email address looks invalid.", "이메일 형식이 올바르지 않아요.", "邮箱格式不正确。"],
+"送信中…":["Sending…", "전송 중…", "发送中…"],
+"認証メールを送ったよ！メール内のリンクを開いて「登録を確定する」を押してね（24時間有効）":["Verification email sent! Open the link in the email and press \"Confirm registration\" (valid 24 hours).", "인증 메일을 보냈어요! 메일 링크를 열고 \"등록 확정\"을 눌러 주세요(24시간 유효).", "验证邮件已发送！请打开邮件中的链接并点击“确认注册”（24小时有效）。"],
+"そのアドレスは登録済みだよ。公開をお楽しみに！":["That address is already registered. Stay tuned for release!", "그 주소는 이미 등록됐어요. 공개를 기대해 주세요!", "该邮箱已注册，敬请期待发布！"],
+"事前登録完了！公開時にクリスマススキン一式のコードを送るね":["Pre-registration complete! We will send the Christmas Skin Set code at release.", "사전 등록 완료! 공개 시 크리스마스 스킨 풀세트 코드를 보내드릴게요.", "预注册完成！发布时将发送圣诞皮肤整套代码。"],
+"登録を解除したよ。アドレスは削除済み":["Unsubscribed. Your address has been deleted.", "등록을 해제했어요. 주소는 삭제됐습니다.", "已取消注册，邮箱已删除。"],
+"うまくいかなかった。少し待ってからもう一度試してね":["Something went wrong. Wait a bit and try again.", "잘 안 됐어요. 잠시 후 다시 시도해 주세요.", "操作失败，请稍后再试。"],
+"通信できなかった。電波のいい所でもう一度試してね":["Connection failed. Try again with a better signal.", "통신하지 못했어요. 신호 좋은 곳에서 다시 시도해 주세요.", "连接失败，请在信号好的地方重试。"],
+"5本先取の読み合いバトル":["First-to-5 mind-game battles", "5선승 심리전 배틀", "先胜5局的心理战"],
+"カウンターで弾き返せ":["Counter and reflect bullets", "카운터로 탄환 반사", "用反击弹回子弹"],
+"ブラウザですぐ遊べる":["Play instantly in your browser", "브라우저에서 바로 플레이", "浏览器即开即玩"],
+"事前登録受付中":["Pre-registration open", "사전 등록 접수 중", "预注册开放中"],
+"ONE SHOTへようこそ（ステップ1/2）":["Welcome to ONE SHOT (Step 1/2)", "ONE SHOT에 오신 것을 환영합니다 (1/2단계)", "欢迎来到 ONE SHOT（第1/2步）"],
+"最初にアカウント登録をしてね。名前＋パスワードで登録できて、コイン・スキン・レベル・レートが保存されるよ。すでにアカウントがある人はログインしてね。":["First, create an account with a name + password to save coins, skins, level and rating. Already have one? Log in.", "먼저 이름+비밀번호로 계정을 등록해 주세요. 코인·스킨·레벨·레이팅이 저장됩니다. 이미 계정이 있으면 로그인해 주세요.", "先用名字+密码注册账号，可保存金币、皮肤、等级和积分。已有账号请登录。"],
+"事前登録（ステップ2/2）":["Pre-registration (Step 2/2)", "사전 등록 (2/2단계)", "预注册（第2/2步）"],
+"最後に事前登録をしてね。アプリ公開時に特典のクリスマススキン一式のコードをメールで送るよ。":["Finally, pre-register. We will email the Christmas Skin Set bonus code at app release.", "마지막으로 사전 등록해 주세요. 앱 공개 시 특전 크리스마스 스킨 풀세트 코드를 메일로 보내드릴게요.", "最后请预注册。应用发布时将通过邮件发送圣诞皮肤整套奖励代码。"],
+"キーを押して…":["Press a key…", "키를 눌러 주세요…", "请按键…"],
+"未設定":["Not set", "미설정", "未设置"],
+"マウス左":["Mouse Left", "마우스 왼쪽", "鼠标左键"],
+"マウス中":["Mouse Middle", "마우스 가운데", "鼠标中键"],
+"マウス右":["Mouse Right", "마우스 오른쪽", "鼠标右键"],
+"マウス戻る":["Mouse Back", "마우스 뒤로", "鼠标后退"],
+"マウス進む":["Mouse Forward", "마우스 앞으로", "鼠标前进"],
+"テンキー":["Numpad", "숫자 패드", "小键盘"],
+"右":["Right", "오른쪽", "右"],
+"左":["Left", "왼쪽", "左"],
+"上":["Up", "위", "上"],
+"下":["Down", "아래", "下"],
+"学習をリセットしました":["Learning has been reset.", "학습을 초기화했습니다.", "学习已重置。"],
+"鍛錬を止めています…（試合の区切りで止まります）":["Stopping training… (stops at the match break)", "훈련을 멈추는 중…(경기 구간에서 멈춥니다)", "正在停止训练…（在比赛间隙停止）"],
+"自己対戦の準備中…":["Preparing self-play…", "자기 대전 준비 중…", "自我对战准备中…"],
+"ジャストカウンター":["Just Counter", "저스트 카운터", "精准反击"],
+"弾が近づいた瞬間にカウンター（成功で2発に分かれる）":["Counter the moment a bullet nears you (success splits it into 2)", "탄환이 가까워진 순간 카운터(성공하면 2발로 분리)", "子弹接近瞬间反击（成功会分成2发）"],
+"ダッシュ切り返し":["Dash Turnaround", "대시 방향 전환", "冲刺转向"],
+"ダッシュ中に逆方向へ入力（1回のダッシュで1回まで）":["Input the opposite direction while dashing (once per dash)", "대시 중 반대 방향 입력(대시당 1회)", "冲刺中输入反方向（每次冲刺1次）"],
+"タップストレイフ":["Tap Strafe", "탭 스트레이프", "点按变向"],
+"空中の勢いの間に移動を切り替える":["Switch movement direction mid-air momentum", "공중 관성 중에 이동 방향 전환", "在空中势头中切换移动方向"],
+"壁蹴り":["Wall Kick", "벽 차기", "蹬墙"],
+"壁ずり中にジャンプ（ダッシュ1つ回復）":["Jump while wall-sliding (restores 1 dash)", "벽 미끄러짐 중 점프(대시 1회 회복)", "贴墙滑行时跳跃（恢复1次冲刺）"],
+"二段ジャンプ":["Double Jump", "이단 점프", "二段跳"],
+"空中でもう一度ジャンプ":["Jump again in mid-air", "공중에서 다시 점프", "空中再跳一次"],
+"スライディングジャンプ":["Sliding Jump", "슬라이딩 점프", "滑铲跳"],
+"スライディング中にジャンプ（勢い保持）":["Jump while sliding (keeps momentum)", "슬라이딩 중 점프(관성 유지)", "滑铲中跳跃（保持势头）"],
+"スティック上はじき／ジャンプボタン":["Flick stick up / Jump button", "스틱 위로 튕기기 / 점프 버튼", "摇杆上推／跳跃按钮"],
+"ジャンプ":["Jump", "점프", "跳跃"],
+"スライディング":["Sliding", "슬라이딩", "滑铲"],
+"地上で下＋ダッシュ":["On ground: Down + Dash", "지상에서 아래+대시", "地面：下+冲刺"],
+"エアダッシュ":["Air Dash", "에어 대시", "空中冲刺"],
+"地上ダッシュ":["Ground Dash", "지상 대시", "地面冲刺"],
+"ダッシュボタン":["Dash button", "대시 버튼", "冲刺按钮"],
+"空中で方向入力＋ダッシュ（8方向）":["In air: direction + Dash (8 directions)", "공중에서 방향 입력+대시(8방향)", "空中方向输入+冲刺（8方向）"],
+"急降下":["Fast Fall", "급강하", "急速下落"],
+"空中で下入力（ダッシュ／二段ジャンプでキャンセル可）":["In air: Down (cancel with dash / double jump)", "공중에서 아래 입력(대시/이단 점프로 취소 가능)", "空中按下（可用冲刺/二段跳取消）"],
+"壁張り付き／壁ずり":["Wall Cling / Wall Slide", "벽 붙기 / 벽 미끄러짐", "贴墙／滑墙"],
+"空中で壁へ入力しながら落ちる":["Fall while holding toward a wall", "공중에서 벽 쪽으로 입력하며 낙하", "空中朝墙输入并下落"],
+"しゃがみ":["Crouch", "웅크리기", "蹲下"],
+"地上で下入力（下＋移動でしゃがみ歩き）":["On ground: Down (Down + move to crouch-walk)", "지상에서 아래 입력(아래+이동으로 웅크려 걷기)", "地面按下（下+移动可蹲走）"],
+"射撃":["Shooting", "사격", "射击"],
+"撃つボタン（上下入力で斜め撃ち・空中では反動で跳ねる）":["Shoot button (up/down for diagonal shots; recoil bounces you in air)", "쏘기 버튼(위/아래 입력으로 대각 사격·공중에서는 반동으로 튐)", "射击按钮（上下输入斜射·空中后坐力会弹起）"],
+"的":["Target", "표적", "靶子"],
+"自由に動いて技を出そう。真ん中の装置の弾はジャストカウンターで返せる":["Move freely and try techniques. Just Counter can reflect the center device's bullets.", "자유롭게 움직이며 기술을 써 보세요. 가운데 장치의 탄환은 저스트 카운터로 반사할 수 있어요.", "自由移动练习技巧。中央装置的子弹可用精准反击弹回。"],
+"ジャンプ：上はじき／ボタン　二段：空中でもう一度":["Jump: flick up / button · Double: again in air", "점프: 위로 튕기기/버튼 · 이단: 공중에서 다시", "跳跃：上推/按钮 · 二段：空中再跳"],
+"エアダッシュ：空中で方向＋ダッシュ（8方向・2ストック）":["Air Dash: direction + Dash in air (8 dirs · 2 stocks)", "에어 대시: 공중에서 방향+대시(8방향·2스톡)", "空中冲刺：空中方向+冲刺（8方向·2次）"],
+"壁蹴り：壁ずり中にジャンプ":["Wall Kick: jump while wall-sliding", "벽 차기: 벽 미끄러짐 중 점프", "蹬墙：滑墙时跳跃"],
+"スライディング：地上で下＋ダッシュ→ジャンプで勢い保持":["Sliding: Down + Dash on ground → jump to keep momentum", "슬라이딩: 지상에서 아래+대시→점프로 관성 유지", "滑铲：地面下+冲刺→跳跃保持势头"],
+"急降下：空中で下（ダッシュ／二段でキャンセル）":["Fast Fall: Down in air (cancel with dash / double jump)", "급강하: 공중에서 아래(대시/이단으로 취소)", "急速下落：空中按下（冲刺/二段跳取消）"],
+"タップストレイフ：勢いの間に移動を切り替える":["Tap Strafe: switch movement mid-momentum", "탭 스트레이프: 관성 중에 이동 전환", "点按变向：势头中切换移动"],
+"ダッシュ切り返し：ダッシュ中に逆方向へ入力":["Dash Turnaround: input opposite direction while dashing", "대시 방향 전환: 대시 중 반대 방향 입력", "冲刺转向：冲刺中输入反方向"],
+"ジャストカウンター：弾が近づいた瞬間にカウンター":["Just Counter: counter as a bullet nears you", "저스트 카운터: 탄환이 가까워진 순간 카운터", "精准反击：子弹接近瞬间反击"],
+"連勝！":["WIN STREAK!", "연승!", "连胜！"],
+"命中！":["HIT!", "명중!", "命中！"],
+"上画面外→復帰":["Out the top → Recover", "화면 위 이탈→복귀", "飞出上方→恢复"],
+"場外→復帰":["Ring out → Recover", "장외→복귀", "出界→恢复"],
+"被弾→復帰":["Hit → Recover", "피격→복귀", "中弹→恢复"],
+"サーバー権威":["Server-authoritative", "서버 권한", "服务器权威"],
+"日本サーバー":["Japan Server", "일본 서버", "日本服务器"],
+"直接接続":["Direct connection", "직접 연결", "直连"],
+"サーバー経由":["Via server", "서버 경유", "经服务器"],
+"相手":["Opponent", "상대", "对手"],
+"相手待ち…":["Waiting for opponent…", "상대 대기 중…", "等待对手…"],
+"再戦を準備中…":["Preparing rematch…", "재대전 준비 중…", "再战准备中…"],
+"オンラインを出たよ。":["Left online mode.", "온라인에서 나왔어요.", "已退出在线模式。"],
+"コードは6文字だよ。相手の画面のコードをそのまま入れてね。":["Codes are 6 characters. Enter the code from your opponent's screen as-is.", "코드는 6자예요. 상대 화면의 코드를 그대로 입력해 주세요.", "代码为6位，请原样输入对方画面上的代码。"],
+"招待コードを作ってるよ…":["Creating invite code…", "초대 코드 만드는 중…", "正在创建邀请码…"],
+"招待コードを相手に送ってね。相手から返信コードが来たら、それを貼って「返信で接続する」を押してね。":["Send the invite code to your opponent. When their reply code arrives, paste it and press \"Connect with Reply\".", "초대 코드를 상대에게 보내 주세요. 답신 코드가 오면 붙여넣고 \"답신으로 연결\"을 눌러 주세요.", "把邀请码发给对方。收到回复码后粘贴并点击“用回复码连接”。"],
+"招待コードを作れなかったよ。このブラウザではWebRTCが使えないかもしれない。":["Could not create an invite code. WebRTC may be unavailable in this browser.", "초대 코드를 만들지 못했어요. 이 브라우저에서는 WebRTC를 못 쓸 수 있어요.", "无法创建邀请码，此浏览器可能不支持WebRTC。"],
+"招待コードが読めなかったよ。ホストのコードを全部貼ってね。":["Could not read the invite code. Paste the host's full code.", "초대 코드를 읽지 못했어요. 호스트 코드를 전부 붙여넣어 주세요.", "无法读取邀请码，请粘贴房主的完整代码。"],
+"返信コードを作ってるよ…":["Creating reply code…", "답신 코드 만드는 중…", "正在创建回复码…"],
+"返信コードをホストに送ってね。ホストが接続したら自動で始まるよ。この画面は開いたままにしてね。":["Send the reply code to the host. It starts automatically when the host connects. Keep this screen open.", "답신 코드를 호스트에게 보내 주세요. 호스트가 연결하면 자동으로 시작돼요. 이 화면은 열어 두세요.", "把回复码发给房主。房主连接后自动开始，请保持此画面打开。"],
+"返信コードを作れなかったよ。招待コードが合っているか確認してね。":["Could not create a reply code. Check the invite code.", "답신 코드를 만들지 못했어요. 초대 코드가 맞는지 확인해 주세요.", "无法创建回复码，请确认邀请码正确。"],
+"先に「招待コードを作る」でホストの招待コードを作ってね。":["First create a host invite code with \"Create Invite Code\".", "먼저 \"초대 코드 만들기\"로 호스트 초대 코드를 만들어 주세요.", "请先用“创建邀请码”生成房主邀请码。"],
+"返信コードが読めなかったよ。ゲストの返信を全部貼ってね。":["Could not read the reply code. Paste the guest's full reply.", "답신 코드를 읽지 못했어요. 게스트 답신을 전부 붙여넣어 주세요.", "无法读取回复码，请粘贴客人的完整回复。"],
+"接続してるよ…つながったら自動で始まるよ。":["Connecting… it starts automatically once connected.", "연결 중…연결되면 자동으로 시작돼요.", "正在连接…连接后自动开始。"],
+"つながらなかったよ。スマホ回線同士は中継でもつながらない場合がある。Wi-Fi同士か、下の手動コード交換も試してね。":["Could not connect. Mobile-to-mobile may fail even via relay. Try Wi-Fi or manual code exchange below.", "연결되지 않았어요. 모바일끼리는 중계로도 안 될 수 있어요. Wi-Fi끼리나 아래 수동 코드 교환을 시도해 주세요.", "连接失败。手机网络之间即使中继也可能失败，请尝试Wi-Fi或下方手动交换代码。"],
+"接続できなかったよ。返信コードが合っているか確認してね。":["Connection failed. Check the reply code.", "연결하지 못했어요. 답신 코드가 맞는지 확인해 주세요.", "连接失败，请确认回复码正确。"],
+"相手が来た！回線をつないでるよ…（中継経由だと少し時間がかかる）":["Opponent found! Connecting… (relay may take a while)", "상대가 왔어요! 연결 중…(중계 경유 시 시간이 걸릴 수 있어요)", "对手来了！正在连接…（中继可能稍慢）"],
+"相手の部屋は見つかった。回線をつないでるよ…（中継経由だと少し時間がかかる）":["Opponent room found. Connecting… (relay may take a while)", "상대 방을 찾았어요. 연결 중…(중계 경유 시 시간이 걸릴 수 있어요)", "已找到对方房间，正在连接…（中继可能稍慢）"],
+"回線の接続に失敗したよ。Wi-Fi同士で試すか、下の手動コード交換を使ってね。":["Connection failed. Try Wi-Fi to Wi-Fi or manual code exchange below.", "연결에 실패했어요. Wi-Fi끼리 시도하거나 아래 수동 코드 교환을 이용해 주세요.", "连接失败，请尝试Wi-Fi之间连接或下方手动交换代码。"],
+"相手が退出したよ。もう一度プライベートを押すか、コードで参加してね。":["Opponent left. Press Private again or join by code.", "상대가 나갔어요. 프라이빗을 다시 누르거나 코드로 참가해 주세요.", "对手已退出，请再按私人房间或用代码加入。"],
+"相手が来た！対戦を始めるよ。":["Opponent found! Starting the match.", "상대가 왔어요! 대전을 시작해요.", "对手来了！开始对战。"],
+"つながった！ホストの開始を待ってるよ。":["Connected! Waiting for the host to start.", "연결됐어요! 호스트 시작을 기다리는 중이에요.", "已连接！等待房主开始。"],
+"接続が切れたよ。Wi-Fi同士で試すか、手動コード交換を使ってね。スマホ回線同士はNATの壁でつながらない場合がある。":["Disconnected. Try Wi-Fi to Wi-Fi or manual code exchange. Mobile-to-mobile may be blocked by NAT.", "연결이 끊겼어요. Wi-Fi끼리 시도하거나 수동 코드 교환을 이용해 주세요. 모바일끼리는 NAT 때문에 안 될 수 있어요.", "连接已断开。请尝试Wi-Fi之间或手动交换代码。手机网络之间可能被NAT阻挡。"],
+"相手の接続が途中で切れたよ。部屋は開いたまま。同じコードでもう一度参加してもらってね。":["Opponent disconnected mid-match. The room stays open; have them rejoin with the same code.", "상대 연결이 중간에 끊겼어요. 방은 열린 채예요. 같은 코드로 다시 참가하게 해 주세요.", "对手中途断线。房间保持开启，请让对方用同一代码重新加入。"],
+"直接接続に切り替えたよ。":["Switched to direct connection.", "직접 연결로 전환했어요.", "已切换为直连。"],
+"直接接続できた！ホストの開始を待ってるよ。":["Direct connection established! Waiting for the host to start.", "직접 연결됐어요! 호스트 시작을 기다리는 중이에요.", "直连成功！等待房主开始。"],
+"直接接続が切れたので、サーバー経由に切り替えたよ。":["Direct connection dropped, switched to server relay.", "직접 연결이 끊겨 서버 경유로 전환했어요.", "直连断开，已切换为服务器中继。"],
+"接続が切れたよ。もう一度プライベートを押すか、コードで参加してね。":["Disconnected. Press Private again or join by code.", "연결이 끊겼어요. 프라이빗을 다시 누르거나 코드로 참가해 주세요.", "连接已断开，请再按私人房间或用代码加入。"],
+"部屋を作ったよ。このコードを相手に伝えてね。相手が参加したらサーバー判定で自動で始まるよ。相手のコードで参加する場合は下の欄に入れてね。":["Room created. Share this code with your opponent. The match starts automatically (server-judged) when they join. To join with their code, enter it below.", "방을 만들었어요. 이 코드를 상대에게 알려 주세요. 상대가 참가하면 서버 판정으로 자동 시작돼요. 상대 코드로 참가하려면 아래 칸에 입력해 주세요.", "房间已创建。把代码告诉对方，对方加入后自动开始（服务器判定）。用对方代码加入请在下方输入。"],
+"部屋に入ったよ。サーバーが対戦を始めるよ…":["Joined the room. The server is starting the match…", "방에 들어갔어요. 서버가 대전을 시작해요…", "已进入房间，服务器正在开始对战…"],
+"相手が来た！サーバーが対戦を始めるよ…":["Opponent found! The server is starting the match…", "상대가 왔어요! 서버가 대전을 시작해요…", "对手来了！服务器正在开始对战…"],
+"サーバーとの接続が切れたよ。もう一度プライベートを押すか、コードで参加してね。":["Lost connection to the server. Press Private again or join by code.", "서버 연결이 끊겼어요. 프라이빗을 다시 누르거나 코드로 참가해 주세요.", "与服务器断开连接，请再按私人房间或用代码加入。"],
+"サーバーが切れたので、P2P方式の部屋に切り替えてるよ…":["Server disconnected, switching to a P2P room…", "서버가 끊겨 P2P 방식 방으로 전환 중이에요…", "服务器断开，正在切换到P2P房间…"],
+"マッチメイキングサーバーにつなげなかったよ。プライベートを使ってね。":["Could not reach the matchmaking server. Use Private instead.", "매치메이킹 서버에 연결하지 못했어요. 프라이빗을 이용해 주세요.", "无法连接匹配服务器，请使用私人房间。"],
+"相手が見つからなかったよ。もう一度押すか、プライベートを使ってね。":["No opponent found. Try again or use Private.", "상대를 찾지 못했어요. 다시 누르거나 프라이빗을 이용해 주세요.", "未找到对手，请重试或使用私人房间。"],
+"相手が見つかった！対戦部屋に入ってるよ…":["Opponent found! Entering the match room…", "상대를 찾았어요! 대전 방에 들어가는 중이에요…", "找到对手！正在进入对战房间…"],
+"対戦部屋に入れなかったよ。もう一度マッチングを押してね。":["Could not enter the match room. Press matchmaking again.", "대전 방에 들어가지 못했어요. 매칭을 다시 눌러 주세요.", "无法进入对战房间，请再按匹配。"],
+"マッチメイキングサーバーがまだ使えないみたい。プライベートを使ってね。":["The matchmaking server seems unavailable. Use Private instead.", "매치메이킹 서버를 아직 못 쓰는 것 같아요. 프라이빗을 이용해 주세요.", "匹配服务器似乎还不可用，请使用私人房间。"],
+"日本サーバーのボットにつないでるよ…":["Connecting to the Japan server bot…", "일본 서버 봇에 연결 중이에요…", "正在连接日本服务器机器人…"],
+"ボットサーバーにつなげなかったよ。":["Could not reach the bot server.", "봇 서버에 연결하지 못했어요.", "无法连接机器人服务器。"],
+"ボットサーバーにつながらなかったよ。少し待ってからもう一度押してね。":["Could not connect to the bot server. Wait a bit and try again.", "봇 서버에 연결되지 않았어요. 잠시 후 다시 눌러 주세요.", "无法连接机器人服务器，请稍后再试。"],
+"ボットサーバーがまだ使えないみたい。少し待ってからもう一度押してね。":["The bot server seems unavailable. Wait a bit and try again.", "봇 서버를 아직 못 쓰는 것 같아요. 잠시 후 다시 눌러 주세요.", "机器人服务器似乎还不可用，请稍后再试。"],
+"ボットサーバーとの接続が切れたよ。もう一度押してね。":["Disconnected from the bot server. Press again.", "봇 서버 연결이 끊겼어요. 다시 눌러 주세요.", "与机器人服务器断开，请再按一次。"],
+"部屋を作ってるよ…":["Creating room…", "방 만드는 중…", "正在创建房间…"],
+"サーバーが使えなかったので、P2P方式で部屋を作ってるよ…":["Server unavailable, creating a P2P room…", "서버를 못 써서 P2P 방식으로 방 만드는 중이에요…", "服务器不可用，正在创建P2P房间…"],
+"部屋を作ってるよ…（接続の準備中）":["Creating room… (preparing connection)", "방 만드는 중…(연결 준비 중)", "正在创建房间…（准备连接）"],
+"オンライン用ライブラリを読み込めなかったよ。ネット接続を確認するか、下の手動コード交換を使ってね。":["Could not load the online library. Check your connection or use manual code exchange below.", "온라인 라이브러리를 불러오지 못했어요. 연결을 확인하거나 아래 수동 코드 교환을 이용해 주세요.", "无法加载在线库，请检查网络或使用下方手动交换代码。"],
+"このコードを相手に伝えてね。相手が参加したら自動で始まるよ。部屋を作った側がホスト（青・左）で、マップは今の設定になる。":["Share this code with your opponent. It starts automatically when they join. The room creator is the host (blue, left) and the current map setting is used.", "이 코드를 상대에게 알려 주세요. 상대가 참가하면 자동 시작돼요. 방을 만든 쪽이 호스트(파랑·왼쪽)이고 맵은 현재 설정이에요.", "把代码告诉对方，对方加入后自动开始。建房者是房主（蓝·左），地图使用当前设置。"],
+"部屋がなかったので、P2P方式で探してるよ…":["Room not found on server, searching via P2P…", "방이 없어서 P2P 방식으로 찾는 중이에요…", "未找到房间，正在用P2P查找…"],
+"つながらなかったよ。コードが合っているか、相手が部屋を開いたままか確認して、もう一度「コードで参加」を押してね。スマホ回線同士は中継でもつながらない場合がある。Wi-Fi同士か、下の手動コード交換も試してね。":["Could not connect. Check the code and that the opponent keeps the room open, then press \"Join by Code\" again. Mobile-to-mobile may fail even via relay; try Wi-Fi or manual code exchange.", "연결되지 않았어요. 코드가 맞는지, 상대가 방을 열어 두었는지 확인하고 \"코드로 참가\"를 다시 눌러 주세요. 모바일끼리는 중계로도 안 될 수 있어요. Wi-Fi끼리나 수동 코드 교환도 시도해 주세요.", "连接失败。请确认代码正确且对方保持房间开启，再按“用代码加入”。手机网络之间即使中继也可能失败，请尝试Wi-Fi或手动交换代码。"],
+"ブローカーにつながった。相手の部屋を探してるよ…":["Connected to broker. Searching for the opponent room…", "브로커에 연결됐어요. 상대 방을 찾는 중이에요…", "已连接中介，正在查找对方房间…"],
+"部屋が見つからないよ。少し待って自動でもう一度探すね…":["Room not found. Waiting and searching again automatically…", "방을 찾지 못했어요. 잠시 후 자동으로 다시 찾을게요…", "未找到房间，稍后自动重试查找…"],
+"そのコードの部屋が見つからなかったよ。コードと、相手が部屋を開いたままかを確認してね。相手にもう一度「プライベート」を押してもらうと新しいコードになるよ。":["No room with that code. Check the code and that the opponent keeps the room open. If they press Private again, a new code is issued.", "그 코드의 방을 찾지 못했어요. 코드와 상대가 방을 열어 두었는지 확인해 주세요. 상대가 프라이빗을 다시 누르면 새 코드가 돼요.", "未找到该代码的房间。请确认代码且对方保持房间开启。对方再按私人房间会生成新代码。"],
+"ブローカーにつながらなかったよ。自動でもう一度探すね…":["Could not reach the broker. Searching again automatically…", "브로커에 연결되지 않았어요. 자동으로 다시 찾을게요…", "无法连接中介，将自动重试查找…"],
+"接続が切れたよ。Wi-Fi同士で試してね。スマホ回線同士はNATの壁でつながらない場合がある。":["Disconnected. Try Wi-Fi to Wi-Fi. Mobile-to-mobile may be blocked by NAT.", "연결이 끊겼어요. Wi-Fi끼리 시도해 주세요. 모바일끼리는 NAT 때문에 안 될 수 있어요.", "连接已断开，请尝试Wi-Fi之间。手机网络之间可能被NAT阻挡。"],
+"つながらなかったよ。スマホ回線同士はNATの壁でつながらない場合がある。Wi-Fi同士で試してね。":["Could not connect. Mobile-to-mobile may be blocked by NAT. Try Wi-Fi to Wi-Fi.", "연결되지 않았어요. 모바일끼리는 NAT 때문에 안 될 수 있어요. Wi-Fi끼리 시도해 주세요.", "连接失败。手机网络之间可能被NAT阻挡，请尝试Wi-Fi之间。"],
+"クイックマッチの相手を探してるよ…":["Searching for a Quick Match opponent…", "퀵 매치 상대를 찾는 중이에요…", "正在寻找快速匹配对手…"],
+"BGM：読み込み中":["BGM: Loading", "BGM: 불러오는 중", "BGM：加载中"],
+"BGM：鍛錬中は停止":["BGM: Paused during training", "BGM: 훈련 중 정지", "BGM：训练中暂停"],
+"BGM：ファイルを読み込めなかった":["BGM: Could not load file", "BGM: 파일을 불러오지 못했어요", "BGM：无法加载文件"],
+"BGM：再生中":["BGM: Playing", "BGM: 재생 중", "BGM：播放中"],
+"ASMR自動（12曲）":["ASMR Auto (12 tracks)", "ASMR 자동 (12곡)", "ASMR自动（12首）"],
+"自動（通常12曲）":["Auto (12 normal tracks)", "자동 (일반 12곡)", "自动（普通12首）"],
+"キーボード音：OtoLogic「PC-Keyboard06」":["Keyboard: OtoLogic \"PC-Keyboard06\"", "키보드 소리: OtoLogic \"PC-Keyboard06\"", "键盘音：OtoLogic「PC-Keyboard06」"],
+"マウス音：OtoLogic「PC-Mouse06」（CC BY 4.0）":["Mouse: OtoLogic \"PC-Mouse06\" (CC BY 4.0)", "마우스 소리: OtoLogic \"PC-Mouse06\" (CC BY 4.0)", "鼠标音：OtoLogic「PC-Mouse06」（CC BY 4.0）"],
+"キーボード音：OtoLogic「PC-Keyboard06」／マウス音：OtoLogic「PC-Mouse06」（CC BY 4.0）":["Keyboard: OtoLogic \"PC-Keyboard06\" / Mouse: OtoLogic \"PC-Mouse06\" (CC BY 4.0)", "키보드 소리: OtoLogic \"PC-Keyboard06\" / 마우스 소리: OtoLogic \"PC-Mouse06\" (CC BY 4.0)", "键盘音：OtoLogic「PC-Keyboard06」／鼠标音：OtoLogic「PC-Mouse06」（CC BY 4.0）"],
+"RUN!RUN!RUN!（サイバー）":["RUN!RUN!RUN! (Cyber)", "RUN!RUN!RUN! (사이버)", "RUN!RUN!RUN!（赛博）"],
+"Stepping Along The Sky（ドラムンベース）":["Stepping Along The Sky (Drum & Bass)", "Stepping Along The Sky (드럼앤베이스)", "Stepping Along The Sky（鼓打贝斯）"],
+"Spectrum（シンセウェーブ）":["Spectrum (Synthwave)", "Spectrum (신스웨이브)", "Spectrum（合成波）"],
+"80s Synthwave HAWKINS LAB（シンセウェーブ）":["80s Synthwave HAWKINS LAB (Synthwave)", "80s Synthwave HAWKINS LAB (신스웨이브)", "80s Synthwave HAWKINS LAB（合成波）"],
+"Mountain Trials（チップチューン）":["Mountain Trials (Chiptune)", "Mountain Trials (칩튠)", "Mountain Trials（芯片音乐）"],
+"Let's Rock（ロック）":["Let's Rock (Rock)", "Let's Rock (록)", "Let's Rock（摇滚）"],
+"ASMR：日本庭園 (Japanese Garden) / Alex-Productions":["ASMR: Japanese Garden / Alex-Productions", "ASMR: 일본 정원 (Japanese Garden) / Alex-Productions", "ASMR：日本庭院 (Japanese Garden) / Alex-Productions"],
+"ASMR：まどろみの毛布 / BGMOTION":["ASMR: Madoromi no Moufu / BGMOTION", "ASMR: Madoromi no Moufu / BGMOTION", "ASMR：Madoromi no Moufu / BGMOTION"],
+"ASMR：眠れない夜の静かな星時計 / BGMOTION":["ASMR: Nemurenai Yoru no Shizukana Hoshidokei / BGMOTION", "ASMR: Nemurenai Yoru no Shizukana Hoshidokei / BGMOTION", "ASMR：Nemurenai Yoru no Shizukana Hoshidokei / BGMOTION"],
+"遠距離":["Long range", "원거리", "远距离"],
+"近距離":["Close range", "근거리", "近距离"],
+"カイト":["Kiting", "카이팅", "放风筝"],
+"攻め":["Aggressive", "공격적", "进攻"],
+"カウンター待ち":["Counter bait", "카운터 대기", "等待反击"],
+"隙攻め":["Punish", "틈 공격", "抓破绽"],
+"高所":["High ground", "고지", "高处"],
+"中央支配":["Center control", "중앙 지배", "控制中央"],
+"陣取り":["Positioning", "자리 잡기", "占位"],
+"段移動":["Platform movement", "단 이동", "平台移动"],
+"空中切り返し":["Air turnaround", "공중 방향 전환", "空中转向"],
+"予測撃ち":["Prediction shots", "예측 사격", "预判射击"],
+"回避":["Evasion", "회피", "躲避"],
+"天井圧":["Ceiling pressure", "천장 압박", "天花板压制"],
+"天井回避":["Ceiling evasion", "천장 회피", "躲避天花板"],
+"カウンター温存":["Saving counter", "카운터 아끼기", "保留反击"],
+"バランス":["Balanced", "밸런스", "均衡"],
+"玉「オーロラ玉」":["Bullet \"Aurora Bullet\"", "탄환 \"오로라 탄환\"", "子弹「极光子弹」"],
+"背景「オーロラ郵便の町」":["Background \"Aurora Post Town\"", "배경 \"오로라 우편 마을\"", "背景「极光邮局小镇」"],
+"弾道「オーロラの手紙」":["Trail \"Aurora Letter\"", "탄도 \"오로라 편지\"", "弹道「极光信件」"],
+"キル「オーロラ配達フィニッシュ」":["Kill \"Aurora Delivery Finish\"", "킬 \"오로라 배달 피니시\"", "击杀「极光配送终结」"],
+"武器「オーロラ郵便ブラスター」":["Weapon \"Aurora Post Blaster\"", "무기 \"오로라 우편 블래스터\"", "武器「极光邮局爆破枪」"],
+"癖学習":["Habit Learning", "습관 학습", "习惯学习"],
+"CPU学習":["CPU Learning", "CPU 학습", "CPU学习"],
+"最強CPU":["Strongest CPU", "최강 CPU", "最强CPU"],
+"自己対戦":["self-play", "자기 대전", "自我对战"],
+"世代":["Gen ", "세대", "代"],
+"メタ":["Meta", "메타", "Meta"],
+"旧仕様の学習を現仕様に合わせて調整済み（再学習推奨）":["old-spec learning adjusted to current spec (retraining recommended)", "구 사양 학습을 현 사양에 맞게 조정함(재학습 권장)", "旧规格学习已按现规格调整（建议重新学习）"],
+"通常CPUへのラウンド勝率":["Round win rate vs Normal CPU", "일반 CPU 상대 라운드 승률", "对普通CPU回合胜率"],
+"次まで":["to next", "다음까지", "距下一级"],
+"別枠":["separate", "별도", "另算"],
+"最大":["Max", "최대", "最高"],
+"コイン":["Coins", "코인", "金币"],
+"アカウント":["Account", "계정", "账号"],
+"ログイン中":["Logged in", "로그인 중", "登录中"],
+"バトルパスLv":["Battle Pass Lv", "배틀 패스 Lv", "战斗通行证 Lv"],
+"プレイヤーLv":["Player Lv", "플레이어 Lv", "玩家 Lv"],
+"ランク":["Rank", "랭크", "段位"],
+"勝":["W", "승", "胜"],
+"敗":["L", "패", "败"],
+"対戦":["matches", "대전", "对战"],
+"ラウンド":["rounds", "라운드", "回合"],
+"学習":["updates", "학습", "学习"],
+"回":["", "회", "次"],
+"試合":["matches", "경기", "场比赛"],
+"経験値":["XP", "경험치", "经验"],
+"次のレベルまで":["XP to next level", "다음 레벨까지", "距下一级"],
+"大会オーラ":["Tournament Aura", "대회 오라", "大赛光环"],
+"大会報酬":["Tournament Reward", "대회 보상", "大赛奖励"],
+"バトルパス報酬":["Battle Pass Reward", "배틀 패스 보상", "战斗通行证奖励"],
+"バトルパス":["Battle Pass", "배틀 패스", "战斗通行证"],
+"事前登録":["Pre-registered", "사전 등록", "预注册"],
+"人":["", "명", "人"],
+"現在":["Now", "현재", "目前"],
+"が事前登録中":["pre-registered", "사전 등록 중", "已预注册"],
+"広告なしパック":["No-Ads Pack", "광고 제거 팩", "去广告包"],
+"広告なし":["No Ads", "광고 제거", "去广告"],
+"広告を見て":["Watch Ad", "광고 보고", "看广告"],
+"広告なし特典":["No-Ads Bonus", "광고 제거 특전", "去广告奖励"],
+"購入して装備":["Buy & Equip", "구매해 장착", "购买并装备"],
+"購入して一式装備":["Buy & Equip Set", "구매해 풀세트 장착", "购买并装备整套"],
+"単品合計":["singles total", "단품 합계", "单品合计"],
+"お得":["saved", "할인", "优惠"],
+"単品はバトルパス報酬":["singles are Battle Pass rewards", "단품은 배틀 패스 보상", "单品为战斗通行证奖励"],
+"コインが足りない":["Not enough coins", "코인이 부족해요", "金币不足"],
+"あと":["need", "앞으로", "还差"],
+"デモ版ではコインは増えません。":["Coins do not increase in the demo.", "데모판에서는 코인이 늘지 않습니다.", "演示版中金币不会增加。"],
+"を装備したよ。":[" equipped.", " 장착했어요.", " 已装备。"],
+"を購入したよ！":[" purchased!", " 구매했어요!", " 已购买！"],
+"スキンだよ。":[" skin.", " 스킨이에요.", " 皮肤。"],
+"バトルパスはまだ未解放（準備中）だよ。":["The Battle Pass is not unlocked yet (coming soon).", "배틀 패스는 아직 미개방(준비 중)이에요.", "战斗通行证尚未开放（准备中）。"],
+"大会で入手できる予定。":["Planned as a tournament reward.", "대회에서 얻을 예정이에요.", "计划作为大赛奖励。"],
+"で解放":[" to unlock", "에서 개방", "解锁"],
+"円":[" yen", "엔", "日元"],
+"通信エラー":["Connection error", "통신 오류", "连接错误"],
+"エラーが出たよ（":["An error occurred (", "오류가 발생했어요 (", "发生错误（"],
+"）。もう一度押すか、手動コード交換を使ってね。":["). Press again or use manual code exchange.", " ). 다시 누르거나 수동 코드 교환을 이용해 주세요.", "）。请再按一次或使用手动交换代码。"],
+"相手の接続でエラーが出たよ（":["Opponent connection error (", "상대 연결 오류 (", "对方连接错误（"],
+"）。部屋は開いたまま。同じコードでもう一度参加してもらってね。":["). The room stays open; have them rejoin with the same code.", " ). 방은 열린 채예요. 같은 코드로 다시 참가하게 해 주세요.", "）。房间保持开启，请让对方用同一代码重新加入。"],
+"接続でエラーが出たよ（":["Connection error (", "연결 오류 (", "连接错误（"],
+"）。Wi-Fi同士で試すか、下の手動コード交換を使ってね。":["). Try Wi-Fi to Wi-Fi or manual code exchange below.", " ). Wi-Fi끼리 시도하거나 아래 수동 코드 교환을 이용해 주세요.", "）。请尝试Wi-Fi之间或下方手动交换代码。"],
+"部屋を作れなかったよ（":["Could not create the room (", "방을 만들지 못했어요 (", "无法创建房间（"],
+"）。無料ブローカーが混んでいるか止まっているかもしれない。少し待つか、下の手動コード交換を使ってね。":["). The free broker may be busy or down. Wait a bit or use manual code exchange below.", " ). 무료 브로커가 혼잡하거나 멈췄을 수 있어요. 잠시 기다리거나 아래 수동 코드 교환을 이용해 주세요.", "）。免费中介可能拥堵或停止，请稍等或使用下方手动交换代码。"],
+"ブローカーにつながらなかったよ。同じコードで自動でもう一度作るね…（":["Could not reach the broker. Recreating with the same code automatically… (", "브로커에 연결되지 않았어요. 같은 코드로 자동으로 다시 만들게요… (", "无法连接中介，将用同一代码自动重建…（"],
+"回目）":[")", "회째)", "次）"],
+"ブローカーとの接続が切れたので、同じコードでつなぎ直してるよ…":["Broker disconnected, reconnecting with the same code…", "브로커 연결이 끊겨 같은 코드로 다시 연결 중이에요…", "中介断开，正在用同一代码重连…"],
+"ブローカーとの接続が切れたよ。もう一度「プライベート」を押してね。":["Broker disconnected. Press Private again.", "브로커 연결이 끊겼어요. 프라이빗을 다시 눌러 주세요.", "中介已断开，请再按私人房间。"],
+"参加できなかったよ（":["Could not join (", "참가하지 못했어요 (", "无法加入（"],
+"コード":["Code", "코드", "代码"],
+"の部屋を探してるよ…":[" room search…", " 방을 찾는 중이에요…", " 的房间查找中…"],
+"の部屋につないでるよ…":[" room connecting…", " 방에 연결 중이에요…", " 的房间连接中…"],
+"ランクマッチの相手を探してるよ…（":["Searching for a Ranked opponent… (", "랭크 매치 상대를 찾는 중이에요… (", "正在寻找排位赛对手…（"],
+"鍛える":["Train", "단련하기", "训练"],
+"鍛錬完了！":["Training complete! ", "훈련 완료! ", "训练完成！"],
+"鍛錬を止めた（":["Training stopped (", "훈련을 멈췄어요 (", "训练已停止（"],
+"世代まで保存済み）":["gen saved)", "세대까지 저장됨)", "代已保存）"],
+"自己対戦中…":["Self-playing… ", "자기 대전 중… ", "自我对战中… "],
+"世代を自己対戦中…":["gen self-playing… ", "세대 자기 대전 중… ", "代自我对战中… "],
+"残り":["left", "남음", "剩余"],
+"第":["Gen ", "제", "第"],
+"配信用":["Stream", "방송용", "直播"],
+"次の試合へ…":["Next match…", "다음 경기로…", "下一场比赛…"],
+"最強CPU同士を観戦中":["Watching strongest CPUs", "최강 CPU끼리 관전 중", "观看最强CPU对决"],
+"試合で学習":["matches learned", "경기로 학습", "场比赛学习"],
+"オンライン対戦":["Online Battle", "온라인 대전", "在线对战"],
+"相手の通信待ち…":["Waiting for opponent…", "상대 통신 대기 중…", "等待对方通信…"],
+"本先取":["first to win", "선승", "先胜"],
+"タップ／キーでスキップ":["Tap / key to skip", "탭/키로 건너뛰기", "点按/按键跳过"],
+"次の弾まで":["Next shot in", "다음 탄까지", "下一发"],
+"秒":["s", "초", "秒"],
+"的への命中":["Target hits", "표적 명중", "命中靶子"],
+"カウンター成功":["Counter success", "카운터 성공", "反击成功"],
+"人工遅延":["Artificial delay", "인공 지연", "人工延迟"],
+"時間制限なし":["No time limit", "시간 제한 없음", "无时间限制"],
+"復帰":["Recover", "복귀", "恢复"],
+"の勝ち！":[" WINS!", " 승리!", " 获胜！"],
+"BGM：":["BGM: ", "BGM: ", "BGM："],
+"音楽：":["Music: ", "음악: ", "音乐："],
+"つなげ再生":["continuous play", "이어 재생", "连续播放"],
+"ループ":["loop", "루프", "循环"],
+"※BGMファイルが見つからない（bgm/フォルダをindex.htmlと同じ場所に置いてください）":["*BGM file not found (place the bgm/ folder next to index.html)", "※BGM 파일을 찾을 수 없어요(bgm/ 폴더를 index.html과 같은 곳에 두세요)", "※找不到BGM文件（请把bgm/文件夹放在index.html同目录）"],
+"ブロンズ":["Bronze", "브론즈", "青铜"],
+"シルバー":["Silver", "실버", "白银"],
+"ゴールド":["Gold", "골드", "黄金"],
+"プラチナ":["Platinum", "플래티넘", "铂金"],
+"ダイヤ":["Diamond", "다이아", "钻石"],
+"マスター":["Master", "마스터", "大师"],
+"BGM：画面をタップすると再生":["BGM: Tap the screen to play", "BGM: 화면을 탭하면 재생", "BGM：点按画面播放"],
+"画面をタップすると再生":["Tap the screen to play", "화면을 탭하면 재생", "点按画面播放"],
+"サイバー":["Cyber", "사이버", "赛博"],
+"ドラムンベース":["Drum & Bass", "드럼앤베이스", "鼓打贝斯"],
+"シンセウェーブ":["Synthwave", "신스웨이브", "合成波"],
+"チップチューン":["Chiptune", "칩튠", "芯片音乐"],
+"ロック":["Rock", "록", "摇滚"],
 };
 const I18N_PATTERNS=[
+
+ [/^癖学習 Lv(\d+)（対戦(\d+)回・(\d+)ラウンド・学習(\d+)回）　最強CPU 第(\d+)世代・自己対戦(\d+)試合（メタ：(.+)）　通常CPUへのラウンド勝率 (\d+)%→(\d+)%$/,['Habit Learning Lv$1 ($2 matches · $3 rounds · $4 updates) · Strongest CPU Gen $5 · $6 self-play matches (Meta: $7) · Round win rate vs Normal CPU $8%→$9%','습관 학습 Lv$1 (대전 $2회·$3라운드·학습 $4회) · 최강 CPU 제$5세대·자기 대전 $6경기 (메타: $7) · 일반 CPU 상대 라운드 승률 $8%→$9%','习惯学习 Lv$1（对战$2次·$3回合·学习$4次）· 最强CPU 第$5代·自我对战$6场（Meta：$7）· 对普通CPU回合胜率 $8%→$9%']],
+ [/^癖学習 Lv(\d+)（対戦(\d+)回・(\d+)ラウンド・学習(\d+)回）　最強CPU 第(\d+)世代・自己対戦(\d+)試合（メタ：(.+)）$/,['Habit Learning Lv$1 ($2 matches · $3 rounds · $4 updates) · Strongest CPU Gen $5 · $6 self-play matches (Meta: $7)','습관 학습 Lv$1 (대전 $2회·$3라운드·학습 $4회) · 최강 CPU 제$5세대·자기 대전 $6경기 (메타: $7)','习惯学习 Lv$1（对战$2次·$3回合·学习$4次）· 最强CPU 第$5代·自我对战$6场（Meta：$7）']],
+ [/^癖学習 Lv(\d+)（対戦(\d+)回・(\d+)ラウンド・学習(\d+)回）　最強CPU 第(\d+)世代・自己対戦(\d+)試合$/,['Habit Learning Lv$1 ($2 matches · $3 rounds · $4 updates) · Strongest CPU Gen $5 · $6 self-play matches','습관 학습 Lv$1 (대전 $2회·$3라운드·학습 $4회) · 최강 CPU 제$5세대·자기 대전 $6경기','习惯学习 Lv$1（对战$2次·$3回合·学习$4次）· 最强CPU 第$5代·自我对战$6场']],
+ [/^([\d,]+)コイン（単品合計 ([\d,]+)コイン・([\d,]+)コインお得）$/,['$1 Coins (singles total $2 Coins · save $3 Coins)','$1 코인 (단품 합계 $2 코인 · $3 코인 할인)','$1金币（单品合计 $2金币 · 优惠 $3金币）']],
+ [/^経験値 \+(\d+)（プレイヤーLv(\d+)／バトルパスLv(\d+)）$/,['XP +$1 (Player Lv$2 / Battle Pass Lv$3)','경험치 +$1 (플레이어 Lv$2 / 배틀 패스 Lv$3)','经验 +$1（玩家 Lv$2／战斗通行证 Lv$3）']],
+ [/^経験値 \+(\d+)（プレイヤーLv(\d+)）$/,['XP +$1 (Player Lv$2)','경험치 +$1 (플레이어 Lv$2)','经验 +$1（玩家 Lv$2）']],
+
+ [/^プレイヤーLv(\d+)（次まで(\d+)）$/,['Player Lv$1 ($2 to next)','플레이어 Lv$1 (다음까지 $2)','玩家 Lv$1（距下一级 $2）']],
+ [/^プレイヤーLv(\d+)・(\S+) (\d+)$/,['Player Lv$1 · $2 $3','플레이어 Lv$1 · $2 $3','玩家 Lv$1 · $2 $3']],
+ [/^ランク (\S+) (\d+)（(\d+)勝(\d+)敗）$/,['Rank $1 $2 ($3W $4L)','랭크 $1 $2 ($3승 $4패)','段位 $1 $2（$3胜 $4败）']],
+ [/^バトルパスLv(\d+)／最大(\d+)（別枠）$/,['Battle Pass Lv$1 / Max $2 (separate)','배틀 패스 Lv$1 / 최대 $2 (별도)','战斗通行证 Lv$1／最高$2（另算）']],
+ [/^バトルパスLv(\d+)／最大(\d+)・一式「オーロラ郵便」$/,['Battle Pass Lv$1 / Max $2 · Aurora Post Set','배틀 패스 Lv$1 / 최대 $2 · 오로라 우편 풀세트','战斗通行证 Lv$1／最高$2・极光邮局整套']],
+ [/^Battle Pass バトルパスLv(\d+).*$/,['Battle Pass Lv$1','배틀 패스 Lv$1','战斗通行证 Lv$1']],
+ [/^バトルパスLv(\d+)（最大）（プレイヤーLv(\d+)とは別）$/,['Battle Pass Lv$1 (Max) (separate from Player Lv$2)','배틀 패스 Lv$1 (최대) (플레이어 Lv$2와 별도)','战斗通行证 Lv$1（最高）（与玩家 Lv$2另算）']],
+ [/^バトルパスLv(\d+)（プレイヤーLv(\d+)とは別）$/,['Battle Pass Lv$1 (separate from Player Lv$2)','배틀 패스 Lv$1 (플레이어 Lv$2와 별도)','战斗通行证 Lv$1（与玩家 Lv$2另算）']],
+ [/^アカウント: (.+)$/,['Account: $1','계정: $1','账号：$1']],
+ [/^ログイン中: (.+)$/,['Logged in: $1','로그인 중: $1','登录中：$1']],
+ [/^大会オーラ：ON（外す）$/,['Tournament Aura: ON (remove)','대회 오라: ON (끄기)','大赛光环：开（关闭）']],
+ [/^大会オーラ：OFF（付ける）$/,['Tournament Aura: OFF (enable)','대회 오라: OFF (켜기)','大赛光环：关（开启）']],
+ [/^(.+)・所有済み$/,['$1 · Owned','$1 · 보유 중','$1・已拥有']],
+ [/^(.+)・装備中$/,['$1 · Equipped','$1 · 장착 중','$1・已装备']],
+ [/^コイン ([\d,]+)$/,['Coins $1','코인 $1','金币 $1']],
+ [/^([\d,]+)コイン$/,['$1 Coins','$1 코인','$1金币']],
+ [/^購入して装備（([\d,]+)コイン）$/,['Buy & Equip ($1 Coins)','구매해 장착 ($1 코인)','购买并装备（$1金币）']],
+ [/^(.+)（未入手）$/,['$1 (Not obtained)','$1 (미획득)','$1（未获得）']],
+ [/^Lv(\d+)で解放$/,['Unlock at Lv$1','Lv$1에서 개방','Lv$1解锁']],
+ [/^経験値 ([\d,]+)$/,['XP $1','경험치 $1','经验 $1']],
+ [/^次のレベルまで ([\d,]+)$/,['$1 XP to next level','다음 레벨까지 $1','距下一级 $1']],
+ [/^鍛える（([\d,]+)試合）$/,['Train ($1 matches)','단련하기 ($1경기)','训练（$1场比赛）']],
+ [/^([\d,]+)試合$/,['$1 matches','$1경기','$1场比赛']],
+ [/^配信用　第(\d+)試合　次の試合へ…　(.+)$/,['Stream · Match $1 · Next match… $2','방송용 · 제$1경기 · 다음 경기로… $2','直播 · 第$1场 · 下一场比赛… $2']],
+ [/^配信用　第(\d+)試合　(.+)$/,['Stream · Match $1 · $2','방송용 · 제$1경기 · $2','直播 · 第$1场 · $2']],
+ [/^(\d+)本先取　第(\d+)試合　次の試合へ…$/,['First to $1 · Match $2 · Next match…','$1선승 · 제$2경기 · 다음 경기로…','先胜$1局 · 第$2场 · 下一场比赛…']],
+ [/^(\d+)本先取　第(\d+)試合$/,['First to $1 · Match $2','$1선승 · 제$2경기','先胜$1局 · 第$2场']],
+ [/^最強CPU同士を観戦中　第(\d+)世代・自己対戦(\d+)試合で学習　(.+)$/,['Watching strongest CPUs · Gen $1 · learned from $2 self-play matches · $3','최강 CPU끼리 관전 중 · 제$1세대 · 자기 대전 $2경기로 학습 · $3','观看最强CPU对决 · 第$1代 · 自我对战$2场学习 · $3']],
+ [/^最強CPU　第(\d+)世代・自己対戦(\d+)試合／癖学習Lv(\d+)$/,['Strongest CPU Gen $1 · $2 self-play matches / Habit Learning Lv$3','최강 CPU 제$1세대 · 자기 대전 $2경기 / 습관 학습 Lv$3','最强CPU 第$1代 · 自我对战$2场／习惯学习 Lv$3']],
+ [/^CPU学習 Lv(\d+)　対戦(\d+)回・(\d+)ラウンド・学習(\d+)回$/,['CPU Learning Lv$1 · $2 matches · $3 rounds · $4 updates','CPU 학습 Lv$1 · 대전 $2회 · $3라운드 · 학습 $4회','CPU学习 Lv$1 · 对战$2次 · $3回合 · 学习$4次']],
+ [/^次の弾まで ([\d.]+)秒$/,['Next shot in $1s','다음 탄까지 $1초','下一发 $1秒']],
+ [/^BGM[：:](.+)$/,['BGM: $1','BGM: $1','BGM：$1']],
+ [/^大きさ：(.+)$/,['Size: $1','크기: $1','大小：$1']],
+ [/^表示：(.+)$/,['Visibility: $1','표시: $1','显示：$1']],
  [/^コイン (.+)$/,['Coins $1','코인 $1','金币 $1']],
  [/^事前登録 (.+) 人$/,['Pre-registered: $1','사전 등록 $1명','预注册 $1人']],
  [/^現在 (.+) 人が事前登録中$/,['$1 people pre-registered','현재 $1명 사전 등록 중','目前 $1人已预注册']],
@@ -1903,28 +2477,41 @@ const I18N_PATTERNS=[
  [/^表示$/,['Shown','표시','显示']],[/^非表示$/,['Hidden','숨김','隐藏']],
  [/^スティック$/,['Stick','스틱','摇杆']],[/^ボタン$/,['Button','버튼','按钮']],
 ];
+const I18N_WORD_KEYS=Object.keys(I18N).sort((a,b)=>b.length-a.length);
+const trCache=new Map();
+function trWords(str,idx){
+  let out=str;
+  for(const key of I18N_WORD_KEYS){
+    if(key.length<1||!out.includes(key))continue;
+    out=out.split(key).join(I18N[key][idx]);
+  }
+  return out;
+}
 function trText(src){
   if(currentLang==='ja'||src==null)return src;
   const idx={en:0,ko:1,zh:2}[currentLang];
   const str=String(src);
+  const cacheKey=currentLang+'\u0000'+str;
+  if(trCache.has(cacheKey))return trCache.get(cacheKey);
   const m=str.match(/^(\s*)([\s\S]*?)(\s*)$/);
   const core=m[2];
-  if(!core)return src;
-  let out=I18N[core]?I18N[core][idx]:null;
-  if(out==null){
-    for(const [re,reps] of I18N_PATTERNS){
-      if(re.test(core)){ out=core.replace(re,reps[idx]); break; }
+  let result=src;
+  if(core){
+    let out=I18N[core]?I18N[core][idx]:null;
+    if(out==null){
+      for(const [re,reps] of I18N_PATTERNS){
+        if(re.test(core)){ out=core.replace(re,reps[idx]); break; }
+      }
     }
+    if(out==null)out=core;
+    // パターンで捕まえた値（オン/オフ/表示/スティック/スキン名など）や
+    // 連結文字列の残りの日本語も単語単位で置換する
+    out=trWords(out,idx);
+    result=m[1]+out+m[3];
   }
-  if(out==null){
-    // 複合文（トグル値など）向けに既知の語だけ置換する
-    out=core;
-    for(const key of ['オン','オフ','表示','非表示','スティック','ボタン','ブロンズ','シルバー','ゴールド','プラチナ','ダイヤ','マスター']){
-      if(out.includes(key)&&I18N[key])out=out.split(key).join(I18N[key][idx]);
-    }
-    if(out===core)return src;
-  }
-  return m[1]+out+m[3];
+  if(trCache.size>4000)trCache.clear();
+  trCache.set(cacheKey,result);
+  return result;
 }
 // DOMテキスト・属性を原文保持のまま差し替える（動的更新はMutationObserverで追従）
 const i18nNodeState=new WeakMap(), i18nAttrState=new WeakMap();
@@ -1971,6 +2558,7 @@ const i18nObserver=new MutationObserver(muts=>{
     else for(const node of mu.addedNodes)applyLanguageToDom(node);
   }
 });
+i18nObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
 function applyLanguage(lang,save){
   currentLang=LANGS.includes(lang)?lang:'ja';
   settings.lang=currentLang;
@@ -1978,6 +2566,10 @@ function applyLanguage(lang,save){
   document.documentElement.lang=currentLang==='zh'?'zh-CN':currentLang;
   document.title=currentLang==='ja'?'ONE SHOT - 1v1 シューティング':'ONE SHOT - 1v1 Shooter';
   document.querySelectorAll('.langBtn').forEach(b=>b.classList.toggle('active',b.dataset.lang===currentLang));
+  document.querySelectorAll('a[href^="terms.html"],a[href^="privacy.html"]').forEach(a=>{
+    const base=a.getAttribute('href').split('?')[0];
+    a.setAttribute('href',base+'?lang='+currentLang);
+  });
   const lb=document.getElementById('lobbyLangBtn');
   if(lb)lb.textContent={ja:'言語 / Language',en:'Language: English',ko:'언어: 한국어',zh:'语言：中文'}[currentLang];
   applyLanguageToDom(document.body);
@@ -1999,9 +2591,11 @@ document.querySelectorAll('#langPickerBtns button').forEach(b=>{
     e.preventDefault();
     applyLanguage(b.dataset.lang,true);
     document.getElementById('langPicker').classList.add('hidden');
+    if(pendingFirstTutorial){ pendingFirstTutorial=false; startPractice(true); }
     if(typeof playSfx==='function')playSfx('ui');
   });
 });
+let pendingFirstTutorial=false; // 言語選択のあと一番最初にチュートリアルをやらせる
 applyLanguage(currentLang,false);
 // 初回起動（未選択）だけ選択画面を出す。配信用・録画用では止めない。
 (function(){
@@ -5659,6 +6253,11 @@ let practiceLastTech=null;   // {name,how,t} 直近に出した技
 let practicePrev=null;       // 技検出用の前フレーム状態
 let practiceClearBullets=false;
 let practiceTurretOn=true; // 練習装置のオン／オフ（キャラコンだけ練習したい時用）
+// チュートリアル（短く2つだけ）: 0=ルール（的を撃つ） 1=カウンター 2=おわり表示 -1=自由練習
+let tutorialStep=-1;
+let tutorialFirstLaunch=false;
+let tutorialBaseCounter=0;
+let tutorialDoneT=0;
 // 訓練場の人工遅延: 入力スナップショットを設定msだけ遅らせて適用する。
 // オンライン対人の入力遅延体感を、オフラインでも練習できるようにする。
 // 移動・ジャンプ・ダッシュ・射撃・狙い・カウンター全部が同じキューを通る。
@@ -5749,7 +6348,7 @@ function respawnPracticeFighter(f){
     dashReverseWindowT:0,dashReversed:false,
     counterBufT:0,shootCd:f===p1?0:999,practiceInvulnT:0.8});
 }
-function startPractice(){
+function startPractice(fromFirstLaunch){
   applyMatchSkins(p1,true);
   mode='practice';gameEl.classList.remove('spectating');
   p1.isCPU=false;p1.name=myDisplayName();p1.params=Object.assign({},DEFAULT_GENOME);
@@ -5761,20 +6360,52 @@ function startPractice(){
   fightAge=2; // 開幕無敵の輪を出さず、すぐ練習できる
   roundState='fight';roundTimer=0;
   practiceStats={dummyHits:0,deaths:0,turretShots:0,techniques:{}};
+  tutorialStep=0;tutorialFirstLaunch=!!fromFirstLaunch;tutorialDoneT=0;
+  tutorialBaseCounter=p1.counterCount;
+  practiceTurretOn=false; // まずルールだけ。装置はカウンターの番で出す
   practiceTurretT=1.6;practiceClearBullets=false;
   resetPracticeDelayQueue();applyPracticeDelaySetting();
   practiceLastTech={name:'訓練場',how:'自由に動いて技を出そう。真ん中の装置の弾はジャストカウンターで返せる',t:0};
   practicePrev=practiceSnapshot();
   document.getElementById('overlay').classList.add('hidden');
   const stopBtn=document.getElementById('stopBtn');
-  stopBtn.textContent='ロビーへ';
+  stopBtn.textContent='スキップ';
   stopBtn.classList.remove('hidden');
   const turretBtn=document.getElementById('practiceTurretBtn');
   turretBtn.textContent='練習装置：'+(practiceTurretOn?'オン':'オフ');
-  turretBtn.classList.remove('hidden');
+  turretBtn.classList.add('hidden'); // チュートリアル中は余計なボタンを出さない
+  document.getElementById('practiceDelayBtn').classList.add('hidden');
+  document.getElementById('practiceCenterControls').classList.add('hidden');
+  updateBgm();
+}
+// チュートリアル進行（ルール→カウンター→おわり、それだけ）
+function updateTutorial(dt){
+  if(tutorialStep<0||mode!=='practice')return;
+  if(tutorialStep===0&&practiceStats&&practiceStats.dummyHits>=1){
+    tutorialStep=1;tutorialBaseCounter=p1.counterCount;
+    practiceTurretOn=true;practiceTurretT=1.4;practiceClearBullets=true;
+    playSfx('go');
+  }else if(tutorialStep===1&&p1.counterCount>tutorialBaseCounter){
+    tutorialStep=2;tutorialDoneT=1.4;practiceTurretOn=false;practiceClearBullets=true;
+    playSfx('go');
+  }else if(tutorialStep===2){
+    tutorialDoneT-=dt;
+    if(tutorialDoneT<=0)finishTutorial();
+  }
+}
+function finishTutorial(){
+  const first=tutorialFirstLaunch;
+  tutorialStep=-1;tutorialFirstLaunch=false;
+  settings.tutorialDone=true;storageSet(SETTINGS_KEY,settings);
+  if(first){ stopToTitle();return; } // 一番最初は終わったらロビーへ
+  // ロビーから来た場合はそのまま自由練習に移る
+  practiceTurretOn=true;practiceTurretT=1.2;
+  practiceLastTech={name:'訓練場',how:'自由に動いて技を出そう。真ん中の装置の弾はジャストカウンターで返せる',t:0};
+  const stopBtn=document.getElementById('stopBtn');stopBtn.textContent='ロビーへ';
+  const turretBtn=document.getElementById('practiceTurretBtn');
+  turretBtn.textContent='練習装置：オン';turretBtn.classList.remove('hidden');
   document.getElementById('practiceDelayBtn').classList.remove('hidden');
   document.getElementById('practiceCenterControls').classList.remove('hidden');
-  updateBgm();
 }
 function updatePracticeTurret(dt){
   if(!practiceTurretOn){ practiceTurretT=Math.max(practiceTurretT,0.8);return; }
@@ -5793,6 +6424,10 @@ function updatePracticeTurret(dt){
   burst(gx,gy,'#ffe259',4,120);
 }
 function stopToTitle(){
+  if(tutorialStep>=0){ // スキップしたら次回は出さない
+    tutorialStep=-1;tutorialFirstLaunch=false;
+    settings.tutorialDone=true;storageSet(SETTINGS_KEY,settings);
+  }
   recordMode=false;recordAuto=false;
   streamMode=false;p1.showy=false;p2.showy=false;
   mode='player';gameEl.classList.remove('spectating');roundState='title';winner=null;
@@ -11626,6 +12261,22 @@ function drawVsBanner(){
 function drawHUD(){
   ctx.textAlign='center';
   if(mode==='practice'){
+    if(tutorialStep>=0){
+      ctx.font='bold 26px sans-serif';ctx.fillStyle='#ffe259';
+      ctx.fillText('チュートリアル',W/2,44);
+      ctx.font='bold 15px sans-serif';ctx.fillStyle='#8df5ff';
+      ctx.fillText(tutorialStep>=2?'2/2':(tutorialStep+1)+'/2',W/2,70);
+      const main=tutorialStep===0?'弾1発で即死。5本先取'
+        :tutorialStep===1?'弾が近づいた瞬間にカウンター':'おわり！';
+      const sub=tutorialStep===0?'的を撃ってみよう'
+        :tutorialStep===1?'成功すると弾が2発に割れる':'';
+      ctx.font='bold 34px sans-serif';ctx.fillStyle='#fff';
+      ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=6;
+      ctx.strokeText(main,W/2,124);ctx.fillText(main,W/2,124);
+      if(sub){ ctx.font='bold 18px sans-serif';ctx.fillStyle='#ffe9a8';
+        ctx.strokeText(sub,W/2,156);ctx.fillText(sub,W/2,156); }
+      return;
+    }
     ctx.font='bold 26px sans-serif';ctx.fillStyle='#ffe259';
     ctx.fillText('訓練場',W/2,40);
     ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';
@@ -13364,6 +14015,12 @@ function onboardingAdvance(){
   if(onboardingActive)onboardingFinish(true);
 }
 function startInitialFlow(){
+  if(!settings.tutorialDone){
+    // 一番最初はチュートリアルをやらせる（言語選択が先なら選んだ直後に開始）
+    const picker=document.getElementById('langPicker');
+    if(picker&&!picker.classList.contains('hidden')){ pendingFirstTutorial=true;return; }
+    startPractice(true);return;
+  }
   openLobby(); // 未ログインなら「ゲスト」のままロビーへ。登録は任意導線から
 }
 function openLobby(){
@@ -13464,6 +14121,7 @@ window.OneHitArena={
     turretT:+practiceTurretT.toFixed(2),turretOn:practiceTurretOn,
     lastTech:practiceLastTech?{name:practiceLastTech.name,how:practiceLastTech.how}:null,
     turret:{x:PRACTICE_TURRET.x,y:PRACTICE_TURRET.y},dummy:{x:Math.round(p2.x),y:Math.round(p2.y),cx:Math.round(p2.x+p2.w/2)},worldCx:WORLD_CX,
+    tutorial:{step:tutorialStep,firstLaunch:tutorialFirstLaunch,done:!!settings.tutorialDone},
     delayMs:settings.practiceDelayMs,delayQueue:practiceDelayQueue.length,
     delayedInput:Object.assign({},practiceDelayedInput),
     p1Alive:p1.alive,p2Alive:p2.alive,p1Score:p1.score,p2Score:p2.score}),
@@ -13643,6 +14301,7 @@ function simStep(rawDt,now){
       p2.practiceInvulnT=Math.max(0,(p2.practiceInvulnT||0)-dt);
       if(practiceLastTech)practiceLastTech.t+=dt;
       detectPracticeTechnique();
+      updateTutorial(dt);
     }else if(mode==='online'&&(online.role==='guest'||online.serverAuth)){
       // サーバー権威／ゲスト: 自キャラは予測で即時反映、相手と弾は外挿補間。
       // 判定・得点はサーバー（旧方式ではホスト）が確定する。
