@@ -849,7 +849,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.27-crown-aura';
+const BUILD_VERSION='v2026.12.27-crown-aura2';
 const W=960,H=540; // 画面（キャンバス）の大きさ
 const WORLD_W=1240,WORLD_CX=WORLD_W/2; // ステージ（ワールド）の横幅。画面より広く、カメラを引いて全体を見渡す
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -1746,7 +1746,7 @@ const WEAPON_SKINS=[
  {id:'void',label:'ヴォイドキャノン',price:320,rarity:'SSR',body:'#241536',tip:'#c77dff',grip:'#3c1d5e',shape:'void'},
  {id:'dragon',label:'ドラゴンブラスター',price:220,rarity:'SR',body:'#c62f3b',tip:'#ffb03d',grip:'#5e1220',shape:'dragon'},
  {id:'ice',label:'アイスブラスター',price:130,rarity:'R',body:'#bfefff',tip:'#ffffff',grip:'#3d8fc2',shape:'ice'},
- {id:'trophy',label:'トロフィーキャノン',price:null,reward:'大会報酬',body:'#ffd23d',tip:'#ffffff',grip:'#a8740a',shape:'trophy'},
+ {id:'trophy',label:'トロフィーキャノン',price:null,reward:'大会報酬',body:'#26282e',tip:'#ffd23d',grip:'#15161a',shape:'trophy'},
  {id:'wand',label:'魔法のステッキ',price:320,rarity:'SSR',body:'#ff7ac8',tip:'#ffe259',grip:'#c94f8f',shape:'wand'},
  {id:'katana',label:'刀ブラスター',price:220,rarity:'SR',body:'#dfe8f5',tip:'#ffffff',grip:'#2b2118',shape:'katana'},
  {id:'mic',label:'アイドルマイク',price:130,rarity:'R',body:'#54d8ff',tip:'#ff7ac8',grip:'#1b7fb8',shape:'mic'},
@@ -9451,28 +9451,150 @@ function drawAura(c,auraId,t){
     }
     c.globalAlpha=1;
   }else if(id==='divine'){
-    glow('rgba(255,210,80,A)',56*pulse,0.78);
-    // 後光の放射（回る光の筋）
-    c.save();c.globalAlpha=0.72;c.fillStyle='#ffe259';
-    for(let i=0;i<12;i++){
-      const a=T*0.9+i*(Math.PI/6);
-      const len=44+Math.sin(T*4+i*2)*7;
+    // 大会オーラ作り直し（2026-12-27「オーラもっとかっこよくして」）:
+    // 一発の王冠（黒・白・深紅・金）に合わせ、足元の金の円陣＋光の柱＋
+    // 金の炎の舌＋回る王冠の欠片＋二重の後光で「王の決闘場」を背負う形。
+    // 通常モードは眩しすぎないよう全体を落とし、ドパモードで強くする。
+    const dopa=(typeof dopaModeOn==='function'&&dopaModeOn());
+    c.scale(1.28,1.28); // プレビュー/対戦でも迫力が出る大きさに
+    const I=dopa?1:0.78;                 // 全体の強さ
+    const breathe=1+Math.sin(T*2.6)*0.035;
+    // 1) 光の柱（背後・縦に伸びる。縁はぼかして眩しくしない）
+    c.save();
+    const pillarW=(dopa?30:25)*breathe;
+    const pg=c.createLinearGradient(-pillarW,0,pillarW,0);
+    pg.addColorStop(0,'rgba(255,205,70,0)');
+    pg.addColorStop(0.5,'rgba(255,226,140,'+(0.30*I)+')');
+    pg.addColorStop(1,'rgba(255,205,70,0)');
+    c.fillStyle=pg;
+    c.beginPath();
+    c.moveTo(-pillarW*0.55,42);c.lineTo(-pillarW,-58);
+    c.lineTo(pillarW,-58);c.lineTo(pillarW*0.55,42);c.closePath();c.fill();
+    c.restore();
+    glow('rgba(255,205,70,A)',58*pulse,0.52*I);
+    glow('rgba(255,240,190,A)',34,0.34*I);
+    // 2) 後光の放射（長い筋と短い筋を交互に、ゆっくり回る）
+    c.save();
+    for(let i=0;i<16;i++){
+      const a=T*0.55+i*(Math.PI/8);
+      const long=i%2===0;
+      const len=(long?58:42)+Math.sin(T*3.2+i*1.9)*(long?6:4);
+      const wdt=long?0.055:0.04;
+      c.globalAlpha=(long?0.55:0.34)*I;
+      c.fillStyle=long?'#ffe9a8':'#ffcf4d';
       c.beginPath();
-      c.moveTo(Math.cos(a-0.07)*18,Math.sin(a-0.07)*24);
-      c.lineTo(Math.cos(a)*len*0.82,Math.sin(a)*len*1.1);
-      c.lineTo(Math.cos(a+0.07)*18,Math.sin(a+0.07)*24);
+      c.moveTo(Math.cos(a-wdt)*16,Math.sin(a-wdt)*21-2);
+      c.lineTo(Math.cos(a)*len*0.80,Math.sin(a)*len*1.08-2);
+      c.lineTo(Math.cos(a+wdt)*16,Math.sin(a+wdt)*21-2);
       c.closePath();c.fill();
     }
     c.restore();
-    // 天使の輪（頭上）
-    c.strokeStyle='#fff3b0';c.lineWidth=3.4;c.shadowColor='#ffe259';c.shadowBlur=9;
-    c.beginPath();c.ellipse(0,-40+Math.sin(T*3)*2.4,15,5,0,0,7);c.stroke();
+    // 3) 金の炎の舌（外側=濃い金、内側=白金。上へ伸びてゆらめく）
+    for(const [n,base,col,amp,al] of [[13,31,'rgba(232,168,18,A)',7,0.78],[11,24,'rgba(255,214,92,A)',5.5,0.85],[9,17,'rgba(255,246,205,A)',4,0.78]]){
+      c.fillStyle=col.replace('A',String(al*I));c.beginPath();
+      for(let i=0;i<=n;i++){
+        const a=(i/n)*Math.PI*2;
+        const flick=Math.sin(T*9+i*2.7)*amp+Math.sin(T*15+i*4.3)*amp*0.45;
+        const up=Math.max(0,-Math.sin(a))*17;      // 上へ大きく伸びる
+        const down=Math.max(0,Math.sin(a))*4;
+        const r=base+flick+up-down;
+        const x=Math.cos(a)*r*0.78, y=Math.sin(a)*r*1.06-3;
+        if(i===0)c.moveTo(x,y);
+        else{
+          const pa=((i-0.5)/n)*Math.PI*2;
+          const pr=base*0.66+Math.sin(T*11+i*3.1)*3;
+          c.quadraticCurveTo(Math.cos(pa)*pr*0.78,Math.sin(pa)*pr*1.06-3,x,y);
+        }
+      }
+      c.closePath();c.fill();
+    }
+    // 4) 足元の円陣（デザイン画の金の魔法陣。回る二重リング＋刻み＋菱形）
+    c.save();c.translate(0,39);
+    const ringPulse=1+Math.sin(T*3.4)*0.03;
+    c.scale(ringPulse,ringPulse);
+    c.shadowColor='#ffcf4d';c.shadowBlur=dopa?10:5;
+    for(const [rx,ry,lw,al,dir] of [[34,10.5,2.2,0.95,1],[27,8.2,1.6,0.8,-1],[19,5.8,1.3,0.65,1]]){
+      c.strokeStyle='rgba(255,214,92,'+(al*I)+')';c.lineWidth=lw;
+      c.beginPath();c.ellipse(0,0,rx,ry,0,0,7);c.stroke();
+      // 回る刻み（ルーン風の短い線）
+      const n=Math.round(rx/2.2);
+      c.lineWidth=1.5;
+      for(let i=0;i<n;i++){
+        const a=dir*T*0.9+i*(Math.PI*2/n);
+        const x1=Math.cos(a)*(rx-2.6),y1=Math.sin(a)*(ry-0.8);
+        const x2=Math.cos(a)*(rx+1.6),y2=Math.sin(a)*(ry+0.5);
+        c.globalAlpha=(0.45+0.55*Math.abs(Math.sin(a)))*I;
+        c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+      }
+      c.globalAlpha=1;
+    }
+    // 円陣の四方の菱形
+    for(let i=0;i<4;i++){
+      const a=T*0.9+i*(Math.PI/2);
+      const x=Math.cos(a)*30.5,y=Math.sin(a)*9.4;
+      c.save();c.translate(x,y);c.rotate(Math.PI/4);
+      c.globalAlpha=0.95*I;c.fillStyle='#ffe9a8';
+      c.fillRect(-2.4,-2.4,4.8,4.8);c.restore();
+    }
+    c.globalAlpha=1;c.shadowBlur=0;
+    c.restore();
+    // 5) 広がる衝撃リング（周期的にふわっと広がって消える）
+    for(let k=0;k<2;k++){
+      const ph=((T*0.42)+k*0.5)%1;
+      c.save();
+      c.globalAlpha=(1-ph)*(1-ph)*0.55*I;
+      c.strokeStyle='#ffe9a8';c.lineWidth=2.4-ph*1.4;
+      c.beginPath();c.ellipse(0,2,20+ph*30,(20+ph*30)*1.28,0,0,7);c.stroke();
+      c.restore();
+    }
+    // 6) 回る王冠の欠片（金の菱形クリスタルが傾いた軌道を回る）
+    c.save();c.rotate(-0.30);
+    c.strokeStyle='rgba(255,214,92,'+(0.35*I)+')';c.lineWidth=1.6;
+    c.beginPath();c.ellipse(0,0,37,15,0,0,7);c.stroke();
+    const shards=dopa?6:5;
+    for(let i=0;i<shards;i++){
+      const a=T*1.9+i*(Math.PI*2/shards);
+      const x=Math.cos(a)*37,y=Math.sin(a)*15;
+      const front=Math.sin(a)>0;               // 手前は大きく明るく
+      const sz=front?5.2:3.6;
+      c.save();c.translate(x,y);c.rotate(a+Math.PI/2);
+      c.globalAlpha=(front?1:0.55)*Math.min(1,I+0.25);
+      c.shadowColor='#ffcf4d';c.shadowBlur=front?(dopa?10:6):3;
+      const sg=c.createLinearGradient(0,-sz,0,sz);
+      sg.addColorStop(0,'#fff6c8');sg.addColorStop(0.5,'#ffd23d');sg.addColorStop(1,'#b97e0a');
+      c.fillStyle=sg;
+      c.beginPath();c.moveTo(0,-sz);c.lineTo(sz*0.55,0);c.lineTo(0,sz);c.lineTo(-sz*0.55,0);
+      c.closePath();c.fill();
+      c.strokeStyle='rgba(120,78,0,.7)';c.lineWidth=0.9;c.stroke();
+      c.fillStyle='rgba(255,255,255,.85)';
+      c.beginPath();c.moveTo(0,-sz);c.lineTo(sz*0.55,0);c.lineTo(0,0);c.closePath();c.fill();
+      c.restore();
+    }
+    c.restore();c.globalAlpha=1;
+    // 7) 二重の後光リング（頭上・回る刻み付き）
+    c.save();c.translate(0,-43+Math.sin(T*2.8)*2.2);
+    c.shadowColor='#ffe259';c.shadowBlur=dopa?12:7;
+    c.strokeStyle='rgba(255,243,176,'+Math.min(1,I+0.3)+')';c.lineWidth=3;
+    c.beginPath();c.ellipse(0,0,16,5.2,0,0,7);c.stroke();
+    c.strokeStyle='rgba(255,207,77,'+(0.75*I)+')';c.lineWidth=1.7;
+    c.beginPath();c.ellipse(0,0,20.5,6.8,0,0,7);c.stroke();
     c.shadowBlur=0;
-    for(let i=0;i<9;i++){
-      const ph=(T*0.5+i/9)%1;
-      const x=Math.sin(i*6.1)*26, y=34-ph*76;
-      c.globalAlpha=(1-ph)*0.95;c.fillStyle='#fff3b0';
-      drawStarOn(c,x,y,3*(1-ph)+1.2);
+    for(let i=0;i<8;i++){                       // リングを回る光の粒
+      const a=T*2.6+i*(Math.PI/4);
+      c.globalAlpha=(0.4+0.6*Math.abs(Math.sin(a)))*Math.min(1,I+0.3);
+      c.fillStyle='#fff6c8';
+      c.beginPath();c.arc(Math.cos(a)*18.2,Math.sin(a)*6,1.7,0,7);c.fill();
+    }
+    c.restore();c.globalAlpha=1;
+    // 8) 上昇する金粉と十字のきらめき
+    const sparks=dopa?18:12;
+    for(let i=0;i<sparks;i++){
+      const ph=(T*0.45+i/sparks)%1;
+      const x=Math.sin(i*6.1+T*1.6)*27*(1-ph*0.35), y=38-ph*92;
+      c.globalAlpha=Math.sin(ph*Math.PI)*0.95*Math.min(1,I+0.25);
+      c.fillStyle=i%4===0?'#ffffff':'#ffe9a8';
+      if(i%3===0)drawStarOn(c,x,y,3.4*(1-ph)+1.4);
+      else{c.beginPath();c.arc(x,y,1.9*(1-ph)+0.7,0,7);c.fill();}
     }
     c.globalAlpha=1;
   }
@@ -9963,56 +10085,108 @@ function drawWeaponShape(c,skin,gripColor){
     c.restore();return;
   }
   if(w.shape==='trophy'){
-    // トロフィーキャノン（LEGEND・作り直し）: 優勝カップそのものが大砲。
-    // 金のカップ＋両側の取っ手＋台座グリップ＋星の紋章＋宝石＋きらめき。
-    c.shadowColor='#ffd23d';c.shadowBlur=12+Math.sin(timeMs/180)*4;
-    const gold=c.createLinearGradient(0,-16,0,16);
-    gold.addColorStop(0,'#fff6c8');gold.addColorStop(0.35,'#ffd23d');
-    gold.addColorStop(0.75,'#e8a812');gold.addColorStop(1,'#9a6508');
-    // 砲身（カップの口から伸びる）
-    c.fillStyle=gold;roundRectOn(c,13,-3.6,25,7.2,3);c.fill();
-    c.strokeStyle='rgba(90,55,0,.65)';c.lineWidth=1.4;roundRectOn(c,13,-3.6,25,7.2,3);c.stroke();
-    c.fillStyle='rgba(255,255,255,.75)';roundRectOn(c,15,-2.8,20,1.8,0.9);c.fill();
-    // 砲口リング＋光る芯
-    c.fillStyle='#b97e0a';roundRectOn(c,34,-5,6,10,2);c.fill();
-    c.fillStyle='#fff3b0';c.beginPath();c.arc(40.5,0,3.2+Math.sin(timeMs/140)*0.5,0,7);c.fill();
-    c.fillStyle='#ffffff';c.beginPath();c.arc(40.5,0,1.6,0,7);c.fill();
-    // 取っ手（カップの両側）
-    c.strokeStyle='#e8a812';c.lineWidth=3.4;c.lineCap='round';
-    c.beginPath();c.arc(1,-8,7,Math.PI*0.95,Math.PI*1.95);c.stroke();
-    c.beginPath();c.arc(1,8,7,Math.PI*0.05,Math.PI*1.05);c.stroke();
-    c.strokeStyle='rgba(255,246,200,.8)';c.lineWidth=1.2;
-    c.beginPath();c.arc(1,-8,7,Math.PI*1.1,Math.PI*1.7);c.stroke();
-    c.beginPath();c.arc(1,8,7,Math.PI*0.3,Math.PI*0.9);c.stroke();
-    // カップ本体
-    c.fillStyle=gold;c.beginPath();
-    c.moveTo(-6,-13);c.lineTo(16,-13);
-    c.bezierCurveTo(16,-4,12,3,7,6);c.lineTo(3,6);
-    c.bezierCurveTo(-2,3,-6,-4,-6,-13);c.closePath();c.fill();
-    c.strokeStyle='rgba(90,55,0,.6)';c.lineWidth=1.5;c.stroke();
-    // カップの縁
-    c.fillStyle='#fff0a8';c.beginPath();c.ellipse(5,-13,11.5,3.2,0,0,7);c.fill();
-    c.strokeStyle='rgba(90,55,0,.5)';c.lineWidth=1.2;c.stroke();
-    c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(1,-6,3.2,6.5,-0.25,0,7);c.fill();
-    // 星の紋章＋宝石
-    c.fillStyle='#ff4f6d';drawStarOn(c,5,-5,5.6);
-    c.fillStyle='#ffffff';drawStarOn(c,5,-5,2.6);
-    c.fillStyle='#54d8ff';c.beginPath();c.arc(5,2.5,2.4,0,7);c.fill();
-    c.fillStyle='#ffffff';c.beginPath();c.arc(4.2,1.7,0.9,0,7);c.fill();
-    // 脚＋台座（グリップ）
-    c.fillStyle=gold;c.beginPath();
-    c.moveTo(2,6);c.lineTo(8,6);c.lineTo(9.5,11);c.lineTo(0.5,11);c.closePath();c.fill();
-    c.strokeStyle='rgba(90,55,0,.6)';c.lineWidth=1.2;c.stroke();
-    c.fillStyle='#5e3a10';roundRectOn(c,-2,11,14,5.5,1.8);c.fill();
-    c.fillStyle='#ffd23d';roundRectOn(c,-2,11,14,2,1);c.fill();
-    c.fillStyle='#ffe9a8';c.font='bold 4.6px sans-serif';c.textAlign='center';
-    c.fillText('★ CHAMPION ★',5,15.6);
-    // きらめき
+    // トロフィーキャノン作り直し（2026-12-27「トロフィーキャノンもつくりかえて」
+    // 「絵にあったピストル」）: デザイン画 design-1-crown-gold.webp の
+    // 黒鉄ロングバレル・ピストル。黒い長い銃身＋金の側面プレート＋
+    // 銃口寄りの金の王冠彫刻＋金の撃鉄/引き金＋黒グリップに金の底と小さい王冠。
+    // 一発の王冠（黒・白・深紅・金）と合わせ、深紅の小さい宝石を1つだけ入れる。
+    const dopa=(typeof dopaModeOn==='function'&&dopaModeOn());
+    c.shadowColor='rgba(255,190,60,.55)';c.shadowBlur=(dopa?8:4)+Math.sin(timeMs/200)*1.5;
+    const iron=c.createLinearGradient(0,-8,0,8);
+    iron.addColorStop(0,'#33363e');iron.addColorStop(0.32,'#1b1c21');
+    iron.addColorStop(0.72,'#15161a');iron.addColorStop(1,'#050607');
+    const gold=c.createLinearGradient(0,-7,0,9);
+    gold.addColorStop(0,'#f2dc9a');gold.addColorStop(0.45,'#c9a24d');
+    gold.addColorStop(1,'#8a6a24');
+    const outline='rgba(0,0,0,.72)';
+    // 撃鉄（金のハンマー、後ろ上）
+    c.fillStyle=gold;c.strokeStyle=outline;c.lineWidth=1.1;
+    c.beginPath();
+    c.moveTo(-3.5,-4.5);c.quadraticCurveTo(-7.5,-8.5,-6,-11.5);
+    c.quadraticCurveTo(-3,-10,-1.5,-7.5);c.lineTo(0.5,-5);c.closePath();c.fill();c.stroke();
+    // スライド後部（やや太い機関部）
+    c.fillStyle=iron;
+    c.beginPath();
+    c.moveTo(-5,-6.4);c.lineTo(15,-6.4);c.lineTo(17,-4.6);c.lineTo(17,2.6);
+    c.lineTo(13,4.2);c.lineTo(-3,4.2);c.lineTo(-5.5,1.5);c.closePath();c.fill();
+    c.strokeStyle=outline;c.lineWidth=1.3;c.stroke();
+    // セレーション（後部の滑り止め溝）
+    c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1.1;
+    for(let i=0;i<4;i++){c.beginPath();c.moveTo(-2.5+i*2.6,-5.6);c.lineTo(-3.6+i*2.6,2.8);c.stroke();}
+    // 金の側面プレート（デザイン画の大きな金の板）
+    c.fillStyle=gold;
+    c.beginPath();
+    c.moveTo(9,-3.9);c.lineTo(15.5,-3.9);c.lineTo(15.5,1.2);c.lineTo(10.2,1.2);
+    c.lineTo(9,-1);c.closePath();c.fill();
+    c.strokeStyle='rgba(90,62,10,.75)';c.lineWidth=1;c.stroke();
+    c.fillStyle='rgba(255,255,255,.45)';c.fillRect(9.8,-3.4,5,1.1);
+    // 金の唐草彫刻（プレート左の小さい曲線）
+    c.strokeStyle='#c9a24d';c.lineWidth=1.5;c.lineCap='round';
+    c.beginPath();c.moveTo(0.5,-1.5);c.quadraticCurveTo(3.5,-4,5.5,-1.8);
+    c.quadraticCurveTo(3.8,0.4,6.2,0.8);c.stroke();
+    // ロングバレル（黒鉄・長く真っ直ぐ）
+    c.fillStyle=iron;
+    c.beginPath();
+    c.moveTo(15,-4.2);c.lineTo(42,-4.2);c.lineTo(44,-2.9);c.lineTo(44,1.7);
+    c.lineTo(42,2.8);c.lineTo(15,2.8);c.closePath();c.fill();
+    c.strokeStyle=outline;c.lineWidth=1.3;c.stroke();
+    // 銃身の上面ハイライトと下の金の細線
+    c.fillStyle='rgba(255,255,255,.30)';c.fillRect(16,-3.7,26,1.3);
+    c.fillStyle='rgba(201,162,77,.9)';c.fillRect(16,1.7,26,1);
+    // 照星（銃口上の小さい突起）
+    c.fillStyle='#15161a';c.fillRect(40.6,-6.4,2,2.4);
+    c.fillStyle=gold;c.fillRect(41.1,-6.4,1,1.2);
+    // 銃口（黒い穴＋金の縁）
+    c.fillStyle='#000000';c.beginPath();c.ellipse(44,-0.7,1.6,2.7,0,0,7);c.fill();
+    c.strokeStyle='#c9a24d';c.lineWidth=1.2;
+    c.beginPath();c.ellipse(44,-0.7,1.6,2.7,0,0,7);c.stroke();
+    // 王冠彫刻（銃口寄り・金。デザイン画の目印）
+    c.save();c.translate(36.5,-0.1);c.scale(0.55,0.55);
+    c.fillStyle=gold;c.strokeStyle='rgba(90,62,10,.8)';c.lineWidth=1.4;
+    c.beginPath();
+    c.moveTo(-6,4);c.lineTo(-6,-3);c.lineTo(-3,0.5);c.lineTo(0,-5);
+    c.lineTo(3,0.5);c.lineTo(6,-3);c.lineTo(6,4);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#8a1420';c.beginPath();c.arc(0,1.8,1.5,0,7);c.fill(); // 深紅の宝石
+    c.restore();
+    // フレーム下部とレール
+    c.fillStyle=iron;
+    c.beginPath();c.moveTo(2,4.2);c.lineTo(24,4.2);c.lineTo(24,6.6);c.lineTo(6,6.6);
+    c.lineTo(3,5.6);c.closePath();c.fill();
+    c.strokeStyle=outline;c.lineWidth=1.1;c.stroke();
+    c.fillStyle=gold;c.fillRect(19.5,4.6,3.4,2.2); // 金の留め具
+    // トリガーガード＋金の引き金
+    c.strokeStyle='#15161a';c.lineWidth=2.2;c.lineCap='round';
+    c.beginPath();c.moveTo(6,6.4);c.quadraticCurveTo(7,11.5,12,11.3);
+    c.quadraticCurveTo(16,11.1,16.5,6.6);c.stroke();
+    c.strokeStyle=gold;c.lineWidth=1.9;
+    c.beginPath();c.moveTo(11,6.6);c.quadraticCurveTo(10.2,9.2,11.6,10.6);c.stroke();
+    // グリップ（黒・少し後ろへ傾く。握り中心は従来どおり x5,y13.5 付近）
+    c.fillStyle=iron;
+    c.beginPath();
+    c.moveTo(-2.5,3.6);c.lineTo(6.5,4.6);c.lineTo(5.2,16.8);c.lineTo(-3.8,15.6);
+    c.closePath();c.fill();
+    c.strokeStyle=outline;c.lineWidth=1.3;c.stroke();
+    // グリップの斜め溝
+    c.strokeStyle='rgba(255,255,255,.20)';c.lineWidth=1.1;
+    for(let i=0;i<3;i++){c.beginPath();c.moveTo(-2.6,7.4+i*3);c.lineTo(5.6,8.4+i*3);c.stroke();}
+    // グリップの小さい金の王冠
+    c.save();c.translate(0.8,12.6);c.scale(0.42,0.42);c.rotate(0.06);
+    c.fillStyle=gold;
+    c.beginPath();c.moveTo(-6,4);c.lineTo(-6,-3);c.lineTo(-3,0.5);c.lineTo(0,-5);
+    c.lineTo(3,0.5);c.lineTo(6,-3);c.lineTo(6,4);c.closePath();c.fill();
+    c.restore();
+    // マガジン底（金の底板）
+    c.fillStyle=gold;
+    c.beginPath();c.moveTo(-4.4,15.4);c.lineTo(5.8,16.7);c.lineTo(5.4,19.2);
+    c.lineTo(-4.8,17.9);c.closePath();c.fill();
+    c.strokeStyle='rgba(90,62,10,.8)';c.lineWidth=1;c.stroke();
+    c.fillStyle='rgba(255,255,255,.45)';c.fillRect(-4,15.9,9.2,1.1);
+    // きらめき（控えめ。眩しくしない）
     c.shadowBlur=0;
-    for(let i=0;i<4;i++){
-      const tw=0.5+0.5*Math.sin(timeMs/220+i*1.7);
-      c.globalAlpha=0.35+0.65*tw;c.fillStyle='#fff6c8';
-      drawStarOn(c,-4+i*13,-17+((i*7)%5),2.6+tw*2.2);
+    for(let i=0;i<3;i++){
+      const tw=0.5+0.5*Math.sin(timeMs/260+i*2.1);
+      c.globalAlpha=(0.25+0.55*tw)*(dopa?1:0.7);c.fillStyle='#fff3c4';
+      drawStarOn(c,6+i*15,-9+((i*5)%4),2+tw*1.8);
     }
     c.globalAlpha=1;c.restore();return;
   }
@@ -11933,10 +12107,42 @@ function drawBulletShape(c,x,y,id,angle,t,r,color){
         c.beginPath();c.arc(0,0,r*0.62,0.2,2.4);c.stroke();c.restore();}
       c.fillStyle='#fff';c.beginPath();c.arc(0,0,r*0.3,0,7);c.fill();
       drawStarOn(c,r*0.55,-r*0.5,r*0.3);break;
-    case 'champion': circ(r,'#ffd23d');
-      c.fillStyle='#fff3b0';c.beginPath();c.arc(-r*0.3,-r*0.35,r*0.34,0,7);c.fill();
-      c.fillStyle='#ff4f6d';drawStarOn(c,0,0,r*0.62);
-      c.fillStyle='#fff';drawStarOn(c,0,0,r*0.3);break;
+    case 'champion': {
+      // チャンピオン玉作り直し（2026-12-27「チャンピオン玉も銃弾にかえて」
+      // 「やっきょうはなしね」）: 薬莢なし、弾頭だけ。進行方向（+x）を向く。
+      // 黒鉄の弾頭に金の先端と深紅の帯、一発の王冠と色を合わせる。
+      const L=r*2.9, W=r*0.78;               // 全長と半径（判定は不変）
+      c.shadowColor='rgba(255,190,60,.9)';c.shadowBlur=r*0.9;
+      const bg=c.createLinearGradient(0,-W,0,W);
+      bg.addColorStop(0,'#5a5e68');bg.addColorStop(0.35,'#26282e');
+      bg.addColorStop(0.75,'#121318');bg.addColorStop(1,'#050607');
+      c.fillStyle=bg;c.beginPath();
+      c.moveTo(-L*0.5,-W);                                  // 底面（平ら）
+      c.lineTo(L*0.08,-W);
+      c.bezierCurveTo(L*0.34,-W,L*0.46,-W*0.42,L*0.5,0);   // オジャイブ（丸い先端）
+      c.bezierCurveTo(L*0.46,W*0.42,L*0.34,W,L*0.08,W);
+      c.lineTo(-L*0.5,W);c.closePath();c.fill();
+      c.shadowBlur=0;
+      c.strokeStyle='rgba(0,0,0,.75)';c.lineWidth=Math.max(1,r*0.14);c.stroke();
+      // 金の先端（弾頭の前部だけ金に）
+      c.save();c.clip();
+      const tg=c.createLinearGradient(L*0.16,0,L*0.5,0);
+      tg.addColorStop(0,'rgba(201,162,77,0)');tg.addColorStop(0.55,'#c9a24d');
+      tg.addColorStop(1,'#f2dc9a');
+      c.fillStyle=tg;c.fillRect(L*0.16,-W,L*0.36,W*2);
+      // 上面ハイライト
+      c.fillStyle='rgba(255,255,255,.42)';
+      c.beginPath();c.ellipse(L*0.02,-W*0.52,L*0.42,W*0.26,0,0,7);c.fill();
+      c.restore();
+      // 深紅の帯（後部）と金の細線2本
+      c.fillStyle='#8a1420';c.fillRect(-L*0.40,-W*0.97,r*0.34,W*1.94);
+      c.fillStyle='#c9a24d';
+      c.fillRect(-L*0.40-r*0.16,-W*0.97,r*0.11,W*1.94);
+      c.fillRect(-L*0.40+r*0.40,-W*0.97,r*0.11,W*1.94);
+      // 底面の金の縁
+      c.strokeStyle='#c9a24d';c.lineWidth=Math.max(1,r*0.16);
+      c.beginPath();c.moveTo(-L*0.5,-W);c.lineTo(-L*0.5,W);c.stroke();
+      break; }
     default: circ(r,'#ffffff');
       c.fillStyle=color||'#22c8f5';c.beginPath();c.arc(0,0,r*0.45,0,7);c.fill();
   }
