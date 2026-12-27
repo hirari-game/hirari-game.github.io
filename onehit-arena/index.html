@@ -558,6 +558,7 @@
           <button class="lobbyModeBtn" id="lobbyRoomBtn">プライベート<small>すぐ部屋作成／コード参加</small></button>
           <button class="lobbyModeBtn" id="lobbyPracticeBtn">訓練場<small>キャラコン練習</small></button>
           <button class="lobbyModeBtn" id="lobbySpectateBtn">観戦<small>最強CPU同士を観る</small></button>
+          <button class="lobbyModeBtn" id="lobbyRecordBtn">録画ボット<small>ゆっくり動く・自分で操作して撮る</small></button>
           <button class="lobbyModeBtn" id="lobbyBattlePassBtn">バトルパス<small id="lobbyBpSub">未解放（準備中）</small></button>
       <div class="btnRow" id="trainCountRow">
         <button class="smallBtn trainCountBtn" data-count="100">100試合</button>
@@ -849,7 +850,8 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.27-counter-split-fix';
+const BUILD_VERSION='v2026.12.27-record-slowbot';
+let recordMode=false,recordAuto=false,recordAutoT=0; // 録画用: ゆっくり動くボット＋固定カメラ（素材用）
 const W=960,H=540; // 画面（キャンバス）の大きさ
 const WORLD_W=1240,WORLD_CX=WORLD_W/2; // ステージ（ワールド）の横幅。画面より広く、カメラを引いて全体を見渡す
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -5038,6 +5040,7 @@ const BULLET_SPEED_PER_ROUND=24;
 const BULLET_SPEED_PER_SEC=14;
 const BULLET_SPEED_TIME_BONUS_MAX=190;
 function bulletSpeedProgress(){
+  if(recordMode)return {speed:320,completedRounds:0,roundBonus:0,timeBonus:0,ratio:0}; // 録画用は弾も遅く固定（目で追える）
   if(mode==='practice')return {speed:BULLET_SPEED_START,completedRounds:0,
     roundBonus:0,timeBonus:0,ratio:0}; // 訓練場は一定速度で狙って練習できる
   const completedRounds=(p1?p1.score:0)+(p2?p2.score:0);
@@ -5114,6 +5117,7 @@ function resetPositions(){
   bullets=[];particles=[];killFx=[];fightAge=0;touch.shootQueued=false;touch.counterQueued=false;
 }
 function startMatch(){
+  recordMode=false;recordAuto=false;
   streamMode=false;p1.showy=false;p2.showy=false;
   applyMatchSkins(p1,true);
   mode='player';gameEl.classList.remove('spectating');
@@ -5170,7 +5174,127 @@ function streamGenome(kind){
     punish:0.18,tapStrafe:0.65,centerPref:0.92,bandSwitch:0.82,kite:1,
     counterBait:0.45,evade:1,speedMul:1,ceilingSense:0.96,ceilingPress:0.45,counterReserve:0.35}));
 }
+
+// ---------- 録画用ゆっくりボット ----------
+// 素材として見やすい動き専用。配信用CPU（反応0.10秒・ダッシュ/二段ジャンプ多用・
+// 弾速440〜760）とは別に、判断0.45秒間隔・歩行は約半速・ダッシュ/二段ジャンプほぼなし・
+// 撃つ前に0.5秒止まって狙う予告（点線表示）・弾速320固定・連射間隔2.4秒にする。
+// 何が起きているか初見で分かることを優先し、強さは二の次。
+function recordBotParams(){
+  // clampGenomeを通さない（speedMul下限0.92・aimError下限0.07を録画用だけ外す）
+  return Object.assign({},DEFAULT_GENOME,{
+    reaction:0.45,aimError:0.03,range:460,shootProb:0.55,jumpProb:0.25,
+    dashProb:0.03,counterProb:0.45,dropProb:0.2,lead:0,aggression:0.2,
+    speedMul:0.55,punish:0.1,tapStrafe:0,centerPref:0.9,bandSwitch:0.1,
+    kite:0.6,counterBait:0.2,evade:0.5,ceilingSense:0.9,ceilingPress:0,
+    counterReserve:0.4});
+}
+function recordBotInput(f,foe,dt){
+  const ai=f.ai;
+  const inp={x:0,y:0,jump:false,dash:false,shoot:false,counter:false};
+  if(!foe.alive||!f.alive)return inp;
+  const dx=(foe.x+foe.w/2)-(f.x+f.w/2), dy=(foe.y+foe.h/2)-(f.y+f.h/2);
+  const dist=Math.abs(dx);
+  ai.recordT=(ai.recordT||0)-dt;
+  ai.recordAimT=Math.max(0,(ai.recordAimT||0)-dt);
+  ai.recordJumpT=Math.max(0,(ai.recordJumpT||0)-dt);
+  // 撃つ予告中: その場で止まって相手を向き、点線（描画側）で知らせる
+  if(ai.recordAimT>0){
+    f.face=dx>=0?1:-1;
+    if(ai.recordAimT<=dt&&f.shootCd<=0&&fightAge>=2)inp.shoot=true;
+    return inp;
+  }
+  // 弾への反応: 早め（到達0.35〜0.6秒前）に1回だけ、跳ぶ／しゃがむ／歩いて避ける。
+  // ダッシュ回避はまれ（速すぎて何が起きたか分からなくなるため）。
+  for(const b of bullets){
+    if(b.owner===f||b.harmlessTo===f)continue;
+    const cx=f.x+f.w/2,cy=f.y+f.h/2;
+    const rx=cx-b.x,ry=cy-b.y,rvx=b.vx-f.vx,rvy=b.vy-f.vy;
+    const vv=rvx*rvx+rvy*rvy; if(vv<1)continue;
+    const tti=(rx*rvx+ry*rvy)/vv;
+    if(tti<0.30||tti>0.62)continue;
+    const miss=Math.hypot(rx-rvx*tti,ry-rvy*tti);
+    if(miss>52)continue;
+    if(ai.recordThreatId===b.id)continue;
+    ai.recordThreatId=b.id;
+    // カウンターは直撃コースの時だけ約半分。割れて2発になる場面も素材に残す
+    if(miss<24&&f.counterCd<=0&&rand()<0.45){
+      ai.recordCounterAt=tti-(COUNTER_RADIUS/Math.max(1,Math.hypot(b.vx,b.vy))+0.08);
+      ai.recordCounterId=b.id;
+    }else{
+      const r=rand();
+      if(f.ground&&r<0.45){ inp.jump=true;ai.recordJumpT=0.09;inp.x=0.5*Math.sign(dx); }
+      else if(f.ground&&r<0.75){ inp.y=1;inp.x=0; } // しゃがんでかわす
+      else if(r<0.90){ inp.x=-0.6*Math.sign(dx); if(f.ground&&rand()<0.4){inp.jump=true;ai.recordJumpT=0.09;} }
+      else if(f.dashStock>0){ inp.dash=true;inp.x=-Math.sign(dx);inp.y=0; } // まれにダッシュ
+      ai.recordMove=inp.x;ai.recordT=Math.max(ai.recordT,0.35);
+      return inp;
+    }
+    break;
+  }
+  // 予約したカウンターのタイミング
+  if(ai.recordCounterId!==undefined&&ai.recordCounterId!==null){
+    ai.recordCounterAt=(ai.recordCounterAt||0)-dt;
+    if(ai.recordCounterAt<=0){ inp.counter=true;ai.recordCounterId=null;return inp; }
+  }
+  // 判断は0.45秒ごと。それ以外は決めた歩行を続ける（小刻みに切り返さない）
+  if(ai.recordT<=0){
+    ai.recordT=0.45;
+    ai.recordMove=0;
+    const cx=f.x+f.w/2;
+    if(cx<330)ai.recordMove=0.6;              // 端に寄らない
+    else if(cx>910)ai.recordMove=-0.6;
+    else if(dist>540)ai.recordMove=0.6*Math.sign(dx);   // 離れすぎたら歩いて近づく
+    else if(dist<330)ai.recordMove=-0.6*Math.sign(dx);  // 近すぎたら歩いて離れる
+    else if(rand()<0.35)ai.recordMove=0.45*(rand()<0.5?-1:1); // 間合い内ではたまに歩く
+    // 相手が上の段にいる時だけ、たまに1回跳ぶ（二段ジャンプはしない）
+    if(f.ground&&dy<-95&&rand()<0.35){ inp.jump=true;ai.recordJumpT=0.09; }
+    // 撃つ判断: 高さが合っていて間合い内なら、予告を挟んで撃つ
+    const aligned=Math.abs(dy)<60&&dist>280&&dist<680;
+    if(aligned&&f.shootCd<=0&&fightAge>=2&&rand()<0.60){
+      ai.recordAimT=0.5;ai.recordMove=0;f.face=dx>=0?1:-1;
+      return inp;
+    }
+  }
+  inp.x=ai.recordMove||0;
+  if(ai.recordJumpT>0)inp.jump=true;
+  // 落ちそう／場外へ行きそうなら中央へ戻る
+  const cxNow=f.x+f.w/2;
+  const hasFloorBelow=platforms.some(pl=>cxNow>pl.x-24&&cxNow<pl.x+pl.w+24&&pl.y>=f.y+f.h-6);
+  if(!f.ground&&f.y>380&&!hasFloorBelow){
+    inp.x=cxNow<WORLD_CX?0.6:-0.6;
+    if(f.jumps<1){ inp.jump=true;ai.recordJumpT=0.09; }
+  }
+  if(f.ground&&((cxNow<260&&inp.x<0)||(cxNow>980&&inp.x>0)))inp.x=0;
+  return inp;
+}
+function startRecordBot(auto){
+  recordMode=true;recordAuto=!!auto;recordAutoT=0;streamMode=false;
+  p1.showy=false;p2.showy=false;
+  if(recordAuto){
+    applyMatchSkins(null,true);
+    applySkinsToFighter(p1,localSkinPayload()); // 左は装備中スキン固定
+    mode='spectate';gameEl.classList.add('spectating');
+    p1.isCPU=true;p2.isCPU=true;
+    p1.name='player';p2.name='録画ボット';
+  }else{
+    applyMatchSkins(p1,true);
+    mode='player';gameEl.classList.remove('spectating');
+    p1.isCPU=false;p1.name=myDisplayName(); // 自分で操作して撮る
+    p2.isCPU=true;p2.name='録画ボット';
+  }
+  p1.params=recordBotParams();p2.params=recordBotParams();
+  for(const f of [p1,p2]){ f.ai.recordT=0;f.ai.recordMove=0;f.ai.recordAimT=0;f.ai.recordCounterId=null;f.ai.recordThreatId=null; }
+  p1.score=0;p2.score=0;winner=null;resetPositions();
+  p1.shootCd=2.0;p2.shootCd=2.0; // 開幕は位置取りを見せてから撃ち合う
+  startVsCount(1.2,2.4);
+  document.getElementById('overlay').classList.add('hidden');
+  const stopBtn=document.getElementById('stopBtn');
+  stopBtn.textContent='ロビーへ';stopBtn.classList.remove('hidden');
+  updateBgm();
+}
 function startSpectate(stream,auto){
+  recordMode=false;recordAuto=false;
   streamMode=!!stream;
   if(streamMode)streamMatches=auto?streamMatches+1:1;
   streamAutoT=0;
@@ -5349,6 +5473,7 @@ function updatePracticeTurret(dt){
   burst(gx,gy,'#ffe259',4,120);
 }
 function stopToTitle(){
+  recordMode=false;recordAuto=false;
   streamMode=false;p1.showy=false;p2.showy=false;
   mode='player';gameEl.classList.remove('spectating');roundState='title';winner=null;
   document.getElementById('stopBtn').textContent='ロビーへ';
@@ -5369,7 +5494,7 @@ function stopToTitle(){
 // 勝敗が決まったら必ず中央に出し、それ以外の状態では隠す。
 let _endPanelShown=null;
 function syncEndPanel(){
-  const show=(roundState==='over'&&!!winner&&!(mode==='spectate'&&streamMode)); // 配信用は自動で次試合へ
+  const show=(roundState==='over'&&!!winner&&!(mode==='spectate'&&streamMode)&&!(recordMode&&recordAuto)); // 配信用は自動で次試合へ
   if(show&&!_endPanelShown){
     const meWon=mode==='online'?(winner===(online.role==='host'?p1:p2)):(mode==='player'&&winner===p1);
     if(mode!=='spectate'){ const xp=100+(meWon?50:0);
@@ -5397,6 +5522,7 @@ function rematchFromEnd(){
     else{ onlineSend({t:'restart'});
       const b=document.getElementById('rematchBtn');if(b)b.textContent='相手待ち…'; }
   }
+  else if(recordMode)startRecordBot(recordAuto);
   else if(mode==='spectate')startSpectate(streamMode);
   else startMatch();
   syncEndPanel();
@@ -7535,18 +7661,18 @@ function kill(victim,scorer,cause){
     burst(victim.x+victim.w/2,victim.y+victim.h/2,victim.color,42,420);
     burst(victim.x+victim.w/2,victim.y+victim.h/2,'#ffffff',16,260);
     spawnKillFx(scorer,victim);
-    shake=22; slowmo=0.55;
+    shake=recordMode?6:22; slowmo=recordMode?0.8:0.55;
     const label=cause==='fall'?'場外！':(cause==='top'?'上画面外！':(cause==='counter'?'カウンター！':'ワンパン！'));
     dopaKill(scorer,victim,label);
     if(cause==='fall'||cause==='top')playSfx('fallout');
     else if(!scorer.skinKill||scorer.skinKill==='none')playSfx('hit'); // キル音はspawnKillFx側
     if(mode==='spectate'&&streamMode)playSfx('streamPoint',{score:scorer.score}); // 配信用: 奪取が聞こえる決め音
-    floaters.push({x:victim.x+victim.w/2,y:victim.y-24,text:label,t:0,color:'#ffe259'});
-    if(mode==='player')countRound(scorer===p1);
+    floaters.push({x:victim.x+victim.w/2,y:victim.y-24,text:label,t:0,color:'#ffe259',size:recordMode?54:30});
+    if(mode==='player'&&!recordMode)countRound(scorer===p1);
     if(mode==='online'&&online.role==='host'&&!online.serverAuth)countRound(scorer===p1);
     // デモ版: ラウンド勝利でのコイン取得なし
   }
-  roundState='roundEnd'; roundTimer=1.5;
+  roundState='roundEnd'; roundTimer=recordMode?2.2:1.5; // 録画用は決着を長めに見せる
   if(mode==='online'&&online.role==='host'&&!online.serverAuth&&!simMode)onlineTick(performance.now(),true);
 }
 
@@ -7555,6 +7681,7 @@ let obsPrev={},obsSampleT=0;
 function observePlayer(inp,dt,me,foe){
   me=me||p1;foe=foe||p2;
   if(simMode||roundState!=='fight'||!me.alive)return;
+  if(recordMode)return; // 録画用は癖学習に混ぜない
   if(mode!=='player'&&mode!=='practice'&&mode!=='online')return;
   learn.fightTime+=dt;
   if(me.ground)learn.groundTime+=dt;else learn.airTime+=dt;
@@ -8350,7 +8477,7 @@ function updateFighter(f,foe,inp,dt){
     // 短いクールダウンで同じ入力がタップストレイフと二重に発動しないようにし、
     // その後のタップではタップストレイフでさらに曲げられる。
     // 狙って出す入力: ダッシュ方向と逆へスティックをはじく／逆方向キーをタップ。
-    if(tapEdge&&moveSign!==0&&(f.dashReverseWindowT||0)>0&&!f.dashReversed&&
+    if(tapEdge&&moveSign!==0&&!(recordMode&&f.isCPU)&&(f.dashReverseWindowT||0)>0&&!f.dashReversed&&
        f.slideT<=0&&Math.sign(f.vx)===-moveSign&&Math.abs(f.vx)>300){
       const keep=Math.max(Math.abs(f.vx)*0.92,520);
       f.vx=moveSign*keep;f.face=moveSign;
@@ -8366,7 +8493,7 @@ function updateFighter(f,foe,inp,dt){
     const tapY=tapSign?f.strafeBufY:inp.y;
     const desiredAng=moveSign?Math.atan2(
       (tapSign?tapY:inp.y)>0.45?0.65:((tapSign?tapY:inp.y)<-0.45?-0.65:0),moveSign):0;
-    if(tapSign&&!f.ground&&f.momentumT>0&&spd>360&&f.strafeCd<=0&&f.strafeChain<5){
+    if(tapSign&&!(recordMode&&f.isCPU)&&!f.ground&&f.momentumT>0&&spd>360&&f.strafeCd<=0&&f.strafeChain<5){
       const curAng=Math.atan2(f.vy,f.vx);
       let diff=desiredAng-curAng;
       while(diff>Math.PI)diff-=Math.PI*2;
@@ -8590,7 +8717,7 @@ function updateFighter(f,foe,inp,dt){
   if(inp.shoot&&!f.prev.shoot){ f.shootBuf=Math.max(0.15,Math.min(f.shootCd+0.08,1.0));f.shootBufY=inp.y; }
   if((inp.shoot||f.shootBuf>0)&&f.shootCd<=0){
     const shootY=inp.shoot?inp.y:f.shootBufY;f.shootBuf=0;
-    f.shootCd=(mode==='spectate'&&streamMode&&f.isCPU)?1.6:0.65; // 連射間隔（配信用CPUは長め）
+    f.shootCd=recordMode?(f.isCPU?2.4:0.9):((mode==='spectate'&&streamMode&&f.isCPU)?1.6:0.65); // 連射間隔（配信用CPUは長め）
     const bulletSpeed=currentBulletSpeed(); // 撃った瞬間の進行度で決まる（飛行中は一定）
     let ang;
     if(f.isCPU){
@@ -8705,7 +8832,7 @@ function tryCounterBullet(b,f,foe){
   if(startProj>45||endProj<-COUNTER_RADIUS)return false;
   const tx=foe.x+foe.w/2,ty=foe.y+foe.h/2;
   const ang=Math.atan2(ty-b.y,tx-b.x);
-  const returnSpeed=Math.min(880,speed*1.25+60); // ジャストで返した分、返しも速い（避けられる上限内）
+  const returnSpeed=recordMode?Math.min(400,speed*1.1+30):Math.min(880,speed*1.25+60); // ジャストで返した分、返しも速い（避けられる上限内）
   // 分割は最初のカウンター1回だけ。counterSplitはオンライン同期で
   // 落ちることがあるため、countered済みの弾も二度と割れないようにする
   // （落ちた状態で返し合うと2発→4発に増えるバグになる）。
@@ -8727,8 +8854,8 @@ function tryCounterBullet(b,f,foe){
   if(!simMode){
     // 日本サーバーボットはスローをしないので、ゲスト予測だけスローにすると
     // 弾と自キャラだけ遅れてずれる。対人戦はホストのスロー残りを同期する。
-    if(!(mode==='online'&&online.transport==='bot'))slowmo=Math.max(slowmo,0.55);
-    shake=Math.max(shake,16);
+    if(!(mode==='online'&&online.transport==='bot'))slowmo=Math.max(slowmo,recordMode?0.8:0.55);
+    shake=Math.max(shake,recordMode?6:16);
     dopaCounter(b.x,b.y);
     burst(b.x,b.y,'#ffe259',38,460);
     burst(b.x,b.y,'#8dffb0',24,320);
@@ -11264,6 +11391,8 @@ function drawHUD(){
       online.transport==='manual'?'直接接続':online.transport==='p2p'?'P2P':'サーバー経由';
     ctx.fillText('オンライン対戦　'+(online.serverAuth?'サーバー判定':(online.role==='host'?'ホスト（青）':'ゲスト（ピンク）'))+'　'+via+
       (stale?'　相手の通信待ち…':'　ping '+Math.round(online.rtt)+'ms ±'+Math.round(online.jitter||0)),W/2,66);
+  }else if(recordMode){
+    ctx.fillText(recordAuto?'録画用ゆっくりボット同士（自動）':'録画用ゆっくりボット（自分で操作）',W/2,66);
   }else if(mode==='spectate'){
     ctx.fillText(streamMode?('配信用　第'+Math.max(1,streamMatches)+'試合'+(roundState==='over'?'　次の試合へ…':'')+'　'+BUILD_VERSION):('最強CPU同士を観戦中　第'+champion.generation+'世代・自己対戦'+champion.simMatches+'試合で学習　'+BUILD_VERSION),W/2,66);
   }else if(cpuDifficulty==='strongest'){
@@ -11350,7 +11479,7 @@ function draw(){
   // 操作域を空ける。寄せすぎて相手や弾が見えなくならないよう、両者が画面内に
   // 収まる範囲で頭打ちにする（オンラインでも両者とも同じ条件で寄るので公平）。
   // 観戦・配信用とタイトルでは寄せない。強さは設定「視点の寄せ」0〜150%。
-  const followS=(mode==='spectate'||roundState==='title')?0:clamp(settings.camFollow,0,150)/100;
+  const followS=(recordMode||mode==='spectate'||roundState==='title')?0:clamp(settings.camFollow,0,150)/100;
   const me=(mode==='online'&&online.role==='guest')?p2:p1;
   const baseCY=camBaseTop+(CAMERA_BASE_BOTTOM-CAMERA_BASE_TOP)/2; // 寄せても中心は従来位置
   let wantCX=WORLD_CX,wantCY=baseCY;
@@ -11369,16 +11498,16 @@ function draw(){
   { const halfW2=(W/2)/camScale;
     wantCX=clamp(wantCX,BG_X+halfW2,BG_X+BG_W-halfW2);
     wantCY=clamp(wantCY,BG_Y+viewH/2,BG_Y+BG_H-viewH/2); }
-  const camK=1-Math.exp(-6.5*Math.max(lastRealDt,0.001));
+  const camK=1-Math.exp(-(recordMode?2.5:6.5)*Math.max(lastRealDt,0.001));
   camCX+=(wantCX-camCX)*camK;camCY+=(wantCY-camCY)*camK;
   if(Math.abs(wantCX-camCX)<0.4)camCX=wantCX;
   if(Math.abs(wantCY-camCY)<0.4)camCY=wantCY;
   camTop=camCY-viewH/2;camBottom=camCY+viewH/2;
   camLeft=camCX-(W/2)/camScale;camRight=camCX+(W/2)/camScale;
   ctx.save();
-  if(shake>0){ const shakePx=shake*fxVal(1,0.52);ctx.translate((Math.random()-0.5)*shakePx,(Math.random()-0.5)*shakePx); }
+  if(shake>0){ const shakePx=shake*fxVal(1,0.52)*(recordMode?0.25:1);ctx.translate((Math.random()-0.5)*shakePx,(Math.random()-0.5)*shakePx); }
   ctx.translate(W/2,H/2);
-  const zoomPunch=1+fxVal(0.05,0.026)*dopa.zoom*dopa.zoom; // 決着・カウンターのズームパンチ（見た目だけ）
+  const zoomPunch=recordMode?1:1+fxVal(0.05,0.026)*dopa.zoom*dopa.zoom; // 決着・カウンターのズームパンチ（見た目だけ）
   ctx.scale(camScale*zoomPunch,camScale*zoomPunch);
   ctx.translate(-camCX,-camCY);
   // 万一背景キャッシュの外が出ても帯にならないよう、空の色で画面全体を先に塗る
@@ -11447,6 +11576,20 @@ function draw(){
       }
     }
   }
+  if(recordMode){ // 撃つ予告: 止まって狙っている間、相手へ点線と縮む輪を出す
+    for(const f of [p1,p2]){
+      if(!f.isCPU||!f.alive||!(f.ai.recordAimT>0))continue;
+      const foe=f===p1?p2:p1; if(!foe.alive)continue;
+      const sx=f.x+f.w/2,sy=f.y+27,tx=foe.x+foe.w/2,ty=foe.y+foe.h/2;
+      ctx.save();
+      ctx.strokeStyle='rgba(255,79,163,.85)';ctx.lineWidth=2.5/camScale;
+      ctx.setLineDash([8/camScale,8/camScale]);
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(tx,ty);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();ctx.arc(tx,ty,(14+26*f.ai.recordAimT/0.5)/camScale,0,7);ctx.stroke();
+      ctx.restore();
+    }
+  }
   for(const b of bullets){
     const bRatio=clamp(((b.speed||Math.hypot(b.vx,b.vy))-BULLET_SPEED_START)/
       (BULLET_SPEED_MAX-BULLET_SPEED_START),0,1);
@@ -11468,7 +11611,7 @@ function draw(){
         ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=2;ctx.stroke();}
       drawBulletShape(ctx,b.x,b.y,b.owner.skinBullet||'standard',
         Math.atan2(b.vy,b.vx),(b.id||0)+timeMs/700,
-        stream?6.2+1.6*bRatio:5.6+1.6*bRatio,
+        recordMode?7.5:(stream?6.2+1.6*bRatio:5.6+1.6*bRatio),
         b.countered?'#ffe259':(skinItem('char',b.owner.skinChar).color||b.owner.color));
     }
   }
@@ -12932,6 +13075,7 @@ bindTitleTap('lobbySpectateBtn',async()=>{
   if(champion.generation<=0)await trainChampion(100);
   startSpectate();
 });
+bindTitleTap('lobbyRecordBtn',()=>{ if(training)return;closeLobby();startRecordBot(false); });
 bindTitleTap('lobbyLockerBtn',()=>openLocker());
 bindTitleTap('lobbySettingsBtn',()=>openSettings());
 bindTitleTap('lobbySetPackBtn',()=>openLocker(true));
@@ -12978,6 +13122,8 @@ window.OneHitArena={
   simulate:(a,b,seed,target)=>simulateMatch(a||champion.genome,b||DEFAULT_GENOME,seed||1,target||3),
   startMatch,startSpectate,startPractice,stopToTitle,resetLearning,toggleJumpButton,skipVs,vsState:()=>({active:vsActive(),roundState,roundTimer:+roundTimer.toFixed(2),countDur,vsDur}),
   startStreamSpectate:()=>startSpectate(true),
+  startRecordBot:(auto)=>startRecordBot(!!auto),
+  recordState:()=>({recordMode,recordAuto,mode,roundState,bulletSpeed:currentBulletSpeed(),p1:{name:p1.name,isCPU:!!p1.isCPU,score:p1.score,x:Math.round(p1.x),vx:Math.round(p1.vx)},p2:{name:p2.name,isCPU:!!p2.isCPU,score:p2.score,x:Math.round(p2.x),vx:Math.round(p2.vx)}}),
   streamState:()=>({streamMode,streamMatches,streamAutoT:+streamAutoT.toFixed(2),ghosts:0,mode,p1:{name:p1.name,isCPU:!!p1.isCPU,showy:!!p1.showy,attack:!!p1.ai.streamAttack,tricks:p1.ai.trickCount||0,score:p1.score},
     p2:{name:p2.name,isCPU:!!p2.isCPU,showy:!!p2.showy,attack:!!p2.ai.streamAttack,tricks:p2.ai.trickCount||0,score:p2.score},roundState}),
   onlineState:()=>({mode,role:online.role,transport:online.transport,connectMs:online.connectMs||0,connected:online.connected,
@@ -13155,7 +13301,7 @@ function simStep(rawDt,now){
     fightAge+=dt;goFlashT=Math.max(0,goFlashT-dt);
     if(mode==='spectate'){
       try{
-        const in1=cpuInput(p1,p2,dt),in2=cpuInput(p2,p1,dt); // 配信用もCPU同士
+        const in1=recordMode?recordBotInput(p1,p2,dt):cpuInput(p1,p2,dt),in2=recordMode?recordBotInput(p2,p1,dt):cpuInput(p2,p1,dt); // 配信用もCPU同士／録画用はゆっくりボット同士
         streamKeyboardFromInputs(in1,in2);
         updateFighter(p1,p2,in1,dt);
         if(roundState==='fight')updateFighter(p2,p1,in2,dt);
@@ -13192,7 +13338,7 @@ function simStep(rawDt,now){
       const pin=playerInput();
       observePlayer(pin,dt);
       updateFighter(p1,p2,pin,dt);
-      if(roundState==='fight')updateFighter(p2,p1,cpuInput(p2,p1,dt),dt);
+      if(roundState==='fight')updateFighter(p2,p1,recordMode?recordBotInput(p2,p1,dt):cpuInput(p2,p1,dt),dt);
       if(roundState==='fight')updateBullets(dt);
     }
   }else if(roundState==='roundEnd'&&mode==='online'&&(online.role==='guest'||online.serverAuth)){
@@ -13221,6 +13367,10 @@ function simStep(rawDt,now){
   if(roundState==='over'&&mode==='spectate'&&streamMode){
     streamAutoT-=rawDt;
     if(streamAutoT<=0)startSpectate(true,true); // 配信用は試合が終わったら自動で次の試合
+  }
+  if(roundState==='over'&&recordMode&&recordAuto){
+    recordAutoT+=rawDt;
+    if(recordAutoT>=2.4)startRecordBot(true); // 録画用オートは自動で次の試合
   }
   for(let i=particles.length-1;i>=0;i--){
     const pt=particles[i]; pt.t+=dt; pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.vy+=900*dt; pt.rot+=pt.vr*dt;
@@ -13252,7 +13402,9 @@ function simStep(rawDt,now){
 // （任意: &dopa=1 でドパモード、&bgm=off でBGMオフ。設定は保存しない）
 try{
   const qp=new URLSearchParams(location.search);
-  if(qp.get('stream')==='1'){
+  if(qp.get('record')==='1'||qp.get('record')==='auto'){
+    startRecordBot(qp.get('record')==='auto'); // ?record=1 自分で操作／?record=auto ボット同士自動
+  }else if(qp.get('stream')==='1'){
     document.body.classList.add('streamPreset');
     if(qp.get('dopa')==='1')settings.dopaMode=true;
     if(qp.get('bgm')==='off'){ settings.bgmOn=false; settings.bgmTrack='off'; settings.streamBgmTrack='off'; }
@@ -13293,7 +13445,7 @@ cv.addEventListener('pointerdown',()=>{
       if(online.role==='host'){ startOnlineMatch('host');onlineSend(onlineSnapshot()); }
       else onlineSend({t:'restart'});
     }
-    else if(mode==='spectate')startSpectate(streamMode);else startMatch();
+    else if(recordMode)startRecordBot(recordAuto);else if(mode==='spectate')startSpectate(streamMode);else startMatch();
   }
 });
 </script>
