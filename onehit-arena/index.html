@@ -849,7 +849,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.27-crown-pistol-img';
+const BUILD_VERSION='v2026.12.27-long-trail';
 const W=960,H=540; // 画面（キャンバス）の大きさ
 const WORLD_W=1240,WORLD_CX=WORLD_W/2; // ステージ（ワールド）の横幅。画面より広く、カメラを引いて全体を見渡す
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -10398,47 +10398,68 @@ function trailColorAt(id,t){
   return null;
 }
 function drawTrailShape(c,x1,y1,x2,y2,skinId,seed,baseColor,width){
+  // x1,y1=尾の先、x2,y2=弾（頭）。2026-12-27 本人指示「弾道ながくして」で
+  // 長くした分、尾ほど細く・薄く消えるテーパーにして彗星らしくする
   const id=skinId||'standard';
   const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
   c.save();c.lineCap='round';
   if(id==='standard'){
-    c.strokeStyle=baseColor;c.lineWidth=width;
-    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
-  }else if(id==='lightning'){
-    c.strokeStyle='#ffe259';c.lineWidth=Math.max(2.5,width*0.7);
-    c.shadowColor='#ffe259';c.shadowBlur=8;
-    c.beginPath();c.moveTo(x1,y1);
-    const n=5;for(let i=1;i<n;i++){const t=i/n,off=((seed*7+i*13)%9)-4;
-      c.lineTo(x1+dx*t-uy*off,y1+dy*t+ux*off);}
-    c.lineTo(x2,y2);c.stroke();
-  }else{
-    const n=9;
-    // 外側の発光
-    c.globalAlpha=0.32;c.lineWidth=width*2.1;
+    const n=14;
+    c.strokeStyle=baseColor;
     for(let i=0;i<n;i++){
-      const t0=i/n,t1=(i+1)/n;
-      c.strokeStyle=trailColorAt(id,t0)||baseColor;
+      const t0=i/n,t1=(i+1)/n,tm=(t0+t1)/2;
+      c.globalAlpha=0.10+0.90*tm*tm;
+      c.lineWidth=Math.max(0.8,width*(0.22+0.88*tm));
       c.beginPath();c.moveTo(x1+dx*t0,y1+dy*t0);c.lineTo(x1+dx*t1,y1+dy*t1);c.stroke();
     }
     c.globalAlpha=1;
+  }else if(id==='lightning'){
+    c.shadowColor='#ffe259';c.shadowBlur=8;
+    const n=Math.max(6,Math.min(14,Math.round(len/24)));
     for(let i=0;i<n;i++){
-      const t0=i/n,t1=(i+1)/n;
+      const t0=i/n,t1=(i+1)/n,tm=(t0+t1)/2;
+      const off0=i===0?0:(((seed*7+i*13)%11)-5)*(0.5+tm);
+      const off1=i===n-1?0:(((seed*7+(i+1)*13)%11)-5)*(0.5+t1);
+      c.globalAlpha=0.25+0.75*tm;
+      c.strokeStyle='#ffe259';c.lineWidth=Math.max(1.2,width*0.7*(0.35+0.75*tm));
+      c.beginPath();
+      c.moveTo(x1+dx*t0-uy*off0,y1+dy*t0+ux*off0);
+      c.lineTo(x1+dx*t1-uy*off1,y1+dy*t1+ux*off1);c.stroke();
+    }
+    c.globalAlpha=1;c.shadowBlur=0;
+  }else{
+    const n=14;
+    // 外側の発光（尾ほど薄く）
+    for(let i=0;i<n;i++){
+      const t0=i/n,t1=(i+1)/n,tm=(t0+t1)/2;
+      c.globalAlpha=0.32*(0.12+0.88*tm);
+      c.lineWidth=width*2.1*(0.30+0.80*tm);
       c.strokeStyle=trailColorAt(id,t0)||baseColor;
-      c.lineWidth=width*(id==='flame'?(1.35-t0*0.65):1.08)*(1-t0*0.35);
+      c.beginPath();c.moveTo(x1+dx*t0,y1+dy*t0);c.lineTo(x1+dx*t1,y1+dy*t1);c.stroke();
+    }
+    for(let i=0;i<n;i++){
+      const t0=i/n,t1=(i+1)/n,tm=(t0+t1)/2;
+      c.globalAlpha=0.22+0.78*tm;
+      c.strokeStyle=trailColorAt(id,t0)||baseColor;
+      c.lineWidth=width*(id==='flame'?1.25:1.08)*(0.28+0.82*tm);
       if(id==='flame'||id==='galaxy'){c.shadowColor=c.strokeStyle;c.shadowBlur=9;}
       c.beginPath();c.moveTo(x1+dx*t0,y1+dy*t0);c.lineTo(x1+dx*t1,y1+dy*t1);c.stroke();
     }
     c.shadowBlur=0;
-    // 白い芯（弾に近いほど太く）
+    // 白い芯（弾に近いほど太く・濃く、尾で消える）
     c.strokeStyle='rgba(255,255,255,.9)';
     for(let i=0;i<n;i++){
-      const t0=i/n,t1=(i+1)/n;
-      c.lineWidth=Math.max(1,width*(id==='xmas'?0.16:0.34)*(1-t0*0.5)); // 聖夜は色の縞を見せるため芯を細く
+      const t0=i/n,t1=(i+1)/n,tm=(t0+t1)/2;
+      c.globalAlpha=0.15+0.85*tm;
+      c.lineWidth=Math.max(0.7,width*(id==='xmas'?0.16:0.34)*(0.25+0.85*tm)); // 聖夜は色の縞を見せるため芯を細く
       c.beginPath();c.moveTo(x1+dx*t0,y1+dy*t0);c.lineTo(x1+dx*t1,y1+dy*t1);c.stroke();
     }
-    // 飾り: 星・結晶・花びら・紙吹雪を軌跡に散らす
-    for(let i=1;i<=6;i++){
-      const t=i/7,px=x1+dx*t,py=y1+dy*t+Math.sin(seed*3+i*2.1)*6;
+    c.globalAlpha=1;
+    // 飾り: 星・結晶・花びら・紙吹雪を軌跡に散らす（長い弾道では数を増やす）
+    const decoN=Math.max(6,Math.min(11,Math.round(len/24)));
+    for(let i=1;i<=decoN;i++){
+      const t=i/(decoN+1),px=x1+dx*t,py=y1+dy*t+Math.sin(seed*3+i*2.1)*6;
+      c.globalAlpha=0.30+0.70*t;
       c.fillStyle=trailColorAt(id,t)||baseColor;
       if(id==='sparkle'||id==='galaxy')drawStarOn(c,px,py,4.5);
       else if(id==='ice'){c.save();c.translate(px,py);c.rotate(seed+i);
@@ -11333,13 +11354,16 @@ function draw(){
   for(const b of bullets){
     const bRatio=clamp(((b.speed||Math.hypot(b.vx,b.vy))-BULLET_SPEED_START)/
       (BULLET_SPEED_MAX-BULLET_SPEED_START),0,1);
+    // 弾道の長さ（2026-12-27 本人指示「弾道ながくして」）: 旧0.045〜0.065秒分
+    // （約20〜49px）→ 0.135〜0.190秒分（約59〜144px、約3倍）。判定は不変
+    const trailT=0.135+0.055*bRatio;
     if(bRatio>0.05&&!(mode==='spectate'&&streamMode)){ // 速い弾ほど黄色い残像が付く（配信用はなし）
-      ctx.strokeStyle='rgba(255,226,89,'+(0.25+0.45*bRatio)+')';
+      ctx.strokeStyle='rgba(255,226,89,'+(0.16+0.34*bRatio)+')';
       ctx.lineWidth=10+5*bRatio;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(b.x-b.vx*(0.045+0.025*bRatio),b.y-b.vy*(0.045+0.025*bRatio));
+      ctx.beginPath();ctx.moveTo(b.x-b.vx*trailT*0.82,b.y-b.vy*trailT*0.82);
       ctx.lineTo(b.x,b.y);ctx.stroke();
     }
-    drawTrailShape(ctx,b.x-b.vx*(0.045+0.02*bRatio),b.y-b.vy*(0.045+0.02*bRatio),
+    drawTrailShape(ctx,b.x-b.vx*trailT,b.y-b.vy*trailT,
       b.x,b.y,b.owner.skinTrail||'standard',(b.id||0)+timeMs/700,
       b.countered?'#ffe259':(skinItem('char',b.owner.skinChar).color||b.owner.color),6.5+3*bRatio);
     { // 玉スキン（音なし・判定は従来の円のまま）。配信用は大きく輪郭付き
