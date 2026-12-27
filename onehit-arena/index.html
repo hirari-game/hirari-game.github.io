@@ -343,7 +343,22 @@
   #accountPanel p { font-size:11px; color:#cfdcff; line-height:1.45; }
   #accountPanel input { width:min(260px,86%); padding:8px 12px; margin-top:7px; font-size:15px;
     color:#08122e; background:#fff; border:2px solid #8df5ff; border-radius:999px; text-align:center; }
+  #accountSecurityNote { margin:9px auto 3px; padding:9px 12px; width:min(360px,94%);
+    box-sizing:border-box; color:#dfffe9; background:rgba(64,220,140,.13);
+    border:1px solid rgba(141,255,176,.55); border-radius:12px;
+    font-size:12px; line-height:1.55; text-align:left; }
+  #accountSecurityNote b { color:#8dffb0; }
   #accountStatus { min-height:2.2em; margin-top:7px; font-size:12px; color:#ffe9a8; line-height:1.45; }
+  #accountLoading { display:flex; align-items:center; justify-content:center; gap:10px;
+    margin:2px auto 10px; padding:10px 14px; width:min(300px,92%); box-sizing:border-box;
+    color:#eafcff; background:rgba(80,200,255,.16); border:1px solid rgba(141,245,255,.65);
+    border-radius:999px; font-size:15px; font-weight:bold; }
+  #accountLoading.hidden { display:none !important; }
+  .accountSpinner { width:22px; height:22px; flex:0 0 22px; border-radius:50%;
+    border:3px solid rgba(141,245,255,.28); border-top-color:#8df5ff;
+    animation:accountSpin .75s linear infinite; }
+  @keyframes accountSpin { to { transform:rotate(360deg); } }
+  #accountPanel button:disabled,#accountPanel input:disabled { opacity:.55; cursor:wait; }
 
   /* PC版画面（2026-12-26 本人指示「pc版の画面も整えて」）
      大画面ではスマホ向けの小さい固定pxのまま余白だけ広がっていたため、
@@ -479,7 +494,8 @@
 
     <div id="accountPanel" class="hidden">
       <h2 id="accountTitle">ONE SHOT アカウント</h2>
-      <p id="accountIntro">登録しなくても「あなた」としてそのまま遊べるよ。名前＋パスワードで登録・ログインすると、コイン・スキン・レベル・レートがアカウントに保存されて、端末が変わっても引き継げる。パスワードはサーバーでハッシュ化して保存する（平文では保存しない）。</p>
+      <p id="accountIntro">登録しなくても「ゲスト」としてそのまま遊べるよ。名前＋パスワードで登録・ログインすると、コイン・スキン・レベル・レートがアカウントに保存されて、端末が変わっても引き継げる。</p>
+      <div id="accountSecurityNote"><b>パスワードはそのまま保存されません。</b><br>ランダムなsalt付きPBKDF2-SHA256（10万回）でハッシュ化した値だけを保存するので、保存データを見ても元のパスワードは分かりません。開発者でも、保存済みのパスワードを取り出して使うことはできません。念のため、他のサービスと同じパスワードの使い回しは避けてね。</div>
       <div><input id="accountName" maxlength="16" placeholder="名前（3〜16文字）" autocomplete="username"></div>
       <div><input id="accountPassword" type="password" maxlength="72" placeholder="パスワード（6文字以上）" autocomplete="current-password"></div>
       <div id="accountChangePassword" class="hidden">
@@ -489,6 +505,10 @@
         <div class="btnRow"><button class="smallBtn" id="accountChangePasswordBtn" style="border-color:#8df5ff;background:rgba(80,200,255,.25)">パスワードを変更する</button></div>
       </div>
       <div id="accountStatus"></div>
+      <div id="accountLoading" class="hidden" role="status" aria-live="polite" aria-label="処理中">
+        <span class="accountSpinner" aria-hidden="true"></span>
+        <span id="accountLoadingText">ログイン中…</span>
+      </div>
       <div class="btnRow">
         <button class="smallBtn" id="accountRegisterBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">登録する</button>
         <button class="smallBtn" id="accountLoginBtn" style="border-color:#ffe259;background:rgba(255,226,89,.25)">ログイン</button>
@@ -511,7 +531,7 @@
       </div>
       <div id="lobbyMain">
         <div class="lobbyCard">
-          <div id="lobbyProfileName">あなた</div>
+          <div id="lobbyProfileName">ゲスト</div>
           <div id="lobbyLevel">プレイヤーLv1</div>
           <div id="lobbyRank">ランク ブロンズ 1000</div>
           <div id="lobbyBpLevel">バトルパス 未解放（準備中）</div>
@@ -823,7 +843,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.27-you-display';
+const BUILD_VERSION='v2026.12.27-guest-login-security';
 const W=960,H=540; // 画面（キャンバス）の大きさ
 const WORLD_W=1240,WORLD_CX=WORLD_W/2; // ステージ（ワールド）の横幅。画面より広く、カメラを引いて全体を見渡す
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -2468,7 +2488,7 @@ async function accountFetch(path,opts){
   if(!res.ok)throw new Error(data.error||('通信エラー '+res.status));
   return data;
 }
-function myDisplayName(){ return accountName||'あなた'; }
+function myDisplayName(){ return accountName||'ゲスト'; }
 function cleanDisplayName(v){ return (typeof v==='string'&&/^[\p{L}\p{N}_-]{3,16}$/u.test(v))?v:'ゲスト'; }
 function accountSyncUi(){
   const el=document.getElementById('lobbyAccountName');
@@ -2480,7 +2500,7 @@ function accountSyncUi(){
   const btn=document.getElementById('lobbyAccountBtn');
   if(btn)btn.textContent=accountName?('アカウント: '+accountName):'アカウント登録（任意）';
   const pn=document.getElementById('lobbyProfileName');
-  if(pn)pn.textContent=accountName||'あなた';
+  if(pn)pn.textContent=myDisplayName();
   if(typeof refreshLobby==='function')refreshLobby();
 }
 async function accountAfterAuth(data){
@@ -2493,17 +2513,42 @@ async function accountAfterAuth(data){
   if(typeof onboardingAdvance==='function')onboardingAdvance();
   accountSetStatus(data.name+' でログインしたよ。'+(accountDev?'開発者アカウントなのでDEVモード有効。':'コイン・スキン・レベル・レートを保存するよ。'));
 }
+let accountAuthBusy=false;
+function accountSetAuthLoading(kind){
+  const loading=document.getElementById('accountLoading');
+  const loadingText=document.getElementById('accountLoadingText');
+  const registerBtn=document.getElementById('accountRegisterBtn');
+  const loginBtn=document.getElementById('accountLoginBtn');
+  const closeBtn=document.getElementById('accountCloseBtn');
+  const nameInput=document.getElementById('accountName');
+  const passwordInput=document.getElementById('accountPassword');
+  const busy=!!kind;
+  if(loading)loading.classList.toggle('hidden',!busy);
+  if(loadingText)loadingText.textContent=kind==='register'?'登録中…':'ログイン中…';
+  if(registerBtn){ registerBtn.disabled=busy;registerBtn.textContent=kind==='register'?'登録中…':'登録する'; }
+  if(loginBtn){ loginBtn.disabled=busy;loginBtn.textContent=kind==='login'?'ログイン中…':'ログイン'; }
+  if(closeBtn)closeBtn.disabled=busy;
+  if(nameInput)nameInput.disabled=busy;
+  if(passwordInput)passwordInput.disabled=busy;
+}
 async function accountRegisterOrLogin(kind){
+  if(accountAuthBusy)return;
   const name=(document.getElementById('accountName').value||'').trim();
-  const password=document.getElementById('accountPassword').value||'';
+  const passwordValue=document.getElementById('accountPassword').value||'';
   if(name.length<3||name.length>16){ accountSetStatus('名前は3〜16文字で入れてね。');return; }
-  if(password.length<6){ accountSetStatus('パスワードは6文字以上で入れてね。');return; }
+  if(passwordValue.length<6){ accountSetStatus('パスワードは6文字以上で入れてね。');return; }
+  accountAuthBusy=true;
   accountSetStatus(kind==='register'?'登録してるよ…':'ログインしてるよ…');
+  accountSetAuthLoading(kind);
   try{
     const data=await accountFetch('/account/'+kind,{method:'POST',
-      body:JSON.stringify({name,password,save:accountCollectSave()})});
+      body:JSON.stringify({name,password:passwordValue,save:accountCollectSave()})});
     await accountAfterAuth(data);
   }catch(e){ accountSetStatus(e.message||'できなかったよ'); }
+  finally{
+    accountAuthBusy=false;
+    accountSetAuthLoading(null);
+  }
 }
 async function accountSaveNow(force){
   if(!accountName||!accountToken()||accountSaveBusy)return;
@@ -5008,7 +5053,7 @@ function makeFighter(x,color,dark,name,isCPU){
     ai:{t:0,tx:0,ty:0,act:{},jumpT:0,bandT:0,bandY:440,
       strafeT:0,strafeDir:0,strafePhase:0,topDashCd:0,topDashPulse:0}};
 }
-let p1=makeFighter(360,'#22c8f5','#0d6e96','あなた',false);
+let p1=makeFighter(360,'#22c8f5','#0d6e96','ゲスト',false);
 let p2=makeFighter(852,'#ff4fa3','#96204f','CPU',true);
 
 function resetPositions(){
@@ -5021,7 +5066,7 @@ function startMatch(){
   streamMode=false;p1.showy=false;p2.showy=false;
   applyMatchSkins(p1,true);
   mode='player';gameEl.classList.remove('spectating');
-  p1.isCPU=false;p1.name='あなた';p1.params=Object.assign({},DEFAULT_GENOME);
+  p1.isCPU=false;p1.name=myDisplayName();p1.params=Object.assign({},DEFAULT_GENOME);
   p2.isCPU=true;p2.name='CPU';
   p2.params=(cpuDifficulty==='strongest')
     ?Object.assign({},champion.genome)
@@ -5212,7 +5257,7 @@ function respawnPracticeFighter(f){
 function startPractice(){
   applyMatchSkins(p1,true);
   mode='practice';gameEl.classList.remove('spectating');
-  p1.isCPU=false;p1.name='あなた';p1.params=Object.assign({},DEFAULT_GENOME);
+  p1.isCPU=false;p1.name=myDisplayName();p1.params=Object.assign({},DEFAULT_GENOME);
   p2.isCPU=false;p2.name='的';p2.params=Object.assign({},DEFAULT_GENOME);
   p1.score=0;p2.score=0;winner=null;resetPositions();
   { const ds=practiceDummySpawn(); // 的はステージ真ん中
@@ -5256,7 +5301,7 @@ function stopToTitle(){
   streamMode=false;p1.showy=false;p2.showy=false;
   mode='player';gameEl.classList.remove('spectating');roundState='title';winner=null;
   document.getElementById('stopBtn').textContent='ロビーへ';
-  p1.isCPU=false;p1.name='あなた';p2.isCPU=true;p2.name='CPU';
+  p1.isCPU=false;p1.name=myDisplayName();p2.isCPU=true;p2.name='CPU';
   p1.score=0;p2.score=0;resetPositions();
   document.getElementById('stopBtn').classList.add('hidden');
   document.getElementById('practiceTurretBtn').classList.add('hidden');
@@ -5492,8 +5537,8 @@ function startOnlineMatch(role){
   if(role==='host'&&!online.serverAuth)online.epoch=(online.epoch||0)+1; // サーバー権威ではepochはサーバーが決める
   p1.isCPU=false;p2.isCPU=false;
   p1.params=Object.assign({},DEFAULT_GENOME);p2.params=Object.assign({},DEFAULT_GENOME);
-  p1.name=(role==='host')?'あなた':'相手';
-  p2.name=(role==='host')?'相手':'あなた';
+  p1.name=(role==='host')?myDisplayName():(online.oppName||'相手');
+  p2.name=(role==='host')?(online.oppName||'相手'):myDisplayName();
   countMatch(); // オンライン対戦（再戦含む）も対戦数に入れる
   p1.score=0;p2.score=0;winner=null;resetPositions();
   startVsCount(1.5,2.4);
@@ -5865,7 +5910,7 @@ function onlineOnData(data){
     online.serverAuth=!!msg.server;
     online.transport=msg.server?(msg.bot?'bot':'server'):(online.transport==='direct'?'direct':(online.ws?'relay':online.transport));
     online.peerLegacy=!msg.v;
-    if(isFinite(msg.rating)){online.oppRating=msg.rating;online.oppRatingKnown=true;} if(isFinite(msg.level))online.oppLevel=msg.level; online.oppName=cleanDisplayName(msg.name);
+    if(isFinite(msg.rating)){online.oppRating=msg.rating;online.oppRatingKnown=true;} if(isFinite(msg.level))online.oppLevel=msg.level; online.oppName=cleanDisplayName(msg.name); if(mode==='online'){(online.role==='host'?p2:p1).name=online.oppName;}
     if(msg.ranked!==undefined)online.ranked=!!msg.ranked;
     if(msg.mapId)applyMap(msg.mapId);
     const epochChanged=msg.epoch&&msg.epoch!==online.epoch;
@@ -5882,7 +5927,7 @@ function onlineOnData(data){
       applyMap('arena');
       onlineSend({t:'hello',v:3,epoch:online.epoch,mapId:currentMap.id,rating:online.myRating||loadRating().rating,level:playerLevel(),name:myDisplayName(),ranked:online.ranked,skins:localSkinPayload()});
     }
-    if(isFinite(msg.rating)){online.oppRating=msg.rating;online.oppRatingKnown=true;} if(isFinite(msg.level))online.oppLevel=msg.level; online.oppName=cleanDisplayName(msg.name);
+    if(isFinite(msg.rating)){online.oppRating=msg.rating;online.oppRatingKnown=true;} if(isFinite(msg.level))online.oppLevel=msg.level; online.oppName=cleanDisplayName(msg.name); if(mode==='online'){(online.role==='host'?p2:p1).name=online.oppName;}
     if(msg.ranked!==undefined)online.ranked=!!msg.ranked;
     if(mode!=='online')startOnlineMatch('host');
     if(msg.skins)applySkinsToFighter(p2,msg.skins); // ゲストのスキン（旧版は申告なし）
@@ -12259,8 +12304,8 @@ function refreshLobby(){
   });
   drawLobbyPreview();
 }
-// 初回フロー（2026-12-27 本人指示「アカウンとなしでもできるようにしよう」「あなたをプレイヤーの名前にして」）
-// 登録なしでも「あなた」としてロビーに入り、CPU戦をすぐ遊べる。
+// 初回フロー（2026-12-27 本人指示「アカウンとなしでもできるようにしよう」「未ログインのみゲストにして」）
+// 登録なしでも「ゲスト」としてロビーに入り、CPU戦をすぐ遊べる。ログイン時は登録名を表示する。
 // アカウント登録・事前登録は任意で、ロビーの導線と試合後の案内ボタンからいつでもできる。
 // 配信用 ?stream=1 と devアカウントの挙動は従来どおり。
 let onboardingActive=false,onboardingStep=null;
@@ -12303,7 +12348,7 @@ function onboardingAdvance(){
   if(onboardingActive)onboardingFinish(true);
 }
 function startInitialFlow(){
-  openLobby(); // 「あなた」のままロビーへ。登録は任意導線から
+  openLobby(); // 未ログインなら「ゲスト」のままロビーへ。登録は任意導線から
 }
 function openLobby(){
   lobbyOpen=true;
@@ -12669,7 +12714,7 @@ try{
     applyVolumeSetting();
     startSpectate(true);
   }else{
-    startInitialFlow(); // 起動したら「あなた」のままロビーから始まる（登録は任意）
+    startInitialFlow(); // 起動したら未ログイン時は「ゲスト」でロビーから始まる（登録は任意）
   }
 }catch(e){ try{ startInitialFlow(); }catch(e2){ try{ openLobby(); }catch(e3){} } }
 scheduleFrame();
