@@ -877,7 +877,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.28-training-only';
+const BUILD_VERSION='v2026.12.28-enter-login';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -4241,6 +4241,24 @@ bindOnlineTap('accountCloseBtn',()=>closeAccount());
 bindOnlineTap('accountRegisterBtn',()=>accountRegisterOrLogin('register'));
 bindOnlineTap('accountLoginBtn',()=>accountRegisterOrLogin('login'));
 bindOnlineTap('accountChangePasswordBtn',()=>accountChangePassword());
+{ const accountEnter=(id,fn)=>{ const el=document.getElementById(id); if(!el)return;
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){ e.preventDefault();fn(); }
+      e.stopPropagation();
+    }); };
+  accountEnter('accountName',()=>{
+    const pw=document.getElementById('accountPassword');
+    if(pw&&!pw.value){ pw.focus();return; }
+    accountRegisterOrLogin('login');
+  });
+  accountEnter('accountPassword',()=>accountRegisterOrLogin('login'));
+  accountEnter('accountCurrentPassword',()=>{
+    const np=document.getElementById('accountNewPassword');
+    if(np&&!np.value){ np.focus();return; }
+    accountChangePassword();
+  });
+  accountEnter('accountNewPassword',()=>accountChangePassword());
+}
 bindOnlineTap('accountLogoutBtn',async()=>{
   try{ await accountFetch('/account/logout',{method:'POST',body:'{}'}); }catch(e){}
   try{ localStorage.removeItem(ACCOUNT_TOKEN_KEY);localStorage.removeItem(ACCOUNT_NAME_KEY); }catch(e){}
@@ -13183,7 +13201,7 @@ bindTitleTap('preregCloseBtn',()=>closePrereg());
 document.getElementById('preregSubmitBtn').addEventListener('click',e=>{e.preventDefault();preregSend('/register');});
 document.getElementById('preregUnsubBtn').addEventListener('click',e=>{e.preventDefault();preregSend('/unsubscribe');});
 document.getElementById('preregEmail').addEventListener('keydown',e=>{
-  if(e.key==='Enter'){e.preventDefault();preregSend('/register');}
+  if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();preregSend('/register');}
   e.stopPropagation();
 });
 
