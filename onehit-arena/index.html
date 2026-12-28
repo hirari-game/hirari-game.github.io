@@ -877,7 +877,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.28-prereg-pill';
+const BUILD_VERSION='v2026.12.28-tutorial-counter-key';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -1121,6 +1121,26 @@ function keyCodeLabel(code){
     Comma:',',Period:'.',Slash:'/',Backslash:'\\',BracketLeft:'[',BracketRight:']',
     Minus:'-',Equal:'=',Backquote:'`'};
   return names[code]||code;
+}
+// チュートリアル／訓練場でカウンター入力を案内する文。
+// PCは現在のキー設定（keyBinds.counter）を動的に出し、タッチ環境では
+// ボタン案内にする。タッチ判定は既存の touchUsed と、触る前でも分かる
+// hover:none + pointer:coarse（スマホ等）を合わせる。
+function counterUsesTouch(){
+  if(gameEl&&gameEl.classList.contains('touchUsed'))return true;
+  try{ return matchMedia('(hover: none) and (pointer: coarse)').matches; }catch(e){ return false; }
+}
+function counterTutorialText(){
+  if(counterUsesTouch())return '弾が近づいた瞬間にカウンターボタンを押す';
+  const code=keyBinds.counter;
+  const label=keyCodeLabel(code);
+  return '弾が近づいた瞬間に '+label+(String(code).startsWith('Mouse')?'':'キー')+'でカウンター';
+}
+function counterTrainingText(){
+  if(counterUsesTouch())return 'ジャストカウンター：弾が近づいた瞬間にカウンターボタンを押す';
+  const code=keyBinds.counter;
+  const label=keyCodeLabel(code);
+  return 'ジャストカウンター：弾が近づいた瞬間に '+label+(String(code).startsWith('Mouse')?'':'キー')+'でカウンター';
 }
 // 左右同時押しでは後から押した方向を優先する（空中で逆方向をタップして
 // タップストレイフを出すため）。moveKeyOrder にはアクション名を入れる。
@@ -1816,6 +1836,9 @@ const I18N={
 '弾1発で即死。5本先取':['One bullet = instant KO. First to 5.','총알 한 발이면 즉사. 먼저 5점.','一发子弹即死。先得5分。'],
 '的を撃ってみよう':['Shoot the dummy','표적을 쏴보세요','试着射击靶子'],
 '弾が近づいた瞬間にカウンター':['Counter the instant the bullet gets close','총알이 가까워진 순간 카운터','在子弹接近的瞬间反击'],
+'弾が近づいた瞬間にカウンターボタンを押す':['Press the Counter button the instant the bullet gets close','총알이 가까워진 순간 카운터 버튼을 누르세요','在子弹接近的瞬间按反击按钮'],
+'ジャストカウンター：弾が近づいた瞬間にカウンターボタンを押す':['Just Counter: press the Counter button as a bullet nears you','저스트 카운터: 탄환이 가까워진 순간 카운터 버튼을 누르세요','精准反击：在子弹接近的瞬间按反击按钮'],
+'弾が近づいた瞬間にカウンターボタンを押す（成功で2発に分かれる）':['Press the Counter button the moment a bullet nears you (success splits it into 2)','탄환이 가까워진 순간 카운터 버튼을 누르세요(성공하면 2발로 분리)','在子弹接近瞬间按反击按钮（成功会分成2发）'],
 '成功すると弾が2発に割れる':['Success splits it into 2 bullets','성공하면 총알이 2발로 갈라집니다','成功后子弹会分裂成2发'],
 'おわり！':['Done!','끝!','完成！'],'スキップ':['Skip','건너뛰기','跳过'],
 '観戦':['Spectate','관전','观战'],'最強CPU同士を観る':['Watch strongest CPUs fight','최강 CPU끼리 대전 보기','观看最强CPU对决'],
@@ -2444,6 +2467,12 @@ const I18N_PATTERNS=[
  [/^大きさ：(.+)$/,['Size: $1','크기: $1','大小：$1']],
  [/^表示：(.+)$/,['Visibility: $1','표시: $1','显示：$1']],
  [/^コイン (.+)$/,['Coins $1','코인 $1','金币 $1']],
+ [/^弾が近づいた瞬間に (.+)キーでカウンター（成功で2発に分かれる）$/,['Press $1 to counter the moment a bullet nears you (success splits it into 2)','탄환이 가까워진 순간 $1 키로 카운터(성공하면 2발로 분리)','在子弹接近瞬间按 $1 键反击（成功会分成2发）']],
+ [/^弾が近づいた瞬間に (.+)でカウンター（成功で2発に分かれる）$/,['Press $1 to counter the moment a bullet nears you (success splits it into 2)','탄환이 가까워진 순간 $1로 카운터(성공하면 2발로 분리)','在子弹接近瞬间按 $1 反击（成功会分成2发）']],
+ [/^ジャストカウンター：弾が近づいた瞬間に (.+)キーでカウンター$/,['Just Counter: press $1 as a bullet nears you','저스트 카운터: 탄환이 가까워진 순간 $1 키로 카운터','精准反击：在子弹接近的瞬间按 $1 键反击']],
+ [/^ジャストカウンター：弾が近づいた瞬間に (.+)でカウンター$/,['Just Counter: press $1 as a bullet nears you','저스트 카운터: 탄환이 가까워진 순간 $1로 카운터','精准反击：在子弹接近的瞬间按 $1 反击']],
+ [/^弾が近づいた瞬間に (.+)キーでカウンター$/,['Press $1 to counter the instant the bullet gets close','총알이 가까워진 순간 $1 키로 카운터','在子弹接近的瞬间按 $1 键反击']],
+ [/^弾が近づいた瞬間に (.+)でカウンター$/,['Press $1 to counter the instant the bullet gets close','총알이 가까워진 순간 $1로 카운터','在子弹接近的瞬间按 $1 反击']],
  [/^事前登録 (.+) 人$/,['Pre-registered: $1','사전 등록 $1명','预注册 $1人']],
  [/^現在 (.+) 人が事前登録中$/,['$1 people pre-registered','현재 $1명 사전 등록 중','目前 $1人已预注册']],
  [/^プレイヤーLv(.+)$/,['Player Lv$1','플레이어 Lv$1','玩家 Lv$1']],
@@ -6370,7 +6399,7 @@ function detectPracticeTechnique(){
   if(mode!=='practice'||!practicePrev)return;
   const a=practicePrev;
   if(p1.counterCount>a.counterCount)
-    setPracticeTech('ジャストカウンター','弾が近づいた瞬間にカウンター（成功で2発に分かれる）');
+    setPracticeTech('ジャストカウンター',counterTutorialText()+'（成功で2発に分かれる）');
   else if((p1.dashReverseCount||0)>(a.dashReverseCount||0))
     setPracticeTech('ダッシュ切り返し','ダッシュ中に逆方向へ入力（1回のダッシュで1回まで）');
   else if(p1.strafeCount>a.strafeCount)
@@ -12247,7 +12276,7 @@ function drawHUD(){
       ctx.font='bold 15px sans-serif';ctx.fillStyle='#8df5ff';
       ctx.fillText(tutorialStep>=2?'2/2':(tutorialStep+1)+'/2',W/2,70);
       const main=tutorialStep===0?'弾1発で即死。5本先取'
-        :tutorialStep===1?'弾が近づいた瞬間にカウンター':'おわり！';
+        :tutorialStep===1?counterTutorialText():'おわり！';
       const sub=tutorialStep===0?'的を撃ってみよう'
         :tutorialStep===1?'成功すると弾が2発に割れる':'';
       ctx.font='bold 34px sans-serif';ctx.fillStyle='#fff';
@@ -12273,7 +12302,7 @@ function drawHUD(){
       '急降下：空中で下（ダッシュ／二段でキャンセル）',
       'タップストレイフ：勢いの間に移動を切り替える',
       'ダッシュ切り返し：ダッシュ中に逆方向へ入力',
-      'ジャストカウンター：弾が近づいた瞬間にカウンター',
+      counterTrainingText(),
     ];
     ctx.fillStyle='rgba(5,8,25,.55)';
     roundRect(34,76,392,lines.length*17+12,10);ctx.fill();
