@@ -490,6 +490,52 @@
   #langPickerBtns button small { display:block; font-size:11px; font-weight:normal; color:#9fb4e8; margin-top:3px; }
   #langPickerBtns button.detected { border-color:#ffe259; background:rgba(255,226,89,.20); }
   #langPickerBtns button:active { background:rgba(255,226,89,.45); }
+
+  /* ロビーの見た目統一（2026-12-29 本人指示「ゲームからAIっぽさをなくせる？」「それやて」）
+     虹色のピル・グラデーション・発光をやめ、色は背景／面／境界／文字＋差し色の琥珀1色だけ。
+     角丸は8px、境界は1px、影は付けない。フォントは全体と同じ系統で太さだけ変える。 */
+  #lobbyPanel { background:#10141f; color:#e8eaf0; border-radius:0;
+    font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",sans-serif; }
+  #lobbyHead h2 { letter-spacing:.06em; text-shadow:none; color:#e8eaf0; }
+  #lobbyTagline { display:block; font-size:12px; font-weight:normal; letter-spacing:0; color:#9aa3b5; margin-top:2px; }
+  #lobbyPanel .lobbyPill { color:#c9cfdb !important; background:#1a1f2b !important;
+    border:1px solid #343c4f !important; border-radius:6px; font-weight:bold; }
+  #lobbyPanel .lobbyPill.green { color:#c9cfdb !important; }
+  #buildVersion { color:#6b7386 !important; font-weight:normal !important; }
+  .lobbyCard { background:#161b26; border:1px solid #2b3245; border-radius:8px; box-shadow:none; }
+  #lobbyLevel { color:#e8eaf0; }
+  #lobbyRank { color:#d9a441; }
+  #lobbyBpLevel { color:#9aa3b5; font-weight:normal; }
+  #lobbyEquipList { color:#c9cfdb; }
+  #lobbyEquipList b { color:#9aa3b5; font-weight:normal; }
+  #lobbyPanel #learnInfo { color:#9aa3b5; font-weight:normal; }
+  #lobbyAccountName { color:#9aa3b5 !important; }
+  #lobbyPreview { background:#161b26; border:1px solid #2b3245; border-radius:8px; box-shadow:none; }
+  #lobbyCharName { color:#e8eaf0; }
+  #lobbyModes h3 { color:#9aa3b5; font-weight:bold; letter-spacing:.04em; }
+  .lobbyModeBtn { background:#1a1f2b; border:1px solid #343c4f; border-radius:8px;
+    color:#e8eaf0; box-shadow:none; }
+  .lobbyModeBtn small { color:#9aa3b5; font-weight:normal; }
+  .lobbyModeBtn:active { background:#222837; }
+  #lobbyCpuBtn { background:#d9a441; border:1px solid #d9a441; color:#17130a; }
+  #lobbyCpuBtn small { color:#4a3a14; }
+  #lobbyQuickBtn,#lobbyRankedBtn,#lobbyRoomBtn { border-color:#343c4f; background:#1a1f2b; }
+  #lobbyPanel .smallBtn { background:#1a1f2b !important; border:1px solid #343c4f !important;
+    border-radius:8px; color:#e8eaf0; box-shadow:none; }
+  #lobbyPanel .smallBtn:active { background:#222837 !important; }
+  #lobbyPanel .diffBtn.active, #lobbyPanel .trainCountBtn.active {
+    background:#d9a441 !important; border-color:#d9a441 !important; color:#17130a; }
+  #lobbyPanel #trainCountRow { background:#161b26; border:1px solid #2b3245; border-radius:8px; }
+  #lobbyPanel #trainProgressWrap { background:#222837; border-radius:4px; }
+  #lobbyPanel #trainProgressBar { background:#d9a441; }
+  #lobbyPanel #trainStatus { color:#9aa3b5; }
+  #lobbyFoot .smallBtn { min-height:38px; }
+  #lobbyTournamentAuraBtn { white-space:normal; text-align:left; line-height:1.35; }
+  @media (hover:hover) and (pointer:fine) {
+    #lobbyPanel button:hover:not(:disabled), #lobbyPanel a.smallBtn:hover { filter:none; transform:none; }
+    .lobbyModeBtn:hover, #lobbyFoot .smallBtn:hover { border-color:#d9a441; }
+    #lobbyCpuBtn:hover { background:#c3933a; }
+  }
 </style>
 </head>
 <body>
@@ -531,7 +577,7 @@
 
     <div id="lobbyPanel" class="hidden">
       <div id="lobbyHead">
-        <h2>ONE SHOT ロビー</h2>
+        <h2>ONE SHOT ロビー<span id="lobbyTagline">1発で死ぬ。キャラコンで避けて当てる。</span></h2>
         <div class="lobbyMeta">
           <span class="lobbyPill" id="demoBadge" style="color:#fff;border-color:rgba(255,138,216,.75);background:rgba(255,79,163,.28)">デモ版</span>
           <span class="lobbyPill hidden" id="devBadge" style="border-color:#ff8ad8;color:#ffd6ff">DEV</span>
@@ -558,18 +604,18 @@
         </div>
         <div id="lobbyModes">
           <h3>対戦モード</h3>
-          <button class="lobbyModeBtn" id="lobbyCpuBtn">CPU戦<small>通常／癖を学ぶ／最強CPUと対戦</small></button>
+          <button class="lobbyModeBtn" id="lobbyCpuBtn">CPU戦<small>1発で死ぬ。避けて当てる</small></button>
           <div id="lobbyDiffRow">
             <button class="smallBtn diffBtn" data-diff="normal">通常CPU</button>
             <button class="smallBtn diffBtn" data-diff="learn">癖を学ぶCPU</button>
             <button class="smallBtn diffBtn" data-diff="strongest">最強CPU</button>
           </div>
-          <button class="lobbyModeBtn" id="lobbyQuickBtn">クイックマッチ<small>すぐ相手を探す</small></button>
-          <button class="lobbyModeBtn" id="lobbyRankedBtn">ランクマッチ<small>すぐ相手を探す・レート戦</small></button>
-          <button class="lobbyModeBtn" id="lobbyRoomBtn">プライベート<small>すぐ部屋作成／コード参加</small></button>
+          <button class="lobbyModeBtn" id="lobbyQuickBtn">クイックマッチ<small>すぐ対戦</small></button>
+          <button class="lobbyModeBtn" id="lobbyRankedBtn">ランクマッチ<small>レート戦</small></button>
+          <button class="lobbyModeBtn" id="lobbyRoomBtn">プライベート<small>コードで対戦</small></button>
           <button class="lobbyModeBtn" id="lobbyPracticeBtn">訓練場<small>キャラコン練習</small></button>
-          <button class="lobbyModeBtn" id="lobbySpectateBtn">観戦<small>最強CPU同士を観る</small></button>
-          <button class="lobbyModeBtn" id="lobbyRecordBtn">録画ボット<small>ゆっくり動く・自分で操作して撮る</small></button>
+          <button class="lobbyModeBtn" id="lobbySpectateBtn">観戦<small>CPU同士を見る</small></button>
+          <button class="lobbyModeBtn" id="lobbyRecordBtn">録画ボット<small>ゆっくり撮る</small></button>
           <button class="lobbyModeBtn" id="lobbyBattlePassBtn">バトルパス<small id="lobbyBpSub">未解放（準備中）</small></button>
       <div class="btnRow" id="trainCountRow">
         <button class="smallBtn trainCountBtn" data-count="100">100試合</button>
@@ -878,7 +924,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-discord-link';
+const BUILD_VERSION='v2026.12.29-lobby-plain';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -1827,7 +1873,8 @@ const I18N={
 'ONE SHOT ロビー':['ONE SHOT Lobby','ONE SHOT 로비','ONE SHOT 大厅'],'デモ版':['Demo','데모판','演示版'],
 'アカウント登録（任意）':['Create Account (optional)','계정 등록 (선택)','注册账号（可选）'],
 'ゲスト':['Guest','게스트','游客'],'対戦モード':['Battle Modes','대전 모드','对战模式'],
-'CPU戦':['CPU Battle','CPU 대전','CPU对战'],'通常／癖を学ぶ／最強CPUと対戦':['Normal / Learning / Strongest CPU','일반 / 습관 학습 / 최강 CPU 대전','普通／学习习惯／最强CPU对战'],
+'CPU戦':['CPU Battle','CPU 대전','CPU对战'],
+'1発で死ぬ。避けて当てる':['One hit kills. Dodge and shoot','한 발이면 죽는다. 피하고 맞혀라','一发致命。躲开再打'],'すぐ対戦':['Play now','바로 대전','立即对战'],'レート戦':['Rated match','레이팅전','积分赛'],'コードで対戦':['Play with a code','코드로 대전','用代码对战'],'CPU同士を見る':['Watch CPUs fight','CPU끼리 대전 보기','看电脑对战'],'ゆっくり撮る':['Record slowly','천천히 촬영','慢慢录制'],'1発で死ぬ。キャラコンで避けて当てる。':['One hit kills. Dodge with movement, then shoot.','한 발이면 죽는다. 움직임으로 피하고 맞혀라.','一发致命。用走位躲开，再开枪。'],'通常／癖を学ぶ／最強CPUと対戦':['Normal / Learning / Strongest CPU','일반 / 습관 학습 / 최강 CPU 대전','普通／学习习惯／最强CPU对战'],
 '通常CPU':['Normal CPU','일반 CPU','普通CPU'],'癖を学ぶCPU':['Learning CPU','습관 학습 CPU','学习型CPU'],'最強CPU':['Strongest CPU','최강 CPU','最强CPU'],
 'クイックマッチ':['Quick Match','퀵 매치','快速匹配'],'すぐ相手を探す':['Find an opponent now','바로 상대 찾기','立即寻找对手'],
 'ランクマッチ':['Ranked Match','랭크 매치','排位赛'],'すぐ相手を探す・レート戦':['Find an opponent now · Rated','바로 상대 찾기·레이팅전','立即寻找对手·积分赛'],
@@ -13974,13 +14021,10 @@ function drawLobbyPreview(){
   gr.addColorStop(0,bgTh.sky[0]);gr.addColorStop(0.55,bgTh.sky[1]);gr.addColorStop(1,bgTh.sky[2]);
   c.fillStyle=gr;c.fillRect(0,0,W2,H2);
   drawBgPreviewDecor(c,W2,H2,combo.bg||'fantasy',bgTh);
-  const glow=c.createRadialGradient(190,H2-95,8,190,H2-95,170);
-  glow.addColorStop(0,'rgba(255,226,89,.34)');glow.addColorStop(1,'rgba(255,226,89,0)');
-  c.fillStyle=glow;c.fillRect(0,0,W2,H2);
-  c.fillStyle='rgba(141,245,255,.20)';
-  c.beginPath();c.ellipse(190,H2-48,120,16,0,0,7);c.fill();
-  c.fillStyle='#3f7d4e';roundRectOn(c,40,H2-52,W2-80,18,8);c.fill();
-  c.fillStyle='#6b4a2b';c.fillRect(52,H2-34,W2-104,34);
+  c.fillStyle='rgba(0,0,0,.38)';
+  c.beginPath();c.ellipse(190,H2-46,105,13,0,0,7);c.fill();
+  c.fillStyle='#44543f';roundRectOn(c,40,H2-52,W2-80,18,4);c.fill();
+  c.fillStyle='#4a3a28';c.fillRect(52,H2-34,W2-104,34);
   const cs=skinItem('char',combo.char);
   const charX=cs.img?175:(cs.anime?185:200);
   const charY=H2-(cs.img?122:(cs.anime?165:172));
