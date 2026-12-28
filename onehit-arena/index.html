@@ -526,7 +526,6 @@
   #lobbyRoomBtn { background:#365a7d; border-color:#365a7d; }
   #lobbyPracticeBtn { background:#5c6b35; border-color:#5c6b35; }
   #lobbySpectateBtn { background:#544a78; border-color:#544a78; }
-  #lobbyRecordBtn { background:#6b5540; border-color:#6b5540; }
   #lobbyBattlePassBtn { background:#6e4a63; border-color:#6e4a63; }
   #lobbyPanel .smallBtn { background:#1a1f2b !important; border:1px solid #343c4f !important;
     border-radius:8px; color:#e8eaf0; box-shadow:none; }
@@ -631,7 +630,6 @@
           <button class="lobbyModeBtn" id="lobbyRoomBtn">プライベート<small>コードで対戦</small></button>
           <button class="lobbyModeBtn" id="lobbyPracticeBtn">訓練場<small>キャラコン練習</small></button>
           <button class="lobbyModeBtn" id="lobbySpectateBtn">観戦<small>CPU同士を見る</small></button>
-          <button class="lobbyModeBtn" id="lobbyRecordBtn">録画ボット<small>ゆっくり撮る</small></button>
           <button class="lobbyModeBtn" id="lobbyBattlePassBtn">バトルパス<small id="lobbyBpSub">未解放（準備中）</small></button>
       <div class="btnRow" id="trainCountRow">
         <button class="smallBtn trainCountBtn" data-count="100">100試合</button>
@@ -940,7 +938,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-lobby-colors';
+const BUILD_VERSION='v2026.12.29-no-record-bot';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -2704,7 +2702,7 @@ applyLanguage(currentLang,false);
 (function(){
   let streamOrRecord=false;
   try{ const q=new URLSearchParams(location.search);
-    streamOrRecord=q.get('stream')==='1'||q.has('record')||q.has('lang');
+    streamOrRecord=q.get('stream')==='1'||q.has('lang');
   }catch(e){}
   if(!settings.langChosen&&!streamOrRecord){
     document.getElementById('langPicker').classList.remove('hidden');
@@ -14171,7 +14169,6 @@ bindTitleTap('lobbySpectateBtn',async()=>{
   if(champion.generation<=0)await trainChampion(100);
   startSpectate();
 });
-bindTitleTap('lobbyRecordBtn',()=>{ if(training)return;closeLobby();startRecordBot(false); });
 bindTitleTap('lobbyLockerBtn',()=>openLocker());
 bindTitleTap('lobbySettingsBtn',()=>openSettings());
 bindTitleTap('lobbySetPackBtn',()=>openLocker(true));
@@ -14511,9 +14508,8 @@ function simStep(rawDt,now){
 // （任意: &dopa=1 でドパモード、&bgm=off でBGMオフ。設定は保存しない）
 try{
   const qp=new URLSearchParams(location.search);
-  if(qp.get('record')==='1'||qp.get('record')==='auto'){
-    startRecordBot(qp.get('record')==='auto'); // ?record=1 自分で操作／?record=auto ボット同士自動
-  }else if(qp.get('stream')==='1'){
+  // 録画用ボットは廃止（2026-12-29 本人指示「録画ボットいらない」）。?record= は無効。
+  if(qp.get('stream')==='1'){
     document.body.classList.add('streamPreset');
     if(qp.get('dopa')==='1')settings.dopaMode=true;
     if(qp.get('bgm')==='off'){ settings.bgmOn=false; settings.bgmTrack='off'; settings.streamBgmTrack='off'; }
