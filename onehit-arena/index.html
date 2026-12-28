@@ -877,7 +877,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.28-enter-login';
+const BUILD_VERSION='v2026.12.28-online-overlap-fix';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -7952,11 +7952,11 @@ function onlineGuestInterpolate(dt){
       const cap=(err>70?520:240)*dt,cm=Math.hypot(cx,cy);
       if(cm>cap){ cx*=cap/cm;cy*=cap/cm; }
       opp.x+=cx;opp.y+=cy;
-      clampFighterToGround(p1); // 補正で足場へ沈んだら上面で止める
+      clampFighterToGround(opp); // 補正で足場へ沈んだら上面で止める
     }
-    clampFighterToGround(p1);
+    clampFighterToGround(opp);
     opp.anim+=dt*(Math.abs(opp.vx)>30?1.6:0.6);
-    if(opp.ground&&Math.abs(opp.vx)>60)updateFootsteps(p1,Math.abs(opp.x-opp.prevX)); // 相手の足音（距離で小さく）
+    if(opp.ground&&Math.abs(opp.vx)>60)updateFootsteps(opp,Math.abs(opp.x-opp.prevX)); // 相手の足音（距離で小さく）
   }
   for(let bi=bullets.length-1;bi>=0;bi--){
     const b=bullets[bi];
@@ -8025,14 +8025,14 @@ function onlineGuestCorrect(dt){
     if(Math.hypot(online.selfOff.x,online.selfOff.y)<0.3){ online.selfOff.x=0;online.selfOff.y=0; }
     } return;
   }
-  if(err<4){ clampFighterToGround(p2);return; }
-  if(err>220){ self.x=gx;self.y=gy;online.selfOff={x:0,y:0};clampFighterToGround(p2);return; }
+  if(err<4){ clampFighterToGround(self);return; }
+  if(err>220){ self.x=gx;self.y=gy;online.selfOff={x:0,y:0};clampFighterToGround(self);return; }
   if(ONLINE_NET_MODE==='old'){
     const k=(1-Math.exp(-dt*6))*(err/(err+16));
     let cx=dx*k,cy=dy*k;
     const cap=(err>70?460:120)*dt,cm=Math.hypot(cx,cy);
     if(cm>cap){ cx*=cap/cm;cy*=cap/cm; }
-    self.x+=cx;self.y+=cy;clampFighterToGround(p2);return;
+    self.x+=cx;self.y+=cy;clampFighterToGround(self);return;
   }
   if(t.replay&&t.clone){
     // 物理・内部状態はリプレイ結果へ即時合わせて正確にし、見た目のずれは
@@ -8045,8 +8045,8 @@ function onlineGuestCorrect(dt){
       const om=Math.hypot(off.x,off.y);
       if(om>70){ off.x*=70/om;off.y*=70/om; }
       const keepAnim=self.anim,keepScore=self.score;
-      onlineApplyFullState(p2,t.clone);
-      clampFighterToGround(p2);
+      onlineApplyFullState(self,t.clone);
+      clampFighterToGround(self);
       self.anim=keepAnim;self.score=keepScore;
     }
     const decay=Math.exp(-dt*7);
@@ -8061,7 +8061,19 @@ function onlineGuestCorrect(dt){
   const cap=Math.min(820,110+err*8)*dt,cm=Math.hypot(cx,cy);
   if(cm>cap){ cx*=cap/cm;cy*=cap/cm; }
   self.x+=cx;self.y+=cy;
-  clampFighterToGround(p2); // 補正で足場へ沈んだら上面で止める
+  clampFighterToGround(self); // 補正で足場へ沈んだら上面で止める
+}
+// オンラインで両者がほぼ完全に重なった場合の分離（2026-12-28 本人報告）。
+// 本体はサーバー権威ホスト側で自キャラ状態を相手へ上書きしていた不具合で、
+// ここは再発時の見た目・名前重なりを防ぐ保険。相手表示だけを横へ押し出す。
+function onlineSeparateOverlap(){
+  if(mode!=='online'||!p1.alive||!p2.alive)return;
+  const dx=(p2.x+p2.w/2)-(p1.x+p1.w/2),dy=(p2.y+p2.h/2)-(p1.y+p1.h/2);
+  if(Math.abs(dx)>=24||Math.abs(dy)>=42)return;
+  const self=onlineSelf(),opp=onlineOpp();
+  const dir=dx!==0?Math.sign(dx):(opp===p2?1:-1);
+  const want=38,cur=Math.abs((opp.x+opp.w/2)-(self.x+self.w/2));
+  if(cur<want){ opp.x+=dir*(want-cur); opp.x=clamp(opp.x,WALL_L,WALL_R-opp.w); }
 }
 // ゲスト自キャラ予測: 入力を即時反映して物理を回す。判定・得点はホストが確定し、
 // スナップショット到着時に誤差だけ補正する（onlineApplyFighterのisSelf側）。
@@ -12518,8 +12530,12 @@ function draw(){
   for(const p of platforms)drawPlatform(p);
   for(const s of solids)drawSolid(s);
   drawPracticeTurret();
-  drawFighter(p1);
-  if(mode==='online'&&online.role==='host'&&p2.alive&&(roundState==='fight'||roundState==='count')){
+  if(mode==='online'&&online.serverAuth&&online.selfOff&&(online.selfOff.x||online.selfOff.y)){
+    const sf=onlineSelf();
+    if(sf===p1){ ctx.save();ctx.translate(online.selfOff.x,maxDrawOffY(p1,online.selfOff.y));drawFighter(p1);ctx.restore(); }
+    else drawFighter(p1);
+  }else drawFighter(p1);
+  if(mode==='online'&&online.role==='host'&&!online.serverAuth&&p2.alive&&(roundState==='fight'||roundState==='count')){
     // ホスト画面の相手は入力が片道遅れて届くぶん過去の姿。速度で現在へ
     // 外挿して描く（見た目だけ。判定・物理はホスト確定のまま変えない）。
     const ahead=Math.min(0.08,onlineEffRtt()/2000);
@@ -12532,7 +12548,7 @@ function draw(){
     const ok=1-Math.exp(-17.3*Math.max(lastRealDt,0.001)); // 0.25/frame@60Hz相当
     off.x+=(ox-off.x)*ok;off.y+=(oy-off.y)*ok;
     ctx.save();ctx.translate(off.x,maxDrawOffY(p2,off.y));drawFighter(p2);ctx.restore();
-  }else if(mode==='online'&&online.role==='guest'&&online.selfOff&&(online.selfOff.x||online.selfOff.y)){
+  }else if(mode==='online'&&(online.role==='guest'||online.serverAuth)&&onlineSelf()===p2&&online.selfOff&&(online.selfOff.x||online.selfOff.y)){
     ctx.save();ctx.translate(online.selfOff.x,maxDrawOffY(p2,online.selfOff.y));drawFighter(p2);ctx.restore();
   }else drawFighter(p2);
   // エイムカーソル表示（PCマウス／スマホのタップ共通）。
@@ -14312,7 +14328,7 @@ function simStep(rawDt,now){
     // GO直後に予測でも撃てず、最初の弾が1.2秒遅れて出る。
     p1.shootCd=Math.max(0,p1.shootCd-dt);
     p2.shootCd=Math.max(0,p2.shootCd-dt);
-    onlineGuestInterpolate(dt);onlineGuestCorrect(dt);
+    onlineGuestInterpolate(dt);onlineGuestCorrect(dt);onlineSeparateOverlap();
   }else if(roundState==='count'){
     p1.shootCd=Math.max(0,p1.shootCd-dt);
     p2.shootCd=Math.max(0,p2.shootCd-dt);
@@ -14359,7 +14375,7 @@ function simStep(rawDt,now){
       // 判定・得点はサーバー（旧方式ではホスト）が確定する。
       onlineGuestPredict(dt);
       onlineGuestInterpolate(dt);
-      onlineGuestCorrect(dt);
+      onlineGuestCorrect(dt);onlineSeparateOverlap();
     }else if(mode==='online'){
       const pin=playerInput();
       observePlayer(pin,dt,p1,p2); // オンラインでも癖学習が進む
@@ -14374,7 +14390,7 @@ function simStep(rawDt,now){
       if(roundState==='fight')updateBullets(dt);
     }
   }else if(roundState==='roundEnd'&&mode==='online'&&(online.role==='guest'||online.serverAuth)){
-    onlineGuestInterpolate(dt);onlineGuestCorrect(dt); // 次ラウンドはホストのスナップショットで始まる
+    onlineGuestInterpolate(dt);onlineGuestCorrect(dt);onlineSeparateOverlap(); // 次ラウンドはホストのスナップショットで始まる
   }else if(roundState==='roundEnd'){
     roundTimer-=dt;
     // survivors keep moving a little
