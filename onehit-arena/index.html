@@ -938,28 +938,97 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-no-record-bot';
-// ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
-// 誤反応しないようにして」） ----------
-// ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
-// パネルが開閉すると、指の下には別のボタンが現れる。環境によっては同じ
-// タップの click がその「裏／下に現れた別ボタン」に当たって誤反応する
-// （閉じるを押したつもりがロビーのボタンも押される、等）。
-// そこで pointerdown の当たった先を覚え、同じタップの click が
-// 「pointerdown と違う操作要素」に当たったら、その click を捨てる。
-// 同じ要素への click は通す（click だけで反応するボタン・入力・リンク用）。
-// キーボード操作の click（detail=0）も通す。マルチタッチは pointerId ごと。
+const BUILD_VERSION='v2026.12.29-button-release';
+// ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
+// 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
+// 「ボタンは触って離す動作入れないと反応しないようにして」
+// 「撫でるだけで反応ｓ」） ----------
+// メニュー系ボタン（ロビー・設定・スキン等の button / summary /
+// role="button"）は、触った瞬間（pointerdown）では反応させない。
+// 同じボタンの上で離した（pointerup）ときだけ、そこで初めて
+// pointerdown＋click を1回だけ発火させる。触ったままボタン外へ
+// ずらして離した場合、指を滑らせてボタンの上を通過しただけの場合、
+// スクロール開始等で pointercancel になった場合は反応しない。
+// 対戦中の操作ボタン（.touch＝スティック・ジャンプ・ダッシュ・
+// 撃つ・カウンター）は対象外で、押した瞬間の反応を維持する。
+// リンク（a）は元々 click＝離したときだけ開くので対象外。
+// 入力欄・スライダー・セレクトも対象外（その場の操作を壊さない）。
+// 併せて従来の誤反応ガードも維持する: 反応でパネルが開閉した直後、
+// 同じタップの本物の click が「裏／下に現れた別ボタン」に当たっても
+// その click は捨てる（閉じるを押したつもりがロビーのボタンも
+// 押される、等）。キーボード操作の click（detail=0）は通す。
+// マルチタッチは pointerId ごと。
 (function(){
   const SEL='button,a,input,select,textarea,summary,.touch,[role="button"]';
-  const taps=new Map(); // pointerId -> {el,x,y,t}
+  const MENU_SEL='button,summary,[role="button"]';
+  const taps=new Map(); // pointerId -> {el,x,y,t}（誤反応ガード用）
+  const pending=new Map(); // pointerId -> {el,x,y,t}（離すまで保留中のメニューボタン）
+  const suppressClick=new Map(); // pointerId -> t（発火済み／取消済みタップの本物clickを捨てる）
+  let synthetic=0; // 自分で発火させた pointerdown/click の再入防止
   const controlOf=e=>(e.target&&e.target.closest)?e.target.closest(SEL):null;
+  const menuOfNode=node=>{
+    if(!node||!node.closest)return null;
+    const el=node.closest(MENU_SEL);
+    if(!el||el.disabled||el.closest('.touch'))return null;
+    return el;
+  };
   addEventListener('pointerdown',e=>{
     taps.set(e.pointerId,{el:controlOf(e),x:e.clientX,y:e.clientY,t:performance.now()});
     if(taps.size>12){ const k=taps.keys().next().value; taps.delete(k); }
+    if(synthetic>0)return;
+    suppressClick.delete(e.pointerId); // 新しいタップでは前の取消を引きずらない
+    // キー割り当て待ちの間は、そのクリック自体が割り当て操作なので止めない
+    if(typeof keyBindListening!=='undefined'&&keyBindListening)return;
+    const el=menuOfNode(e.target);
+    if(!el)return;
+    // メニューボタンは離すまで保留。押した瞬間の反応（pointerdown
+    // ハンドラ）には届かせない。同じ window の他リスナー
+    // （タッチ表示・音声解錠等）は stopPropagation でも実行される。
+    pending.set(e.pointerId,{el:el,x:e.clientX,y:e.clientY,t:performance.now(),button:e.button||0});
+    e.preventDefault();
+    e.stopPropagation();
+  },true);
+  addEventListener('pointerup',e=>{
+    if(synthetic>0)return;
+    const rec=pending.get(e.pointerId);
+    if(!rec)return;
+    pending.delete(e.pointerId);
+    // このタップの本物の click は、発火済みでも取消でも捨てる
+    // （二重発火と、パネル開閉後に裏のボタンへ当たる誤反応の防止）。
+    suppressClick.set(e.pointerId,performance.now());
+    e.preventDefault();
+    e.stopPropagation();
+    // 離した位置が同じボタンの上かどうかを、実際の当たり判定で見る。
+    // ボタン外へずらして離したら反応しない。
+    if(rec.button!==0)return; // 右クリック等ではメニューを反応させない
+    const under=document.elementFromPoint(e.clientX,e.clientY);
+    if(menuOfNode(under)!==rec.el||!rec.el.isConnected||rec.el.disabled)return;
+    // 同じボタン上で離したときだけ、ここで1回だけ反応させる。
+    // pointerdown だけで反応するボタンと click だけで反応する
+    // ボタンの両方に届くよう、両方を順に発火する。二重発火は
+    // 各ボタンの時刻ガードと上の suppressClick で防ぐ。
+    synthetic++;
+    try{
+      const init={bubbles:true,cancelable:true,pointerId:e.pointerId,
+        pointerType:e.pointerType||'touch',clientX:e.clientX,clientY:e.clientY,
+        button:0,buttons:0,isPrimary:e.isPrimary!==false};
+      rec.el.dispatchEvent(new PointerEvent('pointerdown',init));
+      rec.el.dispatchEvent(new PointerEvent('click',Object.assign({},init,{detail:1})));
+    }finally{ synthetic--; }
+  },true);
+  addEventListener('pointercancel',e=>{
+    // スクロール開始・システム割り込み等でタップが中断したら反応しない。
+    if(pending.delete(e.pointerId))suppressClick.set(e.pointerId,performance.now());
   },true);
   addEventListener('click',e=>{
+    if(synthetic>0)return; // 自分で発火させた click は正規の反応
     if(e.detail===0)return; // キーボード（Enter/Space）の click は正規の操作
     const now=performance.now();
+    const supAt=(e.pointerId!==undefined)?suppressClick.get(e.pointerId):undefined;
+    if(supAt!==undefined){
+      suppressClick.delete(e.pointerId);
+      if(now-supAt<1000){ e.preventDefault();e.stopPropagation();return; }
+    }
     let rec=(e.pointerId!==undefined)?taps.get(e.pointerId):null;
     if(!rec){ // pointerId の無い click 向け: 近くで直近の pointerdown を探す
       let best=null,bd=1e9;
