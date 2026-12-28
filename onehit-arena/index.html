@@ -567,7 +567,7 @@
           <button class="lobbyModeBtn" id="lobbyQuickBtn">クイックマッチ<small>すぐ相手を探す</small></button>
           <button class="lobbyModeBtn" id="lobbyRankedBtn">ランクマッチ<small>すぐ相手を探す・レート戦</small></button>
           <button class="lobbyModeBtn" id="lobbyRoomBtn">プライベート<small>すぐ部屋作成／コード参加</small></button>
-          <button class="lobbyModeBtn" id="lobbyPracticeBtn">チュートリアル<small>ルールとカウンターだけ</small></button>
+          <button class="lobbyModeBtn" id="lobbyPracticeBtn">訓練場<small>キャラコン練習</small></button>
           <button class="lobbyModeBtn" id="lobbySpectateBtn">観戦<small>最強CPU同士を観る</small></button>
           <button class="lobbyModeBtn" id="lobbyRecordBtn">録画ボット<small>ゆっくり動く・自分で操作して撮る</small></button>
           <button class="lobbyModeBtn" id="lobbyBattlePassBtn">バトルパス<small id="lobbyBpSub">未解放（準備中）</small></button>
@@ -877,7 +877,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.28-tutorial-counter-key';
+const BUILD_VERSION='v2026.12.28-training-only';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -2631,11 +2631,10 @@ document.querySelectorAll('#langPickerBtns button').forEach(b=>{
     e.preventDefault();
     applyLanguage(b.dataset.lang,true);
     document.getElementById('langPicker').classList.add('hidden');
-    if(pendingFirstTutorial){ pendingFirstTutorial=false; startPractice(true); }
     if(typeof playSfx==='function')playSfx('ui');
   });
 });
-let pendingFirstTutorial=false; // 言語選択のあと一番最初にチュートリアルをやらせる
+// チュートリアルは廃止（2026-12-28 本人指示「訓練場だけにして」）。言語選択後はロビーへ。
 applyLanguage(currentLang,false);
 // 初回起動（未選択）だけ選択画面を出す。配信用・録画用では止めない。
 (function(){
@@ -6455,9 +6454,9 @@ function startPractice(fromFirstLaunch){
   fightAge=2; // 開幕無敵の輪を出さず、すぐ練習できる
   roundState='fight';roundTimer=0;
   practiceStats={dummyHits:0,deaths:0,turretShots:0,techniques:{}};
-  // チュートリアルは最初だけ（2026-12-28 本人指示）。終わったあとは訓練場。
-  const doTutorial=!!fromFirstLaunch||!settings.tutorialDone;
-  tutorialStep=doTutorial?0:-1;tutorialFirstLaunch=!!fromFirstLaunch;tutorialDoneT=0;
+  // チュートリアルは廃止（2026-12-28 本人指示）。常に自由練習の訓練場として開始する。
+  const doTutorial=false;
+  tutorialStep=-1;tutorialFirstLaunch=false;tutorialDoneT=0;
   tutorialBaseCounter=p1.counterCount;
   practiceTurretOn=!doTutorial; // チュートリアル中はまずルールだけ。訓練場では装置オン
   practiceTurretT=doTutorial?1.6:1.2;practiceClearBullets=false;
@@ -13963,12 +13962,10 @@ function drawLobbyPreview(){
 }
 function syncPracticeButtonLabel(){
   const btn=document.getElementById('lobbyPracticeBtn');if(!btn)return;
-  const state=settings.tutorialDone?'training':'tutorial';
+  const state='training';
   if(btn.dataset.practiceLabel===state)return;
   btn.dataset.practiceLabel=state;
-  btn.innerHTML=settings.tutorialDone
-    ?'訓練場<small>キャラコン練習</small>'
-    :'チュートリアル<small>ルールとカウンターだけ</small>';
+  btn.innerHTML='訓練場<small>キャラコン練習</small>';
   if(typeof applyLanguageToDom==='function')applyLanguageToDom(btn);
 }
 function refreshLobby(){
@@ -14046,12 +14043,7 @@ function onboardingAdvance(){
   if(onboardingActive)onboardingFinish(true);
 }
 function startInitialFlow(){
-  if(!settings.tutorialDone){
-    // 一番最初はチュートリアルをやらせる（言語選択が先なら選んだ直後に開始）
-    const picker=document.getElementById('langPicker');
-    if(picker&&!picker.classList.contains('hidden')){ pendingFirstTutorial=true;return; }
-    startPractice(true);return;
-  }
+  // チュートリアルは廃止。初回でも言語選択のあとはロビーに入る（訓練場へ強制遷移しない）。
   openLobby(); // 未ログインなら「ゲスト」のままロビーへ。登録は任意導線から
 }
 function openLobby(){
