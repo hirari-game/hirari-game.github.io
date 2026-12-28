@@ -600,6 +600,7 @@
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbySetPackBtn" style="border-color:#ffd23d;background:rgba(255,210,61,.25)">一式パック</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
+        <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
         <button class="smallBtn" id="onlineBotBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.18)">日本サーバーボット</button>
       </div>
     </div>
@@ -877,7 +878,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.28-online-overlap-fix';
+const BUILD_VERSION='v2026.12.29-discord-link';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -1848,7 +1849,7 @@ const I18N={
 '鍛錬を止める':['Stop Training','훈련 멈추기','停止训练'],'オンライン対戦':['Online Battle','온라인 대전','在线对战'],
 'コードで参加':['Join by Code','코드로 참가','用代码加入'],'キャンセル':['Cancel','취소','取消'],
 '一式パック':['Full Set Pack','풀세트 팩','整套礼包'],'事前登録（特典）':['Pre-register (Bonus)','사전 등록 (특전)','预注册（奖励）'],
-'日本サーバーボット':['Japan Server Bot','일본 서버 봇','日本服务器机器人'],'規約':['Terms & Privacy','약관','条款'],'利用規約':['Terms','이용약관','使用条款'],
+'日本サーバーボット':['Japan Server Bot','일본 서버 봇','日本服务器机器人'],'公式Discord':['Official Discord','공식 Discord','官方 Discord'],'規約':['Terms & Privacy','약관','条款'],'利用規約':['Terms','이용약관','使用条款'],
 'プライバシー':['Privacy','개인정보','隐私'],'プライバシーポリシー':['Privacy Policy','개인정보처리방침','隐私政策'],
 'ONE SHOT アカウント':['ONE SHOT Account','ONE SHOT 계정','ONE SHOT 账号'],
 '登録しなくても「ゲスト」としてそのまま遊べるよ。名前＋パスワードで登録・ログインすると、コイン・スキン・レベル・レートがアカウントに保存されて、端末が変わっても引き継げる。':['You can play as a Guest without registering. Register or log in with a name + password to save coins, skins, level and rating across devices.','등록하지 않아도 게스트로 플레이할 수 있어요. 이름+비밀번호로 등록·로그인하면 코인·스킨·레벨·레이팅이 계정에 저장되어 기기가 바뀌어도 이어집니다.','不注册也可以作为游客游玩。用名字+密码注册或登录后，金币、皮肤、等级和积分会保存在账号中，换设备也能继承。'],
