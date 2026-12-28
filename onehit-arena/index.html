@@ -152,9 +152,10 @@
   .skinCard.setPackCard { border-color:rgba(255,210,61,.75); background:rgba(255,210,61,.10); }
   .skinCard.setPackCard.selected { border-color:#ffe259; box-shadow:0 0 0 2px rgba(255,226,89,.55); }
   #noAdsBtn { border-color:#ffd6ff; background:rgba(176,107,255,.25); }
-  #practiceCenterControls { position:absolute; z-index:8; left:50%; bottom:12px; transform:translateX(-50%); display:flex; gap:10px; justify-content:center; align-items:center; }
+  #practiceCenterControls { position:absolute; z-index:8; left:50%; bottom:12px; transform:translateX(-50%); display:flex; flex-wrap:wrap; width:max-content; max-width:96%; gap:10px; justify-content:center; align-items:center; }
   #practiceTurretBtn { padding:10px 18px; min-height:44px; font-size:14px; font-weight:bold; color:#fff; background:rgba(10,16,44,.78); border:2px solid rgba(255,255,255,.45); border-radius:999px; cursor:pointer; white-space:nowrap; }
   #practiceDelayBtn { padding:10px 18px; min-height:44px; font-size:14px; font-weight:bold; color:#ffe9a8; background:rgba(10,16,44,.78); border:2px solid rgba(255,226,89,.55); border-radius:999px; cursor:pointer; white-space:nowrap; }
+  #practiceSettingsBtn { padding:10px 18px; min-height:44px; font-size:14px; font-weight:bold; color:#8df5ff; background:rgba(10,16,44,.78); border:2px solid rgba(141,245,255,.65); border-radius:999px; cursor:pointer; white-space:nowrap; }
   /* オンライン対戦画面は廃止（2026-12-26 本人指示「この画面がいらない」
      「ロビーでわかるようにして」）。待機・コード・キャンセルはロビー内の
      バーで出す。クイック／ランク／プライベートはロビーのボタンから直接開始。 */
@@ -451,7 +452,7 @@
     #stopBtn { font-size:17px; padding:12px 24px; min-height:52px; }
     #fullscreenBtn { font-size:16px; padding:11px 22px; min-height:50px; }
     #endPanel button { padding:18px 42px; font-size:22px; min-height:64px; }
-    #practiceTurretBtn, #practiceDelayBtn { font-size:18px; padding:14px 26px; min-height:58px; }
+    #practiceTurretBtn, #practiceDelayBtn, #practiceSettingsBtn { font-size:18px; padding:14px 26px; min-height:58px; }
     .smallBtn { min-height:40px; }
   }
   /* 1280x720級では一段小さくして収める */
@@ -837,6 +838,7 @@
     <div id="practiceCenterControls" class="hidden">
       <button id="practiceTurretBtn" class="hidden">練習装置：オン</button>
       <button id="practiceDelayBtn" class="hidden">人工遅延：0ms</button>
+      <button id="practiceSettingsBtn" class="hidden">設定</button>
     </div>
     <div id="layoutOverlay" class="hidden">
       <div id="layoutPanel">
@@ -875,7 +877,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.28-grip-hand-front';
+const BUILD_VERSION='v2026.12.28-training-settings';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -4038,6 +4040,7 @@ function setDopaMode(on){
 }
 function toggleDopaMode(){ setDopaMode(!settings.dopaMode);playSfx('ui'); }
 let settingsOpen=false;
+let keyBindOpen=false; // キー設定パネル表示中（訓練場の一時停止判定用）
 function openSettings(){
   settingsOpen=true;
   applyVolumeSetting();applyStickSensitivitySetting();applyCamFollowSetting();applyPracticeDelaySetting();applyDopaModeSetting();applySoundSetting();applyAttackModeSetting();
@@ -4048,6 +4051,8 @@ function openSettings(){
 function closeSettings(){
   settingsOpen=false;
   document.getElementById('settingsPanel').classList.add('hidden');
+  // 訓練場で設定をいじっていた場合は、止めている間に溜まった入力を捨てて再開する
+  if(typeof mode!=='undefined'&&mode==='practice'){ resetPracticeDelayQueue();touch.shootQueued=false; }
   playSfx('ui');
 }
 function applyAttackModeSetting(){
@@ -4120,6 +4125,14 @@ function setMap(id){
   syncMapSelect();
   // タイトル画面の背景にも即反映し、開始位置へ戻す
   if(typeof resetPositions==='function'&&typeof roundState!=='undefined'&&roundState==='title')resetPositions();
+  // 訓練場でマップを変えたら、開始位置・的・弾を新しいマップに合わせて置き直す
+  if(typeof mode!=='undefined'&&mode==='practice'&&tutorialStep<0){
+    resetPositions();p1.shootCd=0;p2.shootCd=999;fightAge=2;
+    const ds=practiceDummySpawn();
+    Object.assign(p2,{x:ds.x,y:ds.y,prevX:ds.x,prevY:ds.y,vx:0,vy:0,face:-1});
+    practiceTurretT=Math.max(practiceTurretT,1.2);
+    resetPracticeDelayQueue();practicePrev=practiceSnapshot();
+  }
 }
 function setBgmTrack(id){
   if(id==='synth')id='cyber16'; // 合成BGMは廃止。旧設定は既定曲へ移行
@@ -6431,6 +6444,7 @@ function startPractice(fromFirstLaunch){
   // チュートリアル中は余計なボタンを出さない。訓練場では出す
   turretBtn.classList.toggle('hidden',doTutorial);
   document.getElementById('practiceDelayBtn').classList.toggle('hidden',doTutorial);
+  document.getElementById('practiceSettingsBtn').classList.toggle('hidden',doTutorial);
   document.getElementById('practiceCenterControls').classList.toggle('hidden',doTutorial);
   updateBgm();
 }
@@ -6462,6 +6476,7 @@ function enterFreePractice(){ // チュートリアル終了後はそのまま�
   const turretBtn=document.getElementById('practiceTurretBtn');
   turretBtn.textContent='練習装置：オン';turretBtn.classList.remove('hidden');
   document.getElementById('practiceDelayBtn').classList.remove('hidden');
+  document.getElementById('practiceSettingsBtn').classList.remove('hidden');
   document.getElementById('practiceCenterControls').classList.remove('hidden');
   if(typeof syncPracticeButtonLabel==='function')syncPracticeButtonLabel();
 }
@@ -6505,6 +6520,7 @@ function stopToTitle(){
   document.getElementById('stopBtn').classList.add('hidden');
   document.getElementById('practiceTurretBtn').classList.add('hidden');
   document.getElementById('practiceDelayBtn').classList.add('hidden');
+  document.getElementById('practiceSettingsBtn').classList.add('hidden');
   document.getElementById('practiceCenterControls').classList.add('hidden');
   document.getElementById('overlay').classList.add('hidden');
   document.getElementById('lobbyMatchBar').classList.add('hidden');
@@ -6736,6 +6752,7 @@ function startOnlineMatch(role){
   onlineCloseBar(); if(typeof closeLobby==='function')closeLobby();
   document.getElementById('practiceTurretBtn').classList.add('hidden');
   document.getElementById('practiceDelayBtn').classList.add('hidden');
+  document.getElementById('practiceSettingsBtn').classList.add('hidden');
   document.getElementById('practiceCenterControls').classList.add('hidden');
   const stopBtn=document.getElementById('stopBtn');
   stopBtn.textContent='ロビーへ';
@@ -12946,11 +12963,13 @@ function cancelKeyBindListen(){
   renderKeyBindPanel();
 }
 function openKeyBindPanel(){
+  keyBindOpen=true;
   keyBindListening=null;
   renderKeyBindPanel();
   document.getElementById('keyBindPanel').classList.remove('hidden');
 }
 function closeKeyBindPanel(){
+  keyBindOpen=false;
   keyBindListening=null;
   document.getElementById('keyBindPanel').classList.add('hidden');
 }
@@ -13336,6 +13355,7 @@ document.getElementById('practiceTurretBtn').addEventListener('pointerdown',e=>{
 document.getElementById('practiceDelaySelect').addEventListener('change',e=>{
   setPracticeDelay(Number(e.target.value));playSfx('ui');
 });
+bindTitleTap('practiceSettingsBtn',()=>{ if(mode==='practice')openSettings(); });
 document.getElementById('practiceDelayBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();
   const i=PRACTICE_DELAY_OPTIONS.indexOf(settings.practiceDelayMs);
@@ -14105,6 +14125,7 @@ window.OneHitArena={
     turret:{x:PRACTICE_TURRET.x,y:PRACTICE_TURRET.y},dummy:{x:Math.round(p2.x),y:Math.round(p2.y),cx:Math.round(p2.x+p2.w/2)},worldCx:WORLD_CX,
     tutorial:{step:tutorialStep,firstLaunch:tutorialFirstLaunch,done:!!settings.tutorialDone},
     delayMs:settings.practiceDelayMs,delayQueue:practiceDelayQueue.length,
+    settingsOpen,pausedBySettings:!!(settingsOpen||layoutEditing||keyBindOpen),
     delayedInput:Object.assign({},practiceDelayedInput),
     p1Alive:p1.alive,p2Alive:p2.alive,p1Score:p1.score,p2Score:p2.score}),
   settings:()=>JSON.parse(JSON.stringify(settings)),
@@ -14274,6 +14295,10 @@ function simStep(rawDt,now){
         updateBullets(dt); // 観戦でも弾を動かす（CPU側で例外が出ても弾だけ止めない）
       }
     }else if(mode==='practice'){
+      // 設定・キー設定・ボタン配置を開いている間は訓練場を止める
+      // （いじっている間に練習装置に撃たれたり、入力が溜まったりしない）
+      if(settingsOpen||layoutEditing||keyBindOpen){ /* 一時停止 */ }
+      else{
       const pin=practiceInput(rawDt);
       observePlayer(pin,dt,p1,p2); // 訓練場でも癖学習が進む
       updateFighter(p1,p2,pin,dt);
@@ -14288,6 +14313,7 @@ function simStep(rawDt,now){
       if(practiceLastTech)practiceLastTech.t+=dt;
       detectPracticeTechnique();
       updateTutorial(dt);
+      }
     }else if(mode==='online'&&(online.role==='guest'||online.serverAuth)){
       // サーバー権威／ゲスト: 自キャラは予測で即時反映、相手と弾は外挿補間。
       // 判定・得点はサーバー（旧方式ではホスト）が確定する。
