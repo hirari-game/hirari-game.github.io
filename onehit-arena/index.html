@@ -537,7 +537,7 @@
           <span class="lobbyPill hidden" id="devBadge" style="border-color:#ff8ad8;color:#ffd6ff">DEV</span>
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
-          <span class="lobbyPill green" id="lobbyPreregCount">事前登録 … 人</span>
+          <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
           <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.25-oneshot-randomcpu</div>
         </div>
       </div>
@@ -877,7 +877,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.28-training-settings';
+const BUILD_VERSION='v2026.12.28-prereg-pill';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
@@ -14060,6 +14060,7 @@ bindTitleTap('lobbyLockerBtn',()=>openLocker());
 bindTitleTap('lobbySettingsBtn',()=>openSettings());
 bindTitleTap('lobbySetPackBtn',()=>openLocker(true));
 bindTitleTap('lobbyPreregBtn',()=>openPrereg());
+bindTitleTap('lobbyPreregCount',()=>openPrereg());
 function lockerAction(){
   if(lockerTab==='setpack'){ buySetPack(setPackById(lockerSelectedPack)); return; }
   const item=skinItem(lockerTab,lockerPreview[lockerTab]);
