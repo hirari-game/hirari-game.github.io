@@ -491,9 +491,10 @@
   #langPickerBtns button.detected { border-color:#ffe259; background:rgba(255,226,89,.20); }
   #langPickerBtns button:active { background:rgba(255,226,89,.45); }
 
-  /* ロビーの見た目統一（2026-12-29 本人指示「ゲームからAIっぽさをなくせる？」「それやて」）
-     虹色のピル・グラデーション・発光をやめ、色は背景／面／境界／文字＋差し色の琥珀1色だけ。
-     角丸は8px、境界は1px、影は付けない。フォントは全体と同じ系統で太さだけ変える。 */
+  /* ロビーの見た目統一（2026-12-29 本人指示「ゲームからAIっぽさをなくせる？」「それやて」
+     →「流石に色分けて」で色分けを戻した）
+     虹色グラデーション・発光・キラキラは使わず、彩度控えめのベタ塗りで
+     モード／用途ごとに色を分ける。角丸は8px、境界は1px、影は付けない。 */
   #lobbyPanel { background:#10141f; color:#e8eaf0; border-radius:0;
     font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",sans-serif; }
   #lobbyHead h2 { letter-spacing:.06em; text-shadow:none; color:#e8eaf0; }
@@ -514,15 +515,31 @@
   #lobbyCharName { color:#e8eaf0; }
   #lobbyModes h3 { color:#9aa3b5; font-weight:bold; letter-spacing:.04em; }
   .lobbyModeBtn { background:#1a1f2b; border:1px solid #343c4f; border-radius:8px;
-    color:#e8eaf0; box-shadow:none; }
-  .lobbyModeBtn small { color:#9aa3b5; font-weight:normal; }
-  .lobbyModeBtn:active { background:#222837; }
+    color:#f2f3f7; box-shadow:none; }
+  .lobbyModeBtn small { color:rgba(255,255,255,.78); font-weight:normal; }
+  .lobbyModeBtn:active { filter:brightness(.88); }
+  /* モードごとの色分け（彩度控えめのベタ塗り。CPU戦だけ明るい琥珀で主役にする） */
   #lobbyCpuBtn { background:#d9a441; border:1px solid #d9a441; color:#17130a; }
   #lobbyCpuBtn small { color:#4a3a14; }
-  #lobbyQuickBtn,#lobbyRankedBtn,#lobbyRoomBtn { border-color:#343c4f; background:#1a1f2b; }
+  #lobbyQuickBtn { background:#2e6b57; border-color:#2e6b57; }
+  #lobbyRankedBtn { background:#843f4d; border-color:#843f4d; }
+  #lobbyRoomBtn { background:#365a7d; border-color:#365a7d; }
+  #lobbyPracticeBtn { background:#5c6b35; border-color:#5c6b35; }
+  #lobbySpectateBtn { background:#544a78; border-color:#544a78; }
+  #lobbyRecordBtn { background:#6b5540; border-color:#6b5540; }
+  #lobbyBattlePassBtn { background:#6e4a63; border-color:#6e4a63; }
   #lobbyPanel .smallBtn { background:#1a1f2b !important; border:1px solid #343c4f !important;
     border-radius:8px; color:#e8eaf0; box-shadow:none; }
-  #lobbyPanel .smallBtn:active { background:#222837 !important; }
+  #lobbyPanel .smallBtn:active { filter:brightness(.88); }
+  /* 下部ボタンの用途ごとの色分け */
+  #lobbyPanel #lobbyLockerBtn { background:#7a5c2e !important; border-color:#7a5c2e !important; }
+  #lobbyPanel #lobbySettingsBtn { background:#3d4658 !important; border-color:#3d4658 !important; }
+  #lobbyPanel #lobbyLangBtn { background:#33565e !important; border-color:#33565e !important; }
+  #lobbyPanel #lobbySetPackBtn { background:#8a5a33 !important; border-color:#8a5a33 !important; }
+  #lobbyPanel #lobbyPreregBtn { background:#3f6b45 !important; border-color:#3f6b45 !important; }
+  #lobbyPanel #lobbyDiscordBtn { background:#4a55a8 !important; border-color:#4a55a8 !important; }
+  #lobbyPanel #onlineBotBtn { background:#2f6b5e !important; border-color:#2f6b5e !important; }
+  #lobbyPanel #lobbyTournamentAuraBtn { background:#6b5a2e !important; border-color:#6b5a2e !important; }
   #lobbyPanel .diffBtn.active, #lobbyPanel .trainCountBtn.active {
     background:#d9a441 !important; border-color:#d9a441 !important; color:#17130a; }
   #lobbyPanel #trainCountRow { background:#161b26; border:1px solid #2b3245; border-radius:8px; }
@@ -532,9 +549,8 @@
   #lobbyFoot .smallBtn { min-height:38px; }
   #lobbyTournamentAuraBtn { white-space:normal; text-align:left; line-height:1.35; }
   @media (hover:hover) and (pointer:fine) {
-    #lobbyPanel button:hover:not(:disabled), #lobbyPanel a.smallBtn:hover { filter:none; transform:none; }
-    .lobbyModeBtn:hover, #lobbyFoot .smallBtn:hover { border-color:#d9a441; }
-    #lobbyCpuBtn:hover { background:#c3933a; }
+    #lobbyPanel button:hover:not(:disabled), #lobbyPanel a.smallBtn:hover { filter:brightness(1.14); transform:none; }
+    #lobbyCpuBtn:hover { background:#e0ae4d; }
   }
 </style>
 </head>
@@ -924,7 +940,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-lobby-plain';
+const BUILD_VERSION='v2026.12.29-lobby-colors';
 // ---------- 1タップ＝1反応ガード（2026-12-27 本人指示「一回のタップで
 // 誤反応しないようにして」） ----------
 // ボタンの多くは pointerdown で反応する（開閉・開始・トグル）。その直後に
