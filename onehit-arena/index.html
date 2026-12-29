@@ -603,6 +603,66 @@
   #lobbyRankedBtn { background:#a83250; border-color:#c74a6a; }
   #lobbyPanel #lobbyLockerBtn { background:#9c6b1e !important; border-color:#c08a2e !important; }
   #lobbyPanel #lobbySetPackBtn { background:#8a5a33 !important; border-color:#a97a45 !important; }
+
+  /* スキンロッカー／ショップの見た目統一（2026-12-29 本人指示
+     「スキンロッカーショップのAIっぽさをなくして」）
+     ロビーと同じく、蛍光色・虹色グラデーション・発光・キラキラ・大きな影は
+     使わず、彩度控えめのベタ塗り（背景・面・境界・文字＋琥珀の差し色）で
+     そろえる。角丸は8px、境界は1px。タブと用途ボタンだけ、種類が分かる
+     程度の色分けを残す。 */
+  #lockerPanel { background:#10141f; color:#e8eaf0; border:1px solid #343c4f;
+    border-radius:8px; box-shadow:0 0 0 100vmax #050819;
+    font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",sans-serif; }
+  #lockerPanel h2 { letter-spacing:.04em; text-shadow:none; }
+  #lockerCoins { color:#d9a441; }
+  #lockerNote { color:#9aa3b5; }
+  #lockerCloseTopBtn, #lockerCloseBtn { background:#1a1f2b; color:#e8eaf0;
+    border:1px solid #343c4f; border-radius:6px; box-shadow:none; }
+  #lockerPanel .lockerTab { background:#1a1f2b !important; color:#e8eaf0;
+    border:1px solid #343c4f !important; border-radius:6px; box-shadow:none; }
+  /* カテゴリごとの色分け（彩度控えめのベタ塗り） */
+  #lockerPanel .lockerTab[data-cat="setpack"] { background:#7a5c2e !important; border-color:#7a5c2e !important; }
+  #lockerPanel .lockerTab[data-cat="char"] { background:#365a7d !important; border-color:#365a7d !important; }
+  #lockerPanel .lockerTab[data-cat="weapon"] { background:#7d4a3a !important; border-color:#7d4a3a !important; }
+  #lockerPanel .lockerTab[data-cat="trail"] { background:#33565e !important; border-color:#33565e !important; }
+  #lockerPanel .lockerTab[data-cat="bullet"] { background:#544a78 !important; border-color:#544a78 !important; }
+  #lockerPanel .lockerTab[data-cat="kill"] { background:#843f4d !important; border-color:#843f4d !important; }
+  #lockerPanel .lockerTab[data-cat="bg"] { background:#3f6b45 !important; border-color:#3f6b45 !important; }
+  /* 選択中タブは琥珀で一目で分かる形にする */
+  #lockerPanel .lockerTab.active { background:#d9a441 !important;
+    border-color:#d9a441 !important; color:#17130a; }
+  #lockerPreview { background:#161b26; border:1px solid #2b3245;
+    border-radius:8px; box-shadow:none; }
+  #lockerPreviewName { color:#e8eaf0; }
+  #lockerActionBtn { background:#d9a441; color:#17130a; border:1px solid #d9a441;
+    border-radius:8px; box-shadow:none; }
+  #lockerActionBtn:disabled { background:#3d4658; border-color:#3d4658; color:#c9cfdb; opacity:1; }
+  #tournamentAuraBtn { background:#3d4658 !important; color:#e8eaf0;
+    border:1px solid #3d4658 !important; border-radius:6px; box-shadow:none; }
+  #lockerStatus { color:#7fae8b; }
+  .skinCard { background:#161b26; color:#e8eaf0; border:1px solid #2b3245;
+    border-radius:8px; box-shadow:none; }
+  .skinCard canvas { background:#10141f; border-radius:6px; }
+  .skinCard.selected { border-color:#d9a441; background:#222837; box-shadow:none; }
+  .skinCard .price { color:#d9a441; }
+  .skinCard .owned { color:#7fae8b; }
+  .skinCard.setPackCard { border-color:#7a5c2e; background:#1a1f2b; }
+  .skinCard.setPackCard.selected { border-color:#d9a441; background:#222837; box-shadow:none; }
+  #coinPackBox { background:#161b26; border:1px solid #7a5c2e; border-radius:8px; }
+  #coinPackBox h3 { color:#e8eaf0; }
+  #coinPackNote, .coinPackBtn .packItems { color:#9aa3b5; }
+  .coinPackBtn { background:#1a1f2b; color:#e8eaf0; border:1px solid #7a5c2e;
+    border-radius:8px; box-shadow:none; }
+  .coinPackBtn b, .coinPackPrice { color:#d9a441; }
+  .coinPackSoon { color:#9aa3b5; }
+  #rewardedLockerBtn { background:#2e6b57 !important; color:#e8eaf0;
+    border:1px solid #2e6b57 !important; border-radius:6px; box-shadow:none; }
+  #noAdsBtn { background:#544a78 !important; color:#e8eaf0;
+    border:1px solid #544a78 !important; border-radius:6px; box-shadow:none; }
+  @media (hover:hover) and (pointer:fine) {
+    #lockerPanel button:hover:not(:disabled) { filter:brightness(1.14); transform:none; }
+    .skinCard:hover { transform:none; }
+  }
 </style>
 </head>
 <body>
@@ -996,7 +1056,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-lobby-equipped-bg';
+const BUILD_VERSION='v2026.12.29-locker-plain';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -14093,17 +14153,8 @@ function drawLockerPreview(){
   gr.addColorStop(0,bgTh.sky[0]);gr.addColorStop(0.55,bgTh.sky[1]);gr.addColorStop(1,bgTh.sky[2]);
   c.fillStyle=gr;c.fillRect(0,0,W2,H2);
   drawBgPreviewDecor(c,W2,H2,combo0.bg||'fantasy',bgTh);
-  c.fillStyle='rgba(255,255,255,.8)';
-  for(let i=0;i<26;i++){c.globalAlpha=0.25+((i*37)%10)/18;
-    c.beginPath();c.arc((i*83)%W2,(i*47)%150,1.8,0,7);c.fill();}
-  c.globalAlpha=1;
-  const stageGlow=c.createRadialGradient(150,H2-95,8,150,H2-95,150);
-  stageGlow.addColorStop(0,'rgba(255,226,89,.34)');stageGlow.addColorStop(1,'rgba(255,226,89,0)');
-  c.fillStyle=stageGlow;c.fillRect(0,0,W2,H2);
-  c.fillStyle='rgba(141,245,255,.20)';
-  c.beginPath();c.ellipse(150,H2-48,105,15,0,0,7);c.fill();
-  c.fillStyle='#3f7d4e';roundRectOn(c,40,H2-52,W2-80,18,8);c.fill();
-  c.fillStyle='#6b4a2b';c.fillRect(52,H2-34,W2-104,34);
+  c.fillStyle='#3f6b45';roundRectOn(c,40,H2-52,W2-80,18,8);c.fill();
+  c.fillStyle='#5a4632';c.fillRect(52,H2-34,W2-104,34);
   const combo=lockerPreview||settings.skins;
   const hasAura=effectiveAuraForCombo(combo)!=='none';
   const charX=hasAura?165:(skinItem('char',combo.char).img?140:(skinItem('char',combo.char).anime?150:165));
@@ -14114,8 +14165,8 @@ function drawLockerPreview(){
   if(lockerTab!=='weapon'&&combo.kill&&combo.kill!=='none'){
     const kx=392,ky=H2-118;
     c.save();c.globalAlpha=0.9;
-    c.fillStyle='#ff4fa3';roundRectOn(c,kx-13,ky-20,26,34,12);c.fill();
-    c.fillStyle='#96204f';roundRectOn(c,kx-13,ky-20,26,12,6);c.fill();
+    c.fillStyle='#a85d6e';roundRectOn(c,kx-13,ky-20,26,34,12);c.fill();
+    c.fillStyle='#6e3a46';roundRectOn(c,kx-13,ky-20,26,12,6);c.fill();
     c.fillStyle='#fff';c.beginPath();c.arc(kx-4,ky-8,3,0,7);c.arc(kx+5,ky-8,3,0,7);c.fill();
     c.restore();
     const kp=(performance.now()/1500)%1;
@@ -14184,10 +14235,10 @@ function drawSkinCard(cv2,cat,item){
     const kx=cv2.width/2,ky=cv2.height/2+2;
     if(item.id!=='none'){
       c.save();c.globalAlpha=0.9;
-      c.fillStyle='#ff4fa3';roundRectOn(c,kx-11,ky-17,22,29,10);c.fill();
+      c.fillStyle='#a85d6e';roundRectOn(c,kx-11,ky-17,22,29,10);c.fill();
       c.fillStyle='#fff';c.beginPath();c.arc(kx-3.5,ky-7,2.6,0,7);c.arc(kx+4.5,ky-7,2.6,0,7);c.fill();
       c.restore();
-      drawKillFxShape(c,item.id,kx,ky,0.42,42,'#22c8f5',0.52);
+      drawKillFxShape(c,item.id,kx,ky,0.42,42,'#7d9db5',0.52);
     }else{
       drawPreviewChar(c,kx-6,ky,0.95,combo);
     }
@@ -14196,15 +14247,15 @@ function drawSkinCard(cv2,cat,item){
     for(let i=0;i<12;i++){const t=i/12;
       mpts.push({x:16+t*104,y:footY+Math.sin(t*4.2)*8*(1-t),
         face:1,slide:false,crouch:false,age01:1-t});}
-    drawMotionTrailShape(c,item.id,mpts,{x:126,y:footY},'#22c8f5',1.15);
+    drawMotionTrailShape(c,item.id,mpts,{x:126,y:footY},'#7d9db5',1.15);
     drawPreviewChar(c,132,cv2.height/2+4,1.0,combo);
   }else if(cat==='bullet'){
-    drawTrailShape(c,18,cv2.height/2+16,cv2.width-40,cv2.height/2-14,combo.trail||'standard',2,'#22c8f5',7);
-    drawBulletShape(c,cv2.width-30,cv2.height/2-16,item.id,-0.17,2,15,'#22c8f5');
-    drawBulletShape(c,42,cv2.height/2+14,item.id,-0.17,5,10,'#22c8f5');
+    drawTrailShape(c,18,cv2.height/2+16,cv2.width-40,cv2.height/2-14,combo.trail||'standard',2,'#7d9db5',7);
+    drawBulletShape(c,cv2.width-30,cv2.height/2-16,item.id,-0.17,2,15,'#7d9db5');
+    drawBulletShape(c,42,cv2.height/2+14,item.id,-0.17,5,10,'#7d9db5');
   }else{
-    drawTrailShape(c,18,cv2.height/2+16,cv2.width-24,cv2.height/2-16,item.id,2,'#22c8f5',8);
-    drawBulletShape(c,cv2.width-18,cv2.height/2-18,combo.bullet||'standard',-0.17,2,8,'#22c8f5');
+    drawTrailShape(c,18,cv2.height/2+16,cv2.width-24,cv2.height/2-16,item.id,2,'#7d9db5',8);
+    drawBulletShape(c,cv2.width-18,cv2.height/2-18,combo.bullet||'standard',-0.17,2,8,'#7d9db5');
   }
 }
 function drawSetPackCard(cv2,pack){
@@ -14216,9 +14267,9 @@ function drawSetPackCard(cv2,pack){
   gr.addColorStop(0,th.sky[0]);gr.addColorStop(0.55,th.sky[1]);gr.addColorStop(1,th.sky[2]);
   c.fillStyle=gr;c.fillRect(0,0,cv2.width,cv2.height);
   drawBgPreviewDecor(c,cv2.width,cv2.height,combo.bg,th);
-  drawTrailShape(c,86,cv2.height/2+14,cv2.width-34,cv2.height/2-12,combo.trail,2,'#ffe259',6);
-  drawBulletShape(c,cv2.width-26,cv2.height/2-14,combo.bullet,-0.17,2,11,'#ffe259');
-  drawKillFxShape(c,combo.kill,cv2.width-30,cv2.height/2+24,0.42,42,'#ffe259',0.42);
+  drawTrailShape(c,86,cv2.height/2+14,cv2.width-34,cv2.height/2-12,combo.trail,2,'#d9a441',6);
+  drawBulletShape(c,cv2.width-26,cv2.height/2-14,combo.bullet,-0.17,2,11,'#d9a441');
+  drawKillFxShape(c,combo.kill,cv2.width-30,cv2.height/2+24,0.42,42,'#d9a441',0.42);
   const cs=skinItem('char',combo.char);
   drawPreviewChar(c,cs.img?52:58,cs.img?70:(cs.anime?58:54),cs.img?0.95:(cs.anime?2.0:2.15),combo);
 }
