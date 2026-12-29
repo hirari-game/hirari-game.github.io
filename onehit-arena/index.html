@@ -1056,7 +1056,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-locker-plain';
+const BUILD_VERSION='v2026.12.29-sakura-bg';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -2436,6 +2436,7 @@ const I18N={
 "天空神殿":["Sky Temple", "천공 신전", "天空神殿"],
 "オーロラ郵便の町":["Aurora Post Town", "오로라 우편 마을", "极光邮局小镇"],
 "クリスマスツリーの夜":["Christmas Tree Night", "크리스마스 트리의 밤", "圣诞树之夜"],
+"満開の桜":["Sakura in Full Bloom", "만개한 벚꽃", "樱花盛开"],
 "サイバー一式":["Cyber Set", "사이버 풀세트", "赛博整套"],
 "クリスマス一式":["Christmas Set", "크리스마스 풀세트", "圣诞整套"],
 "銀河一式":["Galaxy Set", "은하 풀세트", "银河整套"],
@@ -3172,6 +3173,8 @@ const BG_SKINS=[
  {id:'divine',label:'天空神殿',price:null,reward:'大会報酬'},
  {id:'aurora_post',label:'オーロラ郵便の町',price:null,reward:'バトルパス報酬'},
  {id:'christmas',label:'クリスマスツリーの夜',price:120,rarity:'SR'},
+ // 満開の桜(2026-12-29 本人指示「桜の背景げーむについかして」)。末尾追加でindex不変
+ {id:'sakura_tree',label:'満開の桜',price:120,rarity:'SR'},
 ];
 // オーラ・足元は2026-12-26 本人指示でカテゴリ削除。AURA_SKINS/FOOT_SKINS配列は
 // オンライン同期のindex位置（a[3]/a[5]）互換のためだけに残し、表示・装備はしない。
@@ -10420,6 +10423,8 @@ const BG_SKIN_THEMES={
             nebula:['rgba(127,181,173,','rgba(90,140,190,','rgba(168,216,200,'],moon:'#f3ead8',islandFar:'rgba(36,70,96,.55)',islandNear:'rgba(14,36,58,.88)',cloud:'rgba(150,190,190,'},
   christmas:{sky:['#0a1430','#16264e','#27406e'],aurora:['rgba(255,210,130,','rgba(255,150,140,','rgba(140,230,190,'],
             nebula:['rgba(255,190,120,','rgba(220,110,120,','rgba(110,200,170,'],moon:'#fff3d0',islandFar:'rgba(34,70,72,.55)',islandNear:'rgba(12,38,44,.88)',cloud:'rgba(205,225,245,'},
+  sakura_tree:{sky:['#241238','#4a2050','#7a3460'],aurora:['rgba(255,170,210,','rgba(255,205,228,','rgba(230,150,200,'],
+            nebula:['rgba(255,150,200,','rgba(255,190,220,','rgba(200,130,190,'],moon:'#ffe9f2',islandFar:'rgba(74,38,84,.55)',islandNear:'rgba(40,20,52,.88)',cloud:'rgba(255,180,215,'},
 };
 function effectiveBgSkin(){
   // オンラインのゲストはホストの背景を見る（申告／スナップショットで届く）
@@ -10666,6 +10671,82 @@ function drawBgSkinDecor(g,id){
       for(let k=0;k<3;k++){ const a=k*Math.PI/3+R(i+7600);
         g.beginPath();g.moveTo(x-Math.cos(a)*r,y-Math.sin(a)*r);
         g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.stroke(); }
+    }
+  }else if(id==='sakura_tree'){
+    // 満開の桜: 両端の桜の木＋垂れる枝＋山の影＋花びらの絨毯（中央は戦闘が見えるよう空ける）
+    const blossomCols=['#ffd3e4','#ffb9d4','#ff9ec4','#ffe6f0','#f78fb8'];
+    // 遠くの山の影
+    g.fillStyle='rgba(38,18,54,.85)';
+    g.beginPath();g.moveTo(BG_X,560);g.lineTo(210,392);g.lineTo(430,560);g.closePath();g.fill();
+    g.beginPath();g.moveTo(760,560);g.lineTo(1010,378);g.lineTo(BG_X+BG_W,560);g.closePath();g.fill();
+    g.fillStyle='rgba(52,26,66,.7)';
+    g.beginPath();g.moveTo(330,560);g.lineTo(620,430);g.lineTo(900,560);g.closePath();g.fill();
+    // 花の房（丸い塊＋小さな花の点）
+    function blossomCluster(cx,cy,rad,seed){
+      for(let i=0;i<26;i++){
+        const a=R(seed+i)*6.283, d=Math.sqrt(R(seed+i+40))*rad;
+        const x=cx+Math.cos(a)*d, y=cy+Math.sin(a)*d*0.72;
+        const r=rad*(0.20+R(seed+i+80)*0.20);
+        g.fillStyle=blossomCols[(i+seed)%blossomCols.length];
+        g.globalAlpha=0.82;
+        g.beginPath();g.arc(x,y,r,0,7);g.fill();
+      }
+      g.globalAlpha=1;
+      for(let i=0;i<16;i++){
+        const a=R(seed+i+140)*6.283, d=Math.sqrt(R(seed+i+180))*rad;
+        const x=cx+Math.cos(a)*d, y=cy+Math.sin(a)*d*0.72;
+        g.fillStyle='rgba(255,240,247,.95)';
+        for(let k=0;k<5;k++){ const pa=k/5*6.283+R(seed+i+220);
+          g.beginPath();g.ellipse(x+Math.cos(pa)*3.4,y+Math.sin(pa)*3.4,3.2,2,pa,0,7);g.fill(); }
+        g.fillStyle='#c94f7d';g.beginPath();g.arc(x,y,1.5,0,7);g.fill();
+      }
+    }
+    // 桜の木（幹＋枝＋花の房）
+    function sakuraTree(cx,baseY,hgt,dir,seed){
+      g.strokeStyle='#33202a';g.lineCap='round';
+      g.lineWidth=hgt*0.075;
+      g.beginPath();g.moveTo(cx,baseY);
+      g.quadraticCurveTo(cx+dir*hgt*0.05,baseY-hgt*0.42,cx+dir*hgt*0.13,baseY-hgt*0.68);g.stroke();
+      const branches=[[0.13,0.68,0.52,0.92],[0.10,0.58,-0.34,0.86],[0.12,0.64,0.30,1.0],[0.06,0.46,0.62,0.66]];
+      for(const [bx,by,ex,ey] of branches){
+        g.lineWidth=hgt*0.032;
+        g.beginPath();g.moveTo(cx+dir*hgt*bx,baseY-hgt*by);
+        g.quadraticCurveTo(cx+dir*hgt*(bx+ex)/2,baseY-hgt*(by+ey)/2-hgt*0.05,
+                           cx+dir*hgt*ex,baseY-hgt*ey);g.stroke();
+      }
+      blossomCluster(cx+dir*hgt*0.50,baseY-hgt*0.94,hgt*0.30,seed);
+      blossomCluster(cx-dir*hgt*0.32,baseY-hgt*0.88,hgt*0.24,seed+300);
+      blossomCluster(cx+dir*hgt*0.28,baseY-hgt*1.02,hgt*0.27,seed+600);
+      blossomCluster(cx+dir*hgt*0.64,baseY-hgt*0.68,hgt*0.20,seed+900);
+      blossomCluster(cx+dir*hgt*0.08,baseY-hgt*0.80,hgt*0.26,seed+1200);
+    }
+    sakuraTree(96,572,392,1,5000);
+    sakuraTree(1150,572,368,-1,8000);
+    // 上から垂れる枝（両上隅）
+    for(const dir of [1,-1]){
+      const ox=dir>0?BG_X+30:BG_X+BG_W-30;
+      g.strokeStyle='#33202a';g.lineWidth=13;g.lineCap='round';
+      g.beginPath();g.moveTo(ox,BG_Y+96);
+      g.quadraticCurveTo(ox+dir*190,BG_Y+128,ox+dir*330,BG_Y+196);g.stroke();
+      blossomCluster(ox+dir*120,BG_Y+122,86,dir>0?11000:14000);
+      blossomCluster(ox+dir*268,BG_Y+172,72,dir>0?11300:14300);
+      blossomCluster(ox+dir*36,BG_Y+108,64,dir>0?11600:14600);
+    }
+    // 舞う花びら
+    for(let i=0;i<150;i++){
+      const x=BG_X+R(i+17000)*BG_W, y=BG_Y+50+R(i+17400)*(BG_H-120);
+      const r=3.4+R(i+17800)*6.4;
+      g.save();g.translate(x,y);g.rotate(R(i+18200)*6.28);
+      g.fillStyle='rgba(255,'+(175+R(i+18600)*55|0)+',212,'+(0.35+R(i+19000)*0.55)+')';
+      g.beginPath();g.ellipse(0,0,r,r*0.55,0,0,7);g.fill();g.restore();
+    }
+    // 地面の花びらの絨毯
+    for(let i=0;i<220;i++){
+      const x=BG_X+R(i+20000)*BG_W, y=528+R(i+20400)*66;
+      const r=3+R(i+20800)*6;
+      g.save();g.translate(x,y);g.rotate(R(i+21200)*6.28);
+      g.fillStyle='rgba(255,'+(165+R(i+21600)*60|0)+',205,'+(0.30+R(i+22000)*0.55)+')';
+      g.beginPath();g.ellipse(0,0,r,r*0.42,0,0,7);g.fill();g.restore();
     }
   }
 }
@@ -14140,6 +14221,50 @@ function drawBgPreviewDecor(c,w,h,id,th){
     for(let i=0;i<60;i++){
       c.fillStyle='rgba(255,255,255,'+(0.4+R(i+500)*0.55)+')';
       c.beginPath();c.arc(R(i)*w,R(i+200)*h,1.2+R(i+400)*2.2,0,7);c.fill(); }
+  }else if(id==='sakura_tree'){
+    const blossomCols=['#ffd3e4','#ffb9d4','#ff9ec4','#ffe6f0'];
+    // 山の影
+    c.fillStyle='rgba(38,18,54,.85)';
+    c.beginPath();c.moveTo(0,h);c.lineTo(w*0.30,h*0.58);c.lineTo(w*0.58,h);c.closePath();c.fill();
+    c.beginPath();c.moveTo(w*0.52,h);c.lineTo(w*0.82,h*0.54);c.lineTo(w,h);c.closePath();c.fill();
+    function cluster(cx,cy,rad,seed){
+      for(let i=0;i<20;i++){
+        const a=R(seed+i)*6.283,d=Math.sqrt(R(seed+i+40))*rad;
+        c.fillStyle=blossomCols[(i+seed)%blossomCols.length];c.globalAlpha=0.88;
+        c.beginPath();c.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d*0.72,rad*(0.22+R(seed+i+80)*0.2),0,7);c.fill();
+      }
+      c.globalAlpha=1;
+    }
+    function tree(cx,baseY,hgt,dir,seed){
+      c.strokeStyle='#33202a';c.lineCap='round';c.lineWidth=Math.max(3,hgt*0.07);
+      c.beginPath();c.moveTo(cx,baseY);
+      c.quadraticCurveTo(cx+dir*hgt*0.05,baseY-hgt*0.42,cx+dir*hgt*0.13,baseY-hgt*0.68);c.stroke();
+      c.lineWidth=Math.max(2,hgt*0.03);
+      c.beginPath();c.moveTo(cx+dir*hgt*0.12,baseY-hgt*0.64);
+      c.quadraticCurveTo(cx+dir*hgt*0.34,baseY-hgt*0.86,cx+dir*hgt*0.52,baseY-hgt*0.92);c.stroke();
+      c.beginPath();c.moveTo(cx+dir*hgt*0.10,baseY-hgt*0.56);
+      c.quadraticCurveTo(cx-dir*hgt*0.14,baseY-hgt*0.76,cx-dir*hgt*0.32,baseY-hgt*0.86);c.stroke();
+      cluster(cx+dir*hgt*0.46,baseY-hgt*0.94,hgt*0.30,seed);
+      cluster(cx-dir*hgt*0.28,baseY-hgt*0.88,hgt*0.24,seed+300);
+      cluster(cx+dir*hgt*0.10,baseY-hgt*0.84,hgt*0.27,seed+600);
+    }
+    tree(w*0.10,h*1.0,h*0.78,1,5000);
+    tree(w*0.92,h*1.0,h*0.72,-1,8000);
+    cluster(w*0.16,h*0.10,w*0.16,11000);
+    cluster(w*0.86,h*0.08,w*0.15,14000);
+    // 舞う花びら＋地面の絨毯
+    for(let i=0;i<44;i++){
+      const x=R(i+17000)*w,y=R(i+17400)*h,r=2+R(i+17800)*3.6;
+      c.save();c.translate(x,y);c.rotate(R(i+18200)*6.28);
+      c.fillStyle='rgba(255,195,220,.85)';
+      c.beginPath();c.ellipse(0,0,r,r*0.55,0,0,7);c.fill();c.restore();
+    }
+    for(let i=0;i<50;i++){
+      const x=R(i+20000)*w,y=h*0.90+R(i+20400)*h*0.10,r=2+R(i+20800)*3.4;
+      c.save();c.translate(x,y);c.rotate(R(i+21200)*6.28);
+      c.fillStyle='rgba(255,185,212,.8)';
+      c.beginPath();c.ellipse(0,0,r,r*0.42,0,0,7);c.fill();c.restore();
+    }
   }
   c.restore();
 }
