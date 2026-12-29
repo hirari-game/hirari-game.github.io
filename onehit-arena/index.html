@@ -819,7 +819,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.29-lobby-logo</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-prereg-santa</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -949,7 +949,7 @@
     </div>
     <div id="preregPanel" class="hidden">
       <h2 id="preregTitle">HIRARI 事前登録</h2>
-      <p id="preregIntro">事前登録は任意だよ。登録しなくても遊べる。事前登録すると、アプリ公開時に特典の<b>クリスマススキン一式</b>のコードをメールで送るよ。</p>
+      <p id="preregIntro">事前登録は任意だよ。登録しなくても遊べる。事前登録すると、特典の<b>クリスマススキン一式（サンタ少女）</b>がデモ版でもすぐ解放されるよ。</p>
       <div id="preregCount">現在 … 人が事前登録中</div>
       <div>
         <input id="preregEmail" type="email" placeholder="メールアドレス" autocomplete="email" inputmode="email">
@@ -1164,7 +1164,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-lobby-logo';
+const BUILD_VERSION='v2026.12.30-prereg-santa';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -2319,9 +2319,9 @@ const I18N={
 '無料枠':['Free','무료','免费档'],'有料枠':['Premium','유료','付费档'],
 'バトルパスはまだ解放されていません（準備中）。報酬は受け取れません。':['The Battle Pass is not unlocked yet (coming soon). Rewards cannot be claimed.','배틀 패스는 아직 개방되지 않았습니다 (준비 중). 보상을 받을 수 없습니다.','战斗通行证尚未开放（准备中），无法领取奖励。'],
 'HIRARI 事前登録':['HIRARI Pre-registration','HIRARI 사전 등록','HIRARI 预注册'],
-'事前登録は任意だよ。登録しなくても遊べる。事前登録すると、アプリ公開時に特典の':['Pre-registration is optional — you can play without it. Pre-register to receive the bonus ','사전 등록은 선택이에요. 등록하지 않아도 플레이할 수 있어요. 사전 등록하면 앱 공개 시 특전 ','预注册是可选的，不注册也能游玩。预注册后，应用发布时可获得奖励'],
+'事前登録は任意だよ。登録しなくても遊べる。事前登録すると、特典の':['Pre-registration is optional — you can play without it. Pre-register to unlock the bonus ','사전 등록은 선택이에요. 등록하지 않아도 플레이할 수 있어요. 사전 등록하면 특전 ','预注册是可选的，不注册也能游玩。预注册即可解锁奖励'],
 'クリスマススキン一式':['Christmas Skin Set','크리스마스 스킨 풀세트','圣诞皮肤整套'],
-'のコードをメールで送るよ。':[' code by email.',' 코드를 메일로 보내드려요.','的代码（通过邮件发送）。'],
+'（サンタ少女）がデモ版でもすぐ解放されるよ。':[' (Santa Girl) right away, even in the demo.','(산타 소녀)이 데모판에서도 바로 해제돼요.','（圣诞少女），演示版也可立即使用。'],
 '事前登録する':['Pre-register','사전 등록하기','预注册'],'登録を解除する（配信停止）':['Unsubscribe','등록 해제 (수신 거부)','取消注册（停止邮件）'],
 '・集めるのはメールアドレスだけです。名前などは聞きません。':['· We only collect your email address. No name required.','· 수집하는 것은 이메일 주소뿐입니다. 이름은 묻지 않습니다.','・只收集邮箱地址，不询问姓名。'],
 '・使い道は、アプリ公開のお知らせと、特典のクリスマススキン一式のコード送付だけです。それ以外の目的には使いません。':['· Used only for the app release notice and the Christmas Skin Set bonus code.','· 용도는 앱 공개 안내와 특전 크리스마스 스킨 풀세트 코드 발송뿐입니다.','・仅用于应用发布通知和圣诞皮肤整套奖励代码的发送。'],
@@ -2559,6 +2559,7 @@ const I18N={
 "販売なし・バトルパス未解放（準備中）":["Not for sale · Battle Pass locked (coming soon)", "판매 없음·배틀 패스 미개방 (준비 중)", "不售卖·战斗通行证未开放（准备中）"],
 "一式パック":["Full Set Pack", "풀세트 팩", "整套礼包"],
 "一式を装備する":["Equip Full Set", "풀세트 장착하기", "装备整套"],
+"所有済み（事前登録特典）":["Owned (Pre-registration bonus)", "보유 중 (사전 등록 특전)", "已拥有（预注册奖励）"],
 "一式装備中":["Full Set Equipped", "풀세트 장착 중", "整套已装备"],
 "購入して一式装備（1,000コイン）":["Buy & Equip Set (1,000 Coins)", "구매해 풀세트 장착 (1,000 코인)", "购买并装备整套（1,000金币）"],
 "購入して一式装備（DEV・コイン無限）":["Buy & Equip Set (DEV · Unlimited Coins)", "구매해 풀세트 장착 (DEV·코인 무한)", "购买并装备整套（DEV·金币无限）"],
@@ -2604,8 +2605,8 @@ const I18N={
 "メールアドレスの形が正しくないよ":["That email address looks invalid.", "이메일 형식이 올바르지 않아요.", "邮箱格式不正确。"],
 "送信中…":["Sending…", "전송 중…", "发送中…"],
 "認証メールを送ったよ！メール内のリンクを開いて「登録を確定する」を押してね（24時間有効）":["Verification email sent! Open the link in the email and press \"Confirm registration\" (valid 24 hours).", "인증 메일을 보냈어요! 메일 링크를 열고 \"등록 확정\"을 눌러 주세요(24시간 유효).", "验证邮件已发送！请打开邮件中的链接并点击“确认注册”（24小时有效）。"],
-"そのアドレスは登録済みだよ。公開をお楽しみに！":["That address is already registered. Stay tuned for release!", "그 주소는 이미 등록됐어요. 공개를 기대해 주세요!", "该邮箱已注册，敬请期待发布！"],
-"事前登録完了！公開時にクリスマススキン一式のコードを送るね":["Pre-registration complete! We will send the Christmas Skin Set code at release.", "사전 등록 완료! 공개 시 크리스마스 스킨 풀세트 코드를 보내드릴게요.", "预注册完成！发布时将发送圣诞皮肤整套代码。"],
+"そのアドレスは登録済みだよ。サンタ少女スキン一式を解放したよ！":["That address is already registered. The Santa Girl skin set is unlocked!", "그 주소는 이미 등록됐어요. 산타 소녀 스킨 풀세트를 해제했어요!", "该邮箱已注册，圣诞少女皮肤整套已解锁！"],
+"事前登録完了！サンタ少女スキン一式を解放したよ。スキン／ショップから装備できるよ":["Pre-registration complete! The Santa Girl skin set is unlocked. Equip it in Skins / Shop.", "사전 등록 완료! 산타 소녀 스킨 풀세트를 해제했어요. 스킨/상점에서 장착할 수 있어요.", "预注册完成！圣诞少女皮肤整套已解锁，可在皮肤/商店装备。"],
 "登録を解除したよ。アドレスは削除済み":["Unsubscribed. Your address has been deleted.", "등록을 해제했어요. 주소는 삭제됐습니다.", "已取消注册，邮箱已删除。"],
 "うまくいかなかった。少し待ってからもう一度試してね":["Something went wrong. Wait a bit and try again.", "잘 안 됐어요. 잠시 후 다시 시도해 주세요.", "操作失败，请稍后再试。"],
 "通信できなかった。電波のいい所でもう一度試してね":["Connection failed. Try again with a better signal.", "통신하지 못했어요. 신호 좋은 곳에서 다시 시도해 주세요.", "连接失败，请在信号好的地方重试。"],
@@ -2616,7 +2617,7 @@ const I18N={
 "HIRARIへようこそ（ステップ1/2）":["Welcome to HIRARI (Step 1/2)", "HIRARI에 오신 것을 환영합니다 (1/2단계)", "欢迎来到 HIRARI（第1/2步）"],
 "最初にアカウント登録をしてね。名前＋パスワードで登録できて、コイン・スキン・レベル・レートが保存されるよ。すでにアカウントがある人はログインしてね。":["First, create an account with a name + password to save coins, skins, level and rating. Already have one? Log in.", "먼저 이름+비밀번호로 계정을 등록해 주세요. 코인·스킨·레벨·레이팅이 저장됩니다. 이미 계정이 있으면 로그인해 주세요.", "先用名字+密码注册账号，可保存金币、皮肤、等级和积分。已有账号请登录。"],
 "事前登録（ステップ2/2）":["Pre-registration (Step 2/2)", "사전 등록 (2/2단계)", "预注册（第2/2步）"],
-"最後に事前登録をしてね。アプリ公開時に特典のクリスマススキン一式のコードをメールで送るよ。":["Finally, pre-register. We will email the Christmas Skin Set bonus code at app release.", "마지막으로 사전 등록해 주세요. 앱 공개 시 특전 크리스마스 스킨 풀세트 코드를 메일로 보내드릴게요.", "最后请预注册。应用发布时将通过邮件发送圣诞皮肤整套奖励代码。"],
+"最後に事前登録をしてね。特典のクリスマススキン一式（サンタ少女）がデモ版でもすぐ解放されるよ。":["Finally, pre-register to unlock the Christmas Skin Set (Santa Girl) right away, even in the demo.", "마지막으로 사전 등록해 주세요. 특전 크리스마스 스킨 풀세트(산타 소녀)가 데모판에서도 바로 해제돼요.", "最后请预注册，即可解锁圣诞皮肤整套（圣诞少女），演示版也可使用。"],
 "キーを押して…":["Press a key…", "키를 눌러 주세요…", "请按键…"],
 "未設定":["Not set", "미설정", "未设置"],
 "マウス左":["Mouse Left", "마우스 왼쪽", "鼠标左键"],
@@ -3919,6 +3920,18 @@ function toggleTournamentAura(){
 function weaponSoundId(id){
   return skinItem('weapon',id).id;
 }
+const PREREG_SANTA_ITEMS={char:'img_xmas',weapon:'xmas_snowman',bullet:'snow',trail:'xmas',kill:'xmas',bg:'christmas'};
+function preregDone(){ try{ return localStorage.getItem('oneshot-prereg')==='1'; }catch(e){ return false; } }
+function grantPreregSanta(){
+  if(!preregDone())return false;
+  let changed=false;
+  for(const [cat,id] of Object.entries(PREREG_SANTA_ITEMS))
+    if(!settings.ownedSkins[cat].includes(id)){ settings.ownedSkins[cat].push(id); changed=true; }
+  if(changed)storageSet(SETTINGS_KEY,settings);
+  if(typeof lockerOpen!=='undefined'&&lockerOpen)renderLocker();
+  if(typeof lobbyOpen!=='undefined'&&lobbyOpen&&typeof refreshLobby==='function')refreshLobby();
+  return true;
+}
 function sanitizeSkins(){
   if(!settings.skins||typeof settings.skins!=='object')settings.skins={};
   if(!settings.ownedSkins||typeof settings.ownedSkins!=='object')settings.ownedSkins={};
@@ -3939,6 +3952,11 @@ function sanitizeSkins(){
      &&!settings.ownedSkins.bg.includes('sakura_tree'))settings.ownedSkins.bg.push('sakura_tree');
   if(Object.entries(waOld).every(([cat,id])=>settings.skins[cat]===id)
      &&settings.skins.bg==='sakura')settings.skins.bg='sakura_tree';
+  // 事前登録特典（2026-12-30 本人指示「事前登録した人サンタスキン解法して」「デモ版でもね」）。
+  // 事前登録済み（端末フラグあり）なら、デモ版でコイン取得が無効でも
+  // クリスマス一式（サンタ少女）を所有済みにして解放する。未登録はロックのまま。
+  if(preregDone())for(const [cat,id] of Object.entries(PREREG_SANTA_ITEMS))
+    if(!settings.ownedSkins[cat].includes(id))settings.ownedSkins[cat].push(id);
   settings.tournamentAuraOn=settings.tournamentAuraOn!==false;
  settings.skins.aura=effectiveAuraForCombo(settings.skins);settings.skins.foot='none';settings.skins.motion='none'; // 足元・軌跡は削除済み。オーラは大会スキン装備時だけ
   settings.coins=isFinite(settings.coins)?Math.max(0,Math.floor(settings.coins)):300;
@@ -14071,8 +14089,8 @@ async function preregSend(path){
         if(d.status==='pending'){
           msg.textContent='認証メールを送ったよ！メール内のリンクを開いて「登録を確定する」を押してね（24時間有効）';
         }else{
-          msg.textContent=d.already?'そのアドレスは登録済みだよ。公開をお楽しみに！':'事前登録完了！公開時にクリスマススキン一式のコードを送るね';
-          try{localStorage.setItem('oneshot-prereg','1');}catch(e){}
+          msg.textContent=d.already?'そのアドレスは登録済みだよ。サンタ少女スキン一式を解放したよ！':'事前登録完了！サンタ少女スキン一式を解放したよ。スキン／ショップから装備できるよ';
+          try{localStorage.setItem('oneshot-prereg','1');}catch(e){} grantPreregSanta();
           if(typeof onboardingAdvance==='function')onboardingAdvance();
         }
       }else{
@@ -14903,8 +14921,8 @@ function renderLocker(){
       btn.appendChild(cv2);
       const label=document.createElement('div');label.textContent=(pack.badge?pack.badge+' ':'')+pack.label;btn.appendChild(label);
       const sub=document.createElement('div');
-      sub.className=setPackEquipped(pack)?'owned':'price';
-      sub.textContent=setPackEquipped(pack)?'一式装備中':setPackPriceText(pack);
+      sub.className=(setPackEquipped(pack)||setPackOwned(pack))?'owned':'price';
+      sub.textContent=setPackEquipped(pack)?'一式装備中':setPackOwned(pack)?(pack.id==='xmas'&&preregDone()?'所有済み（事前登録特典）':'所有済み'):setPackPriceText(pack);
       btn.appendChild(sub);
       btn.addEventListener('pointerdown',e=>{
         e.preventDefault();
@@ -15082,7 +15100,7 @@ function onboardingShow(step){
   }else{
     ap.classList.add('hidden');pp.classList.remove('hidden');
     document.getElementById('preregTitle').textContent='事前登録（ステップ2/2）';
-    document.getElementById('preregIntro').innerHTML='最後に事前登録をしてね。アプリ公開時に特典の<b>クリスマススキン一式</b>のコードをメールで送るよ。';
+    document.getElementById('preregIntro').innerHTML='最後に事前登録をしてね。特典の<b>クリスマススキン一式（サンタ少女）</b>がデモ版でもすぐ解放されるよ。';
     document.getElementById('preregMsg').textContent='';
     preregFetchCount();
   }
@@ -15242,6 +15260,7 @@ window.OneHitArena={
   toggleBgm,setBgmTrack,setMap,openSettings,closeSettings,openLobby,closeLobby,refreshLobby,lobbyState:()=>({open:lobbyOpen,rank:document.getElementById('lobbyRank').textContent,coins:document.getElementById('lobbyCoins').textContent,prereg:document.getElementById('lobbyPreregCount').textContent,equip:document.getElementById('lobbyEquipList').textContent}),setVolume,toggleMute,setStickSensitivity,setCamFollow,setPracticeDelay,setDopaMode,toggleDopaMode,openLocker,closeLocker,grantSkin,
     dopaModeState:()=>({on:!!settings.dopaMode,flashMul:fxVal(1,0.52),shakeMul:fxVal(1,0.52),zoomMul:fxVal(0.05,0.026),ringAlpha:fxVal(0.95,0.60),lineCount:fxVal(28,16)}),
     devMode:()=>accountDev,accountState:()=>({name:accountName,dev:accountDev}),onboardingState:()=>({active:onboardingActive,step:onboardingStep,preregDone:onboardingPreregDone(),stream:onboardingIsStream()}),bpUnlocked:()=>bpUnlocked(),
+    preregState:()=>({done:preregDone(),santaOwned:Object.entries(PREREG_SANTA_ITEMS).every(([cat,id])=>settings.ownedSkins[cat].includes(id))}),
     skinState:()=>({coins:settings.coins,coinsInfinite:coinsInfinite(),devMode:accountDev,noAds:settings.noAds,rewardedBusy,matchRewardClaimed,skins:Object.assign({},settings.skins),owned:JSON.parse(JSON.stringify(settings.ownedSkins)),lockerOpen,lockerTab,p1:{char:p1.skinChar,weapon:p1.skinWeapon,trail:p1.skinTrail,bullet:p1.skinBullet,aura:p1.skinAura,motion:p1.skinMotion,foot:p1.skinFoot,kill:p1.skinKill,bg:p1.skinBg},p2:{char:p2.skinChar,weapon:p2.skinWeapon,trail:p2.skinTrail,bullet:p2.skinBullet,aura:p2.skinAura,motion:p2.skinMotion,foot:p2.skinFoot,kill:p2.skinKill,bg:p2.skinBg}}),
     practiceDelayState:()=>({delayMs:settings.practiceDelayMs,options:PRACTICE_DELAY_OPTIONS.slice(),queue:practiceDelayQueue.length,clock:+practiceDelayClock.toFixed(3),delayedInput:Object.assign({},practiceDelayedInput)}),
     stickSensitivityState:()=>({value:settings.stickSensitivity,factor:+stickSensFactor().toFixed(3),
