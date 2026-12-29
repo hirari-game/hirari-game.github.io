@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HIRARI">
-<meta name="theme-color" content="#0b1026">
+<meta name="theme-color" content="#131c2e">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -663,6 +663,101 @@
     #lockerPanel button:hover:not(:disabled) { filter:brightness(1.14); transform:none; }
     .skinCard:hover { transform:none; }
   }
+
+  /* 和風統一（2026-12-29 本人指示「全体を和風に寄せて」）
+     藍・和紙・桜・朱の4色＋金茶の差し色。マットなベタ塗りで、
+     蛍光色・虹色グラデーション・発光・キラキラは使わない。
+     見出しは明朝体、本文はゴシック体のまま読みやすさを保つ。 */
+  :root{--wa-bg:#131c2e;--wa-surface:#1b2740;--wa-surface2:#22314f;--wa-border:#3a4a6b;
+    --wa-paper:#f2ead9;--wa-muted:#a8b2c4;--wa-sakura:#d98ca6;--wa-vermilion:#c73e2e;--wa-gold:#b98a44;}
+  html,body{background:var(--wa-bg);}
+  #wrap{background:var(--wa-bg);}
+  canvas{border-radius:6px;box-shadow:none;}
+  #overlay,#lobbyPanel,#battlePassPanel{background:var(--wa-bg);color:var(--wa-paper);}
+  #lobbyPanel{background:linear-gradient(180deg,rgba(10,16,30,.34),rgba(10,16,30,.58)),var(--wa-bg);
+    background-size:cover;background-position:center;}
+  #overlay h1,#lobbyHead h2,#lockerPanel h2,#settingsPanel h2,#accountPanel h2,
+  #preregPanel h2,#battlePassBox h2,#langPickerBox h2{
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+    color:var(--wa-paper);text-shadow:none;letter-spacing:.1em;}
+  #lobbyHead h2 .waHanko{display:inline-flex;align-items:center;justify-content:center;
+    width:1.35em;height:1.35em;margin-right:.45em;vertical-align:-.22em;
+    background:var(--wa-vermilion);color:var(--wa-paper);border-radius:4px;
+    font-size:.72em;letter-spacing:0;}
+  #lobbyTagline{color:var(--wa-sakura);}
+  #overlay p,#lobbyPanel #learnInfo,#lockerNote,#bpNote,#langPickerNote{color:var(--wa-muted);}
+  .lobbyCard,#lobbyPanel #trainCountRow{background:rgba(19,28,46,.86);border:1px solid var(--wa-border);border-radius:6px;}
+  #lobbyPreview,#lockerPreview{background:var(--wa-surface);border:1px solid var(--wa-border);border-radius:6px;}
+  #lobbyRank,#lobbyCharName,#lockerCoins,.skinCard .price{color:var(--wa-gold);}
+  #lobbyEquipList b{color:var(--wa-sakura);}
+  #lobbyModes h3{color:var(--wa-muted);}
+  .lobbyModeBtn{background:var(--wa-surface);border:1px solid var(--wa-border);border-radius:6px;color:var(--wa-paper);}
+  .lobbyModeBtn small{color:rgba(242,234,217,.78);}
+  /* CPU戦が主役：朱のベタ塗りで一番大きく目立たせる */
+  #lobbyCpuBtn{background:var(--wa-vermilion);border:2px solid #e0684f;color:var(--wa-paper);}
+  #lobbyCpuBtn small{color:#f6d9d2;}
+  #lobbyQuickBtn{background:#5f7d4f;border-color:#7d9c6a;}
+  #lobbyRankedBtn{background:#8e3b4f;border-color:#a8566c;}
+  #lobbyRoomBtn{background:#2e4a73;border-color:#46648f;}
+  #lobbyPracticeBtn{background:#6b6a3f;border-color:#8a8857;}
+  #lobbySpectateBtn{background:#4a4460;border-color:#655e7d;}
+  #lobbyBattlePassBtn{background:#7a4a56;border-color:#96606e;}
+  #lobbyPanel .lobbyPill{background:rgba(19,28,46,.86)!important;border:1px solid var(--wa-border)!important;
+    border-radius:4px;color:var(--wa-paper)!important;}
+  #lobbyPanel .smallBtn,.smallBtn{background:var(--wa-surface)!important;border:1px solid var(--wa-border)!important;
+    border-radius:6px;color:var(--wa-paper);box-shadow:none;}
+  #lobbyPanel #lobbyLockerBtn{background:#8a6428!important;border-color:var(--wa-gold)!important;}
+  #lobbyPanel #lobbySetPackBtn{background:#7a5230!important;border-color:#9c6f42!important;}
+  #lobbyPanel #lobbySettingsBtn{background:#33415c!important;border-color:#46587a!important;}
+  #lobbyPanel #lobbyLangBtn{background:#2e4a52!important;border-color:#40626c!important;}
+  #lobbyPanel #lobbyPreregBtn{background:#4a6b45!important;border-color:#628a5c!important;}
+  #lobbyPanel #lobbyDiscordBtn{background:#3d4a7a!important;border-color:#54649c!important;}
+  #lobbyPanel .diffBtn.active,#lobbyPanel .trainCountBtn.active,.diffBtn.active,.trainCountBtn.active,
+  .langBtn.active{background:var(--wa-gold)!important;border-color:var(--wa-gold)!important;color:#1c1608;}
+  #lobbyPanel #trainProgressWrap{background:var(--wa-surface);}
+  #lobbyPanel #trainProgressBar,#trainProgressBar{background:var(--wa-sakura);}
+  #lockerPanel{background:var(--wa-bg);color:var(--wa-paper);border:1px solid var(--wa-border);
+    border-radius:6px;box-shadow:0 0 0 100vmax #0d1424;}
+  #lockerPanel .lockerTab{background:var(--wa-surface)!important;color:var(--wa-paper);
+    border:1px solid var(--wa-border)!important;border-radius:4px;}
+  #lockerPanel .lockerTab[data-cat="setpack"]{background:#7a5c2e!important;border-color:#7a5c2e!important;}
+  #lockerPanel .lockerTab[data-cat="char"]{background:#2e4a73!important;border-color:#2e4a73!important;}
+  #lockerPanel .lockerTab[data-cat="weapon"]{background:#7d4a3a!important;border-color:#7d4a3a!important;}
+  #lockerPanel .lockerTab[data-cat="trail"]{background:#2e4a52!important;border-color:#2e4a52!important;}
+  #lockerPanel .lockerTab[data-cat="bullet"]{background:#4a4460!important;border-color:#4a4460!important;}
+  #lockerPanel .lockerTab[data-cat="kill"]{background:#8e3b4f!important;border-color:#8e3b4f!important;}
+  #lockerPanel .lockerTab[data-cat="bg"]{background:#4a6b45!important;border-color:#4a6b45!important;}
+  #lockerPanel .lockerTab.active{background:var(--wa-vermilion)!important;border-color:var(--wa-vermilion)!important;color:var(--wa-paper);}
+  .skinCard{background:var(--wa-surface);color:var(--wa-paper);border:1px solid var(--wa-border);border-radius:6px;}
+  .skinCard canvas{background:var(--wa-bg);border-radius:4px;}
+  .skinCard.selected,.skinCard.setPackCard.selected{border-color:var(--wa-sakura);background:var(--wa-surface2);}
+  .skinCard.setPackCard{border-color:#7a5c2e;background:var(--wa-surface);}
+  #lockerActionBtn{background:var(--wa-vermilion);color:var(--wa-paper);border:1px solid var(--wa-vermilion);border-radius:6px;}
+  #lockerActionBtn:disabled{background:#33415c;border-color:#33415c;color:var(--wa-muted);}
+  #coinPackBox{background:var(--wa-surface);border:1px solid #7a5c2e;border-radius:6px;}
+  .coinPackBtn{background:var(--wa-bg);color:var(--wa-paper);border:1px solid #7a5c2e;border-radius:6px;}
+  .coinPackBtn b,.coinPackPrice{color:var(--wa-gold);}
+  #settingsPanel,#accountPanel,#preregPanel,#lobbyMatchBar,#layoutPanel,#iosGuide,#langPickerBox{
+    background:var(--wa-bg);color:var(--wa-paper);border:1px solid var(--wa-border);border-radius:8px;box-shadow:none;}
+  #battlePassBox{background:var(--wa-surface);border:1px solid var(--wa-gold);border-radius:8px;color:var(--wa-paper);box-shadow:none;}
+  #bpBar{background:var(--wa-sakura);}
+  #bpPremiumBtn,#startBtn,#rematchBtn{background:var(--wa-vermilion);color:var(--wa-paper);border:none;border-radius:6px;box-shadow:none;}
+  #rewardedBtn{background:#5f7d4f;color:var(--wa-paper);border:none;border-radius:6px;}
+  #fullscreenBtn,#stopBtn,#practiceTurretBtn,#practiceDelayBtn,#practiceSettingsBtn{
+    background:rgba(19,28,46,.85);border:1px solid var(--wa-border);border-radius:6px;color:var(--wa-paper);}
+  #practiceDelayBtn{color:var(--wa-gold);} #practiceSettingsBtn{color:var(--wa-sakura);}
+  #streamPromo,#streamCredit,#streamVolBtn,#streamVolPanel{background:rgba(19,28,46,.88);
+    border:1px solid var(--wa-border);border-radius:6px;color:var(--wa-paper);}
+  #streamPromo b{color:var(--wa-sakura);} #streamPromo .promoUrl{color:var(--wa-muted);}
+  /* 対戦中のタッチボタンも和の色にそろえる（撃つ＝朱、ジャンプ＝藍、ダッシュ＝金茶、カウンター＝若竹） */
+  .btn{background:rgba(242,234,217,.08);border:2px solid rgba(242,234,217,.4);color:var(--wa-paper);}
+  #btnShoot{background:rgba(199,62,46,.16);border-color:rgba(224,104,79,.75);}
+  #shootKnob{background:rgba(199,62,46,.5);border-color:rgba(240,150,130,.85);}
+  #btnJump{background:rgba(46,74,115,.35);border-color:rgba(127,168,201,.75);}
+  #btnDash{background:rgba(185,138,68,.28);border-color:rgba(214,178,110,.8);}
+  #btnBlock{background:rgba(95,125,79,.3);border-color:rgba(157,188,138,.8);}
+  #stickBase{background:rgba(242,234,217,.05);border-color:rgba(242,234,217,.3);}
+  #stickKnob{background:rgba(242,234,217,.32);border-color:rgba(242,234,217,.55);}
 </style>
 </head>
 <body>
@@ -704,14 +799,14 @@
 
     <div id="lobbyPanel" class="hidden">
       <div id="lobbyHead">
-        <h2>HIRARI ロビー<span id="lobbyTagline">1 BULLET = DEATH　1発で死ぬ。キャラコンで避けて当てる。</span></h2>
+        <h2><span class="waHanko">ひ</span>HIRARI ロビー<span id="lobbyTagline">1 BULLET = DEATH　1発で死ぬ。キャラコンで避けて当てる。</span></h2>
         <div class="lobbyMeta">
           <span class="lobbyPill" id="demoBadge" style="color:#fff;border-color:rgba(255,138,216,.75);background:rgba(255,79,163,.28)">デモ版</span>
           <span class="lobbyPill hidden" id="devBadge" style="border-color:#ff8ad8;color:#ffd6ff">DEV</span>
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.29-hirari</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.29-hirari-wa</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1056,7 +1151,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-hirari';
+const BUILD_VERSION='v2026.12.29-hirari-wa';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -10394,18 +10489,18 @@ const BG_X=-460,BG_Y=CEILING_Y-300,BG_W=WORLD_W+920,BG_H=CAMERA_BASE_BOTTOM+300-
 let _bgCache=null,_bgCacheMap=''; // キーは マップID+背景スキンID
 // マップごとの幻想的な色調（空・オーロラ・星雲・月明かり）
 const BG_THEMES={
-  arena:   {sky:['#0d1440','#1d2a6e','#3a2a72'],aurora:['rgba(80,255,190,','rgba(80,200,255,','rgba(190,110,255,'],
+  arena:   {sky:['#131c2e','#1e3a5f','#3d4a6b'],aurora:['rgba(217,140,166,','rgba(242,234,217,','rgba(185,138,68,'],
             nebula:['rgba(140,80,255,','rgba(255,110,200,','rgba(60,180,255,'],moon:'#f6f0c8',islandFar:'rgba(52,64,140,.55)',islandNear:'rgba(18,26,74,.82)',cloud:'rgba(120,110,220,'},
-  canyon:  {sky:['#1c1038','#4a1e5e','#7a2a5e'],aurora:['rgba(255,170,90,','rgba(255,110,170,','rgba(170,110,255,'],
+  canyon:  {sky:['#1c1a2e','#4a3049','#7a4a56'],aurora:['rgba(217,140,166,','rgba(224,104,79,','rgba(242,234,217,'],
             nebula:['rgba(255,120,90,','rgba(255,90,170,','rgba(150,90,255,'],moon:'#ffe3c2',islandFar:'rgba(96,52,110,.55)',islandNear:'rgba(38,20,66,.85)',cloud:'rgba(220,120,170,'},
-  fortress:{sky:['#081c34','#123a5e','#1e4a4a'],aurora:['rgba(90,255,170,','rgba(255,220,110,','rgba(80,220,255,'],
+  fortress:{sky:['#101a2a','#1e3a4f','#2e4a52'],aurora:['rgba(157,188,138,','rgba(242,234,217,','rgba(127,168,201,'],
             nebula:['rgba(60,220,170,','rgba(255,210,100,','rgba(70,160,255,'],moon:'#eaffd8',islandFar:'rgba(34,84,96,.55)',islandNear:'rgba(10,38,52,.85)',cloud:'rgba(90,200,180,'},
 };
 
 // 背景スキン（ショップで売る。fantasy=マップごとの幻想夜空、その他は全マップ共通の景色）
 // オンラインではホストの背景が両者に見える（ゲストはホスト申告を使う）。
 const BG_SKIN_THEMES={
-  sakura:  {sky:['#2a1a4e','#5e2a6e','#a34a7a'],aurora:['rgba(255,170,210,','rgba(255,200,230,','rgba(200,150,255,'],
+  sakura:  {sky:['#1c1a33','#4a3049','#8e5a6e'],aurora:['rgba(232,170,195,','rgba(244,205,220,','rgba(217,140,166,'],
             nebula:['rgba(255,140,200,','rgba(255,190,220,','rgba(190,130,255,'],moon:'#ffe9f4',islandFar:'rgba(110,60,110,.55)',islandNear:'rgba(52,24,64,.85)',cloud:'rgba(255,170,215,'},
   sunset:  {sky:['#2a1440','#7a2a4e','#e06a3d'],aurora:['rgba(255,190,90,','rgba(255,130,90,','rgba(255,90,150,'],
             nebula:['rgba(255,150,80,','rgba(255,100,120,','rgba(200,80,160,'],moon:'#ffd9a0',islandFar:'rgba(120,60,70,.55)',islandNear:'rgba(56,24,44,.88)',cloud:'rgba(255,160,110,'},
@@ -10415,7 +10510,7 @@ const BG_SKIN_THEMES={
             nebula:['rgba(255,90,40,','rgba(200,50,40,','rgba(255,160,60,'],moon:'#ffb08a',islandFar:'rgba(90,40,40,.6)',islandNear:'rgba(36,14,18,.9)',cloud:'rgba(255,120,70,'},
   ocean:   {sky:['#041e3a','#0a3a66','#0e5e7a'],aurora:['rgba(80,220,255,','rgba(120,255,230,','rgba(80,160,255,'],
             nebula:['rgba(60,200,255,','rgba(80,255,220,','rgba(60,140,255,'],moon:'#d8f6ff',islandFar:'rgba(24,80,110,.55)',islandNear:'rgba(6,36,60,.88)',cloud:'rgba(110,220,255,'},
-  galaxy:  {sky:['#070418','#1a0e42','#33146e'],aurora:['rgba(190,110,255,','rgba(255,110,220,','rgba(110,140,255,'],
+  galaxy:  {sky:['#0d1424','#1b2740','#2e3a5c'],aurora:['rgba(217,140,166,','rgba(242,234,217,','rgba(127,168,201,'],
             nebula:['rgba(170,80,255,','rgba(255,90,210,','rgba(90,120,255,'],moon:'#f2e4ff',islandFar:'rgba(64,44,130,.55)',islandNear:'rgba(22,14,58,.88)',cloud:'rgba(180,130,255,'},
   divine:  {sky:['#1e2a5e','#4a5ea8','#c8a84e'],aurora:['rgba(255,230,150,','rgba(255,250,210,','rgba(255,200,110,'],
             nebula:['rgba(255,220,140,','rgba(255,240,190,','rgba(200,190,255,'],moon:'#fff6d8',islandFar:'rgba(120,110,90,.5)',islandNear:'rgba(52,48,72,.85)',cloud:'rgba(255,236,180,'},
@@ -11243,10 +11338,10 @@ function drawPlatform(p){
   ctx.fillStyle='#7a5a33';
   ctx.beginPath();ctx.moveTo(p.x+p.w*0.3,p.y+p.h);ctx.lineTo(p.x+p.w*0.5,p.y+p.h+(p.main?66:42));ctx.lineTo(p.x+p.w*0.44,p.y+p.h);ctx.closePath();ctx.fill();
   if(!p._grad){ const gr=ctx.createLinearGradient(0,p.y,0,p.y+p.h);
-    gr.addColorStop(0,'#57c96b');gr.addColorStop(0.35,'#3da854');gr.addColorStop(1,'#8a6538');p._grad=gr; }
+    gr.addColorStop(0,'#7d9c6a');gr.addColorStop(0.35,'#5f7d4f');gr.addColorStop(1,'#7a5a33');p._grad=gr; }
   const g=p._grad;
   ctx.fillStyle=g; roundRect(p.x,p.y,p.w,p.h,8); ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.35)'; roundRect(p.x+4,p.y+2,p.w-8,5,3); ctx.fill();
+  ctx.fillStyle='rgba(242,234,217,.22)'; roundRect(p.x+4,p.y+2,p.w-8,5,3); ctx.fill();
 }
 function drawSolid(s){
   // 遮蔽物: 石の柱。足場（緑の島）と区別できるよう灰色のブロック＋
@@ -12974,10 +13069,10 @@ function drawVsBanner(){
   const ease=1-Math.pow(1-slide,3);
   ctx.save();
   ctx.fillStyle='rgba(4,6,22,'+(0.62*Math.min(1,prog*4))+')';ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='rgba(4,6,22,.82)';roundRect(W/2-170,10,340,62,12);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=6;ctx.font='italic bold 32px sans-serif';ctx.strokeText('HIRARI',W/2,44);ctx.fillText('HIRARI',W/2,44);ctx.font='bold 14px sans-serif';ctx.fillStyle='#ffe259';ctx.fillText('1 BULLET = DEATH',W/2,64);
+  ctx.fillStyle='rgba(4,6,22,.82)';roundRect(W/2-170,10,340,62,12);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=6;ctx.font='bold 32px "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif';ctx.strokeText('HIRARI',W/2,44);ctx.fillText('HIRARI',W/2,44);ctx.font='bold 14px sans-serif';ctx.fillStyle='#ffe259';ctx.fillText('1 BULLET = DEATH',W/2,64);
   const sides=[
-    {f:p1,x:W/2-255,dir:1,col:'#22c8f5',dark:'#0d4a7a',off:-(1-ease)*180},
-    {f:p2,x:W/2+255,dir:-1,col:'#ff4fa3',dark:'#7a1440',off:(1-ease)*180},
+    {f:p1,x:W/2-255,dir:1,col:'#7fa8c9',dark:'#1e3a5f',off:-(1-ease)*180},
+    {f:p2,x:W/2+255,dir:-1,col:'#d98ca6',dark:'#6e3049',off:(1-ease)*180},
   ];
   for(const sd of sides){
     const f=sd.f,cs=skinItem('char',f.skinChar),ws=skinItem('weapon',f.skinWeapon);
@@ -13034,10 +13129,10 @@ function drawVsBanner(){
   // VS
   const pop=0.6+0.4*Math.min(1,prog*3);
   ctx.save();ctx.translate(W/2,H/2-18);ctx.rotate(-0.05);ctx.scale(pop,pop);
-  ctx.font='italic bold 96px sans-serif';ctx.textAlign='center';
-  ctx.shadowColor='#ffd23d';ctx.shadowBlur=26;
+  ctx.font='bold 96px "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif';ctx.textAlign='center';
+  ctx.shadowColor='transparent';ctx.shadowBlur=0;
   ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=14;
-  ctx.strokeText('VS',0,34);ctx.fillStyle='#ffe259';ctx.fillText('VS',0,34);
+  ctx.strokeText('VS',0,34);ctx.fillStyle='#f2ead9';ctx.fillText('VS',0,34);
   ctx.restore();
   ctx.font='bold 15px sans-serif';ctx.fillStyle='rgba(255,255,255,.9)';ctx.textAlign='center';
   ctx.fillText(WIN_SCORE+'本先取　タップ／キーでスキップ',W/2,H-26);
@@ -13112,8 +13207,8 @@ function drawHUD(){
     roundRect(W/2-330,6,660,84,18);ctx.stroke();
     // 配信用スコアボードの名前（青=player・赤=達人CPU）
     ctx.font='bold 26px sans-serif';
-    ctx.fillStyle='#7fe3ff';ctx.fillText(p1.name,W/2-232,44);
-    ctx.fillStyle='#ff9ec7';ctx.fillText(p2.name,W/2+232,44);
+    ctx.fillStyle='#9fc3e0';ctx.fillText(p1.name,W/2-232,44);
+    ctx.fillStyle='#e8b3c6';ctx.fillText(p2.name,W/2+232,44);
     ctx.font='bold 52px sans-serif';ctx.fillStyle='#fff';
     ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=6;
     ctx.strokeText(p1.score+' - '+p2.score,W/2,58);
@@ -13187,7 +13282,7 @@ function drawHUD(){
     const pop=1+goFlashT*fxVal(0.9,0.42);
     ctx.save();ctx.translate(W/2,H/2-40);ctx.scale(pop,pop);
     ctx.globalAlpha=Math.min(1,goFlashT*fxVal(2.5,1.9));
-    ctx.font='bold '+fxVal(130,118)+'px sans-serif';ctx.fillStyle='#7dff8a';
+    ctx.font='bold '+fxVal(130,118)+'px sans-serif';ctx.fillStyle='#e0684f';
     ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=14;
     ctx.strokeText('GO!',0,45);ctx.fillText('GO!',0,45);
     ctx.restore();
