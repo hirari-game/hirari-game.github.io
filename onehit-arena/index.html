@@ -555,6 +555,23 @@
     #lobbyPanel button:hover:not(:disabled), #lobbyPanel a.smallBtn:hover { filter:brightness(1.14); transform:none; }
     #lobbyCpuBtn:hover { background:#e0ae4d; }
   }
+  /* 低い画面（スマホ横844x390等）ではモード列にスキン／一式パックまで収める */
+  @media (max-height:450px) {
+    #lobbyPanel { gap:3px; padding:4px 10px; }
+    #lobbyHead h2 { font-size:16px; }
+    #lobbyTagline { font-size:10px; margin-top:0; }
+    .lobbyPill { font-size:10px; padding:2px 8px; }
+    #lobbyModes { gap:3px; }
+    #lobbyModes h3 { font-size:12px; }
+    .lobbyModeBtn { font-size:12px; min-height:27px; padding:2px 8px; }
+    .lobbyModeBtn small { font-size:8px; margin-top:0; }
+    #lobbyDiffRow .diffBtn { font-size:10px; padding:2px 3px; min-height:22px; }
+    #lobbyDiffRow .diffBtn b { font-size:11px; }
+    #lobbyDiffDesc { font-size:9px; min-height:0; }
+    #lobbyModes #trainCountRow .smallBtn { min-height:22px; padding:2px 6px; }
+    #lobbyFoot { gap:4px; }
+    #lobbyFoot .smallBtn { font-size:11px; min-height:24px; padding:2px 10px; }
+  }
 </style>
 </head>
 <body>
@@ -638,6 +655,8 @@
           <button class="lobbyModeBtn" id="lobbyPracticeBtn">訓練場<small>キャラコン練習</small></button>
           <button class="lobbyModeBtn" id="lobbySpectateBtn">観戦<small>CPU同士を見る</small></button>
           <button class="lobbyModeBtn" id="lobbyBattlePassBtn">バトルパス<small id="lobbyBpSub">未解放（準備中）</small></button>
+          <button class="lobbyModeBtn" id="lobbyLockerBtn">スキン／ショップ<small>着せ替え・購入</small></button>
+          <button class="lobbyModeBtn" id="lobbySetPackBtn">一式パック<small>まとめてそろう</small></button>
       <div class="btnRow" id="trainCountRow">
         <button class="smallBtn trainCountBtn" data-count="100">100試合</button>
         <button class="smallBtn trainCountBtn" data-count="1000">1000試合</button>
@@ -662,10 +681,8 @@
         </div>
       </div>
       <div id="lobbyFoot">
-        <button class="smallBtn" id="lobbyLockerBtn" style="border-color:#ffe259;background:rgba(255,226,89,.22)">スキン／ショップ</button>
         <button class="smallBtn" id="lobbySettingsBtn">設定</button>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
-        <button class="smallBtn" id="lobbySetPackBtn" style="border-color:#ffd23d;background:rgba(255,210,61,.25)">一式パック</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
         <button class="smallBtn" id="onlineBotBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.18)">日本サーバーボット</button>
@@ -948,7 +965,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-cpu-levels';
+const BUILD_VERSION='v2026.12.29-shop-in-modes';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -2070,7 +2087,7 @@ const I18N={
 'バトルパス 未解放（準備中）':['Battle Pass: Locked (coming soon)','배틀 패스 미개방 (준비 중)','战斗通行证 未开放（准备中）'],
 '鍛錬を止める':['Stop Training','훈련 멈추기','停止训练'],'オンライン対戦':['Online Battle','온라인 대전','在线对战'],
 'コードで参加':['Join by Code','코드로 참가','用代码加入'],'キャンセル':['Cancel','취소','取消'],
-'一式パック':['Full Set Pack','풀세트 팩','整套礼包'],'事前登録（特典）':['Pre-register (Bonus)','사전 등록 (특전)','预注册（奖励）'],
+'一式パック':['Full Set Pack','풀세트 팩','整套礼包'],'着せ替え・購入':['Dress up / Buy','꾸미기·구매','换装·购买'],'まとめてそろう':['All in one set','한 번에 풀세트','整套一次配齐'],'事前登録（特典）':['Pre-register (Bonus)','사전 등록 (특전)','预注册（奖励）'],
 '日本サーバーボット':['Japan Server Bot','일본 서버 봇','日本服务器机器人'],'公式Discord':['Official Discord','공식 Discord','官方 Discord'],'規約':['Terms & Privacy','약관','条款'],'利用規約':['Terms','이용약관','使用条款'],
 'プライバシー':['Privacy','개인정보','隐私'],'プライバシーポリシー':['Privacy Policy','개인정보처리방침','隐私政策'],
 'ONE SHOT アカウント':['ONE SHOT Account','ONE SHOT 계정','ONE SHOT 账号'],
