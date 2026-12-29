@@ -264,7 +264,7 @@
   #lobbyCenter { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; }
   #lobbyPreview { width:min(100%,300px); height:auto; aspect-ratio:500/340; background:linear-gradient(180deg,#16265e,#0b1026); border:2px solid rgba(141,245,255,.5); border-radius:16px; }
   #lobbyCharName { font-size:clamp(13px,2cqw,18px); font-weight:bold; color:#ffe9a8; text-align:center; }
-  #lobbyModes { display:grid; grid-template-columns:1fr 1fr; gap:5px; align-content:start; grid-auto-rows:max-content; } #lobbyModes h3,#lobbyCpuBtn,#lobbyDiffRow { grid-column:1/-1; }
+  #lobbyModes { display:grid; grid-template-columns:1fr 1fr; gap:5px; align-content:start; grid-auto-rows:max-content; } #lobbyModes h3,#lobbyCpuBtn,#lobbyDiffRow,#lobbyDiffDesc { grid-column:1/-1; }
   #lobbyModes h3 { font-size:clamp(13px,1.9cqw,17px); color:#cfdcff; }
   .lobbyModeBtn { min-height:40px; padding:5px 9px; overflow:hidden; line-height:1.15; font-size:clamp(13px,1.9cqw,17px); font-weight:bold; color:#fff; background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.4); border-radius:14px; cursor:pointer; text-align:left; }
   .lobbyModeBtn small { display:block; font-size:clamp(10px,1.35cqw,12px); font-weight:bold; color:#cfdcff; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -274,8 +274,12 @@
   #lobbyQuickBtn { border-color:#ffe259; background:rgba(255,226,89,.20); }
   #lobbyRankedBtn { border-color:#ff8ad8; background:rgba(255,80,180,.22); }
   #lobbyRoomBtn { border-color:#8df5ff; background:rgba(80,200,255,.20); }
-  #lobbyDiffRow { display:flex; gap:6px; }
-  #lobbyDiffRow .diffBtn { flex:1; padding:5px 4px; font-size:clamp(11px,1.5cqw,13px); }
+  #lobbyDiffRow { display:flex; gap:4px; }
+  #lobbyDiffRow .diffBtn { flex:1; min-width:0; padding:4px 2px; font-size:clamp(9px,1.25cqw,11px); line-height:1.2; white-space:normal; }
+  #lobbyDiffRow .diffBtn b { display:block; font-size:clamp(12px,1.7cqw,15px); }
+  #lobbyDiffDesc { grid-column:1/-1; font-size:clamp(10px,1.4cqw,12px); color:#cfdcff; text-align:center; min-height:1.3em; }
+  #nextLevelBtn, #lowerLevelBtn { color:#08122e; background:linear-gradient(180deg,#ffe259,#ffa751); border:none; }
+  #endPracticeBtn { color:#08122e; background:linear-gradient(180deg,#b8f7c9,#5fd68a); border:none; }
   #lobbyFoot { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
   #lobbyFoot .smallBtn { font-size:clamp(12px,1.7cqw,15px); padding:6px 18px; min-height:36px; }
   /* タイトル廃止でロビーが入口。鍛える等も入れて844x390に収める */
@@ -621,10 +625,13 @@
           <h3>対戦モード</h3>
           <button class="lobbyModeBtn" id="lobbyCpuBtn">CPU戦<small>1発で死ぬ。避けて当てる</small></button>
           <div id="lobbyDiffRow">
-            <button class="smallBtn diffBtn" data-diff="normal">通常CPU</button>
-            <button class="smallBtn diffBtn" data-diff="learn">癖を学ぶCPU</button>
-            <button class="smallBtn diffBtn" data-diff="strongest">最強CPU</button>
+            <button class="smallBtn diffBtn" data-diff="lv1"><b>Lv1</b>はじめのCPU</button>
+            <button class="smallBtn diffBtn" data-diff="lv2"><b>Lv2</b>ふつうのCPU</button>
+            <button class="smallBtn diffBtn" data-diff="lv3"><b>Lv3</b>手ごわいCPU</button>
+            <button class="smallBtn diffBtn" data-diff="lv4"><b>Lv4</b>達人CPU</button>
+            <button class="smallBtn diffBtn" data-diff="lv5"><b>Lv5</b>最強CPU</button>
           </div>
+          <div id="lobbyDiffDesc">Lv1 はじめのCPU：弾が飛んでくる。ほぼ当たらない</div>
           <button class="lobbyModeBtn" id="lobbyQuickBtn">クイックマッチ<small>すぐ対戦</small></button>
           <button class="lobbyModeBtn" id="lobbyRankedBtn">ランクマッチ<small>レート戦</small></button>
           <button class="lobbyModeBtn" id="lobbyRoomBtn">プライベート<small>コードで対戦</small></button>
@@ -890,7 +897,10 @@
     <div id="endPanel" class="hidden">
       <div id="endXp" style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;font-size:15px;font-weight:bold;color:#ffe9a8;text-shadow:0 2px 8px rgba(0,0,0,.8)"></div>
       <div id="rankResult" class="hidden" style="position:absolute;left:50%;top:-54px;transform:translateX(-50%);white-space:nowrap;font-size:18px;font-weight:bold;color:#ffe259;text-shadow:0 2px 8px rgba(0,0,0,.8)"></div>
+      <button id="nextLevelBtn" class="hidden">次：Lv2に挑む</button>
+      <button id="lowerLevelBtn" class="hidden">Lvを下げて再戦</button>
       <button id="rematchBtn">再戦</button>
+      <button id="endPracticeBtn" class="hidden">訓練場で練習</button>
       <button id="rewardedBtn" class="hidden" style="display:none">広告を見て +100コイン</button>
       <button id="backTitleBtn">ロビーへ戻る</button>
       <button id="endPreregBtn" class="hidden" style="color:#08122e;background:linear-gradient(180deg,#8dffb0,#3ddc84);border:none">事前登録で特典</button>
@@ -938,7 +948,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-button-release';
+const BUILD_VERSION='v2026.12.29-cpu-levels';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -1612,7 +1622,7 @@ function playerInput(){
 // パラメータを進化させる」2本立て。どちらも localStorage に保存する。
 const LEARN_KEY='onehit-arena-learn-v1';
 const CHAMP_KEY='onehit-arena-champion-v1';
-const DIFF_KEY='onehit-arena-difficulty-v1';
+const DIFF_KEY='onehit-arena-cpu-level-v2'; // 旧3択(normal/learn/strongest)は引き継がず、初回はLv1から
 const SETTINGS_KEY='onehit-arena-settings-v1';
 // CPUが前提にする現仕様。仕様が変わったら版を上げ、保存済み学習を移行する。
 // 現仕様: 弾速は試合の進行度で440→最大760（完了ラウンド数＋ラウンド経過時間。見て避けられる速さ）／
@@ -1853,8 +1863,82 @@ function loadChampion(){
 }
 let champion=loadChampion();
 function saveChampion(){ storageSet(CHAMP_KEY,champion); }
-let cpuDifficulty=storageGet(DIFF_KEY)||'learn';
-if(!['normal','learn','strongest'].includes(cpuDifficulty))cpuDifficulty='learn';
+// ---------- CPU 5段階（Lv1〜Lv5） ----------
+// 段階ごとに新しい脅威を1つだけ足す:
+//  Lv1 弾が飛んでくる（ほぼ当たらない・ほぼ避けない・返さない）
+//  Lv2 たまに避ける・たまにカウンターで返す
+//  Lv3 予測撃ち＋プレイヤーの癖を見始める
+//  Lv4 フェイント・隙攻め（punish）・速いキャラコン（ダッシュ/タップストレイフ）
+//  Lv5 全部入り＋手加減なし。公式プリセットを下限にして、自己対戦で
+//      育てた champion が弱くても（新規ユーザーでも）最強は最強にする。
+//      移動速度(speedMul=1)と連射間隔(shootCdMul=1)はプレイヤーと同じに固定。
+// habitScale: 癖学習の反映率（Lv3から）/ evadeAttempt: 弾ごとに避けようとする確率 /
+// counterWait: 避けずにカウンターのタイミングまで待つ確率 / shootCdMul: 連射間隔の倍率
+const CPU_LEVELS=[
+ {lv:1,name:'はじめのCPU',desc:'弾が飛んでくる。ほぼ当たらない',
+  params:{reaction:0.40,aimError:0.30,range:330,shootProb:0.30,jumpProb:0.30,dashProb:0.04,
+   counterProb:0,dropProb:0.20,lead:0,heightPref:0,aggression:0.18,speedMul:0.92,punish:0,
+   tapStrafe:0,centerPref:0.30,bandSwitch:0.15,kite:0.15,counterBait:0,evade:0.08,
+   ceilingSense:0.45,ceilingPress:0,counterReserve:0,
+   habitScale:0,evadeAttempt:0.10,counterWait:0,shootCdMul:1.6}},
+ {lv:2,name:'ふつうのCPU',desc:'たまに避ける・たまに返す',
+  params:{reaction:0.30,aimError:0.22,range:310,shootProb:0.38,jumpProb:0.45,dashProb:0.10,
+   counterProb:0.25,dropProb:0.28,lead:0.12,heightPref:0,aggression:0.30,speedMul:0.95,punish:0.08,
+   tapStrafe:0.15,centerPref:0.40,bandSwitch:0.25,kite:0.30,counterBait:0.05,evade:0.35,
+   ceilingSense:0.55,ceilingPress:0.10,counterReserve:0.20,
+   habitScale:0,evadeAttempt:0.45,counterWait:0.10,shootCdMul:1.3}},
+ {lv:3,name:'手ごわいCPU',desc:'予測撃ち＋あなたの癖を見始める',
+  params:{reaction:0.22,aimError:0.16,range:295,shootProb:0.46,jumpProb:0.55,dashProb:0.18,
+   counterProb:0.50,dropProb:0.35,lead:0.55,heightPref:0.05,aggression:0.45,speedMul:0.98,punish:0.30,
+   tapStrafe:0.40,centerPref:0.55,bandSwitch:0.40,kite:0.45,counterBait:0.25,evade:0.62,
+   ceilingSense:0.75,ceilingPress:0.30,counterReserve:0.40,
+   habitScale:0.40,evadeAttempt:0.75,counterWait:0.25,shootCdMul:1.15}},
+ {lv:4,name:'達人CPU',desc:'フェイント・隙攻め・速いキャラコン',
+  params:{reaction:0.14,aimError:0.10,range:285,shootProb:0.60,jumpProb:0.68,dashProb:0.32,
+   counterProb:0.78,dropProb:0.45,lead:0.78,heightPref:0.10,aggression:0.58,speedMul:1,punish:0.75,
+   tapStrafe:0.70,centerPref:0.75,bandSwitch:0.60,kite:0.60,counterBait:0.50,evade:0.88,
+   ceilingSense:0.90,ceilingPress:0.60,counterReserve:0.55,
+   habitScale:0.60,evadeAttempt:0.95,counterWait:0.45,shootCdMul:1.05}},
+ {lv:5,name:'最強CPU',desc:'全部入り＋手加減なし',
+  params:{reaction:0.105,aimError:0.078,range:260,shootProb:0.64,jumpProb:0.75,dashProb:0.38,
+   counterProb:0.90,dropProb:0.55,lead:0.90,heightPref:0.15,aggression:0.80,speedMul:1,punish:0.95,
+   tapStrafe:0.90,centerPref:0.90,bandSwitch:0.75,kite:0.70,counterBait:0.75,evade:0.97,
+   ceilingSense:0.97,ceilingPress:0.85,counterReserve:0.70,
+   habitScale:0.80,evadeAttempt:0.98,counterWait:0.85,shootCdMul:1}},
+];
+let cpuDifficulty=storageGet(DIFF_KEY)||'lv1';
+if(!CPU_LEVELS.some(l=>'lv'+l.lv===cpuDifficulty))cpuDifficulty='lv1';
+function cpuLevel(){ return clamp(parseInt(String(cpuDifficulty).replace('lv',''),10)||1,1,5); }
+function cpuLevelDef(lv){ return CPU_LEVELS[clamp(lv||cpuLevel(),1,5)-1]; }
+function setCpuLevel(lv){
+  cpuDifficulty='lv'+clamp(Math.round(lv)||1,1,5);
+  storageSet(DIFF_KEY,cpuDifficulty);
+  if(typeof syncCpuLevelUi==='function')syncCpuLevelUi();
+  if(typeof updateLearnInfo==='function')updateLearnInfo();
+}
+function cpuParamsForLevel(lv){
+  const def=cpuLevelDef(lv);
+  if(def.lv<5)return Object.assign({},DEFAULT_GENOME,def.params);
+  // Lv5: 自己対戦で育てた champion の戦い方（メタ）は活かすが、公式
+  // プリセットを下限にする。新規ユーザー（champion未育成=通常CPU並み）でも
+  // 反応・狙い・回避・カウンター・予測撃ち・隙攻めは最強水準を割らない。
+  const g=Object.assign({},champion.genome),f=def.params;
+  const atLeast=(k,min)=>{ g[k]=Math.max(typeof g[k]==='number'?g[k]:min,min); };
+  g.reaction=clamp(Math.min(g.reaction,f.reaction),0.10,0.11);
+  g.aimError=clamp(Math.min(g.aimError,f.aimError),0.07,0.085);
+  g.range=clamp(g.range,220,320);
+  atLeast('shootProb',0.55);atLeast('jumpProb',0.65);atLeast('dashProb',0.30);
+  atLeast('counterProb',0.88);atLeast('dropProb',0.45);atLeast('lead',0.80);
+  atLeast('aggression',0.70);atLeast('punish',0.85);atLeast('tapStrafe',0.80);
+  atLeast('centerPref',0.80);atLeast('bandSwitch',0.65);atLeast('kite',0.60);
+  atLeast('counterBait',0.65);atLeast('evade',0.95);atLeast('ceilingSense',0.90);
+  atLeast('ceilingPress',0.75);
+  g.counterReserve=clamp(g.counterReserve,0.50,0.80);
+  g.speedMul=1; // 移動速度はプレイヤーと同じに固定（速くも遅くもしない）
+  return Object.assign({},DEFAULT_GENOME,g,{
+    habitScale:f.habitScale,evadeAttempt:f.evadeAttempt,
+    counterWait:f.counterWait,shootCdMul:1}); // 連射間隔もプレイヤーと同じ
+}
 // 設定（localStorageに保存して次回も引き継ぐ）
 // layout は各タッチ操作の中心座標（ゲーム画面に対する割合 0〜1）。
 // 回転表示でもゲーム座標のままなので配置が崩れない。
@@ -1959,6 +2043,14 @@ const I18N={
 'CPU戦':['CPU Battle','CPU 대전','CPU对战'],
 '1発で死ぬ。避けて当てる':['One hit kills. Dodge and shoot','한 발이면 죽는다. 피하고 맞혀라','一发致命。躲开再打'],'すぐ対戦':['Play now','바로 대전','立即对战'],'レート戦':['Rated match','레이팅전','积分赛'],'コードで対戦':['Play with a code','코드로 대전','用代码对战'],'CPU同士を見る':['Watch CPUs fight','CPU끼리 대전 보기','看电脑对战'],'ゆっくり撮る':['Record slowly','천천히 촬영','慢慢录制'],'1発で死ぬ。キャラコンで避けて当てる。':['One hit kills. Dodge with movement, then shoot.','한 발이면 죽는다. 움직임으로 피하고 맞혀라.','一发致命。用走位躲开，再开枪。'],'通常／癖を学ぶ／最強CPUと対戦':['Normal / Learning / Strongest CPU','일반 / 습관 학습 / 최강 CPU 대전','普通／学习习惯／最强CPU对战'],
 '通常CPU':['Normal CPU','일반 CPU','普通CPU'],'癖を学ぶCPU':['Learning CPU','습관 학습 CPU','学习型CPU'],'最強CPU':['Strongest CPU','최강 CPU','最强CPU'],
+'はじめのCPU':['First CPU','첫 CPU','入门CPU'],'ふつうのCPU':['Normal CPU','보통 CPU','普通CPU'],'手ごわいCPU':['Tough CPU','만만찮은 CPU','棘手CPU'],'達人CPU':['Master CPU','달인 CPU','达人CPU'],
+'弾が飛んでくる。ほぼ当たらない':['Bullets fly at you. They almost never hit','탄환이 날아온다. 거의 맞지 않는다','子弹会飞来，几乎打不中'],
+'たまに避ける・たまに返す':['Sometimes dodges, sometimes counters','가끔 피하고 가끔 받아친다','偶尔躲开，偶尔反击'],
+'予測撃ち＋あなたの癖を見始める':['Prediction shots + starts reading your habits','예측 사격 + 당신의 습관을 보기 시작한다','预判射击＋开始看你的习惯'],
+'フェイント・隙攻め・速いキャラコン':['Feints, punishes openings, fast movement','페인트·빈틈 공략·빠른 움직임','假动作·抓破绽·快速走位'],
+'全部入り＋手加減なし':['Everything included, no mercy','전부 포함 + 봐주기 없음','全部招数＋毫不留情'],
+'同じLvで再戦':['Rematch same Lv','같은 Lv로 재대전','同等级再战'],'訓練場で練習':['Practice in Training','훈련장에서 연습','去训练场练习'],
+'Lvを下げて再戦':['Lower Lv and rematch','Lv를 낮춰 재대전','降低等级再战'],
 'クイックマッチ':['Quick Match','퀵 매치','快速匹配'],'すぐ相手を探す':['Find an opponent now','바로 상대 찾기','立即寻找对手'],
 'ランクマッチ':['Ranked Match','랭크 매치','排位赛'],'すぐ相手を探す・レート戦':['Find an opponent now · Rated','바로 상대 찾기·레이팅전','立即寻找对手·积分赛'],
 'プライベート':['Private','프라이빗','私人房间'],'すぐ部屋作成／コード参加':['Create room / Join by code','바로 방 만들기 / 코드 참가','立即建房／用代码加入'],
@@ -2555,6 +2647,18 @@ const I18N={
 "ロック":["Rock", "록", "摇滚"],
 };
 const I18N_PATTERNS=[
+ [/^次：Lv(\d+)に挑む$/,['Next: Challenge Lv$1','다음: Lv$1에 도전','下一关：挑战 Lv$1']],
+ [/^Lvを下げて再戦（Lv(\d+)）$/,['Lower to Lv$1 and rematch','Lv$1로 낮춰 재대전','降到 Lv$1 再战']],
+ [/^Lv(\d+) はじめのCPU：弾が飛んでくる。ほぼ当たらない$/,['Lv$1 First CPU: Bullets fly at you. They almost never hit','Lv$1 첫 CPU: 탄환이 날아온다. 거의 맞지 않는다','Lv$1 入门CPU：子弹会飞来，几乎打不中']],
+ [/^Lv(\d+) ふつうのCPU：たまに避ける・たまに返す$/,['Lv$1 Normal CPU: Sometimes dodges, sometimes counters','Lv$1 보통 CPU: 가끔 피하고 가끔 받아친다','Lv$1 普通CPU：偶尔躲开，偶尔反击']],
+ [/^Lv(\d+) 手ごわいCPU：予測撃ち＋あなたの癖を見始める$/,['Lv$1 Tough CPU: Prediction shots + starts reading your habits','Lv$1 만만찮은 CPU: 예측 사격 + 당신의 습관을 보기 시작한다','Lv$1 棘手CPU：预判射击＋开始看你的习惯']],
+ [/^Lv(\d+) 達人CPU：フェイント・隙攻め・速いキャラコン$/,['Lv$1 Master CPU: Feints, punishes openings, fast movement','Lv$1 달인 CPU: 페인트·빈틈 공략·빠른 움직임','Lv$1 达人CPU：假动作·抓破绽·快速走位']],
+ [/^Lv(\d+) 最強CPU：全部入り＋手加減なし$/,['Lv$1 Strongest CPU: Everything included, no mercy','Lv$1 최강 CPU: 전부 포함 + 봐주기 없음','Lv$1 最强CPU：全部招数＋毫不留情']],
+ [/^Lv(\d+) はじめのCPU$/,['Lv$1 First CPU','Lv$1 첫 CPU','Lv$1 入门CPU']],
+ [/^Lv(\d+) ふつうのCPU$/,['Lv$1 Normal CPU','Lv$1 보통 CPU','Lv$1 普通CPU']],
+ [/^Lv(\d+) 手ごわいCPU$/,['Lv$1 Tough CPU','Lv$1 만만찮은 CPU','Lv$1 棘手CPU']],
+ [/^Lv(\d+) 達人CPU　癖学習Lv(\d+)$/,['Lv$1 Master CPU · Habit Learning Lv$2','Lv$1 달인 CPU · 습관 학습 Lv$2','Lv$1 达人CPU · 习惯学习 Lv$2']],
+ [/^Lv(\d+) 手ごわいCPU　癖学習Lv(\d+)$/,['Lv$1 Tough CPU · Habit Learning Lv$2','Lv$1 만만찮은 CPU · 습관 학습 Lv$2','Lv$1 棘手CPU · 习惯学习 Lv$2']],
 
  [/^癖学習 Lv(\d+)（対戦(\d+)回・(\d+)ラウンド・学習(\d+)回）　最強CPU 第(\d+)世代・自己対戦(\d+)試合（メタ：(.+)）　通常CPUへのラウンド勝率 (\d+)%→(\d+)%$/,['Habit Learning Lv$1 ($2 matches · $3 rounds · $4 updates) · Strongest CPU Gen $5 · $6 self-play matches (Meta: $7) · Round win rate vs Normal CPU $8%→$9%','습관 학습 Lv$1 (대전 $2회·$3라운드·학습 $4회) · 최강 CPU 제$5세대·자기 대전 $6경기 (메타: $7) · 일반 CPU 상대 라운드 승률 $8%→$9%','习惯学习 Lv$1（对战$2次·$3回合·学习$4次）· 最强CPU 第$5代·自我对战$6场（Meta：$7）· 对普通CPU回合胜率 $8%→$9%']],
  [/^癖学習 Lv(\d+)（対戦(\d+)回・(\d+)ラウンド・学習(\d+)回）　最強CPU 第(\d+)世代・自己対戦(\d+)試合（メタ：(.+)）$/,['Habit Learning Lv$1 ($2 matches · $3 rounds · $4 updates) · Strongest CPU Gen $5 · $6 self-play matches (Meta: $7)','습관 학습 Lv$1 (대전 $2회·$3라운드·학습 $4회) · 최강 CPU 제$5세대·자기 대전 $6경기 (메타: $7)','习惯学习 Lv$1（对战$2次·$3回合·学习$4次）· 最强CPU 第$5代·自我对战$6场（Meta：$7）']],
@@ -6270,10 +6374,8 @@ function startMatch(){
   applyMatchSkins(p1,true);
   mode='player';gameEl.classList.remove('spectating');
   p1.isCPU=false;p1.name=myDisplayName();p1.params=Object.assign({},DEFAULT_GENOME);
-  p2.isCPU=true;p2.name='CPU';
-  p2.params=(cpuDifficulty==='strongest')
-    ?Object.assign({},champion.genome)
-    :Object.assign({},DEFAULT_GENOME);
+  p2.isCPU=true;p2.name=cpuLevelDef().name;
+  p2.params=cpuParamsForLevel(cpuLevel());
   countMatch();
   p1.score=0;p2.score=0;winner=null;resetPositions();
   startVsCount(1.5,2.4);
@@ -6727,7 +6829,22 @@ function syncEndPanel(){
   document.getElementById('endPanel').classList.toggle('hidden',!show);
   if(show){ const b=document.getElementById('rematchBtn');if(b)b.textContent='再戦';
     const pb=document.getElementById('endPreregBtn');
-    if(pb)pb.classList.toggle('hidden',streamMode||(typeof onboardingPreregDone==='function'&&onboardingPreregDone())); }
+    if(pb)pb.classList.toggle('hidden',streamMode||(typeof onboardingPreregDone==='function'&&onboardingPreregDone()));
+    // CPU戦の終了導線: 勝ったら次のLvを主ボタンに、大敗したらLv下げ/訓練場を出す
+    const nextBtn=document.getElementById('nextLevelBtn');
+    const lowerBtn=document.getElementById('lowerLevelBtn');
+    const pracBtn=document.getElementById('endPracticeBtn');
+    const isCpuMatch=(mode==='player'&&!recordMode);
+    const meWonCpu=isCpuMatch&&winner===p1;
+    const lv=cpuLevel();
+    const bigLoss=isCpuMatch&&!meWonCpu&&(p2.score-p1.score>=3||p1.score<=1);
+    if(nextBtn){ nextBtn.classList.toggle('hidden',!(meWonCpu&&lv<5));
+      if(meWonCpu&&lv<5)nextBtn.textContent='次：Lv'+(lv+1)+'に挑む'; }
+    if(lowerBtn){ lowerBtn.classList.toggle('hidden',!(bigLoss&&lv>1));
+      if(bigLoss&&lv>1)lowerBtn.textContent='Lvを下げて再戦（Lv'+(lv-1)+'）'; }
+    if(pracBtn)pracBtn.classList.toggle('hidden',!bigLoss);
+    if(b&&isCpuMatch)b.textContent=(meWonCpu&&lv<5)||bigLoss?'同じLvで再戦':'再戦';
+  }
 }
 function rematchFromEnd(){
   if(roundState!=='over')return;
@@ -9040,8 +9157,8 @@ function cpuInput(f,foe,dt){
   const inp={x:0,y:0,jump:false,dash:false,shoot:false,counter:false};
   if(!foe.alive)return inp;
   const par=streamBalance(f,foe);
-  const habit=(mode==='player'&&!foe.isCPU&&cpuDifficulty!=='normal')?habitProfile():null;
-  const hs=habit?habit.strength*(cpuDifficulty==='strongest'?0.7:1):0;
+  const habit=(mode==='player'&&!foe.isCPU&&(par.habitScale===undefined||par.habitScale>0))?habitProfile():null;
+  const hs=habit?habit.strength*(par.habitScale===undefined?1:par.habitScale):0;
   const dx=(foe.x+foe.w/2)-(f.x+f.w/2), dy=(foe.y+foe.h/2)-(f.y+f.h/2);
   if(ai.t<=0){
     ai.t=Math.max(0.055,par.reaction*(0.75+rand()*0.75)*(1-0.18*hs));
@@ -9350,6 +9467,13 @@ function cpuInput(f,foe,dt){
       for(const pf of platforms)if(segRectHit(b.x,b.y,hx,hy,pf)){blocked=true;break;}
       if(!blocked)for(const pf of solids)if(segRectHit(b.x,b.y,hx,hy,pf)){blocked=true;break;}
       if(blocked)continue;
+      // CPU段階の回避率: 弾ごとに1回だけ「避けようとするか」を決める。
+      // Lv1はほぼ避けない（evadeAttempt未設定の配信用/観戦/鍛錬は従来通り常時対応）。
+      if(ai.evadeSkipId===b.id)continue;
+      if(par.evadeAttempt!==undefined&&ai.evadeGateId!==b.id){
+        ai.evadeGateId=b.id;
+        if(rand()>par.evadeAttempt){ ai.evadeSkipId=b.id;continue; }
+      }
       // カウンター: ジャスト判定（受付窓0.25秒・半径56px）に合わせて、
       // 弾が半径へ入る直前に押す。早押しでは窓が切れて返らない。
       // 弾ごとにタイミングのばらつきがあり、早すぎ／遅すぎで空振りもする。
@@ -9368,6 +9492,12 @@ function cpuInput(f,foe,dt){
       const bSpeed=Math.hypot(b.vx,b.vy)||1;
       const counterAt=COUNTER_RADIUS/bSpeed+0.10+par.reaction*0.20+(ai.counterJitter||0);
       const reserve=par.counterReserve===undefined?0.45:par.counterReserve;
+      // 上位段階は避けずにカウンターのタイミングまで待つ（弾ごとに1回抽選）。
+      // 待つ間は回避行動を出さず、ttiがcounterAtへ入ったら下の判定で返す。
+      if(par.counterWait&&f.counterCd<=0&&miss<40&&tti>counterAt){
+        if(ai.counterWaitId!==b.id){ ai.counterWaitId=b.id;ai.counterWaitRoll=rand()<par.counterWait; }
+        if(ai.counterWaitRoll){ ai.lastThreatId=b.id;break; }
+      }
       const directHit=miss<21; // 見た目寄りの小さい判定でも当たる、ほぼ直撃コース
       const canEvadeInstead=f.dashStock>0||f.ground;
       // 自分の弾が弾き返されて戻ってくる時は、構えていた分だけ返しやすい
@@ -9846,13 +9976,13 @@ function updateFighter(f,foe,inp,dt){
   if(inp.shoot&&!f.prev.shoot){ f.shootBuf=Math.max(0.15,Math.min(f.shootCd+0.08,1.0));f.shootBufY=inp.y; }
   if((inp.shoot||f.shootBuf>0)&&f.shootCd<=0){
     const shootY=inp.shoot?inp.y:f.shootBufY;f.shootBuf=0;
-    f.shootCd=recordMode?(f.isCPU?2.4:0.9):((mode==='spectate'&&streamMode&&f.isCPU)?1.6:0.65); // 連射間隔（配信用CPUは長め）
+    f.shootCd=(recordMode?(f.isCPU?2.4:0.9):((mode==='spectate'&&streamMode&&f.isCPU)?1.6:0.65))*((f.isCPU&&f.params&&f.params.shootCdMul)||1); // 連射間隔（配信用CPUは長め・Lv5はプレイヤーと同じ0.65秒）
     const bulletSpeed=currentBulletSpeed(); // 撃った瞬間の進行度で決まる（飛行中は一定）
     let ang;
     if(f.isCPU){
       const par=streamBalance(f,foe);
-      const habit=(mode==='player'&&!foe.isCPU&&cpuDifficulty!=='normal')?habitProfile():null;
-      const hs=habit?habit.strength*(cpuDifficulty==='strongest'?0.7:1):0;
+      const habit=(mode==='player'&&!foe.isCPU&&(par.habitScale===undefined||par.habitScale>0))?habitProfile():null;
+      const hs=habit?habit.strength*(par.habitScale===undefined?1:par.habitScale):0;
       const fx=foe.x+foe.w/2,fy=foe.y+foe.h/2;
       const dist=Math.hypot(fx-(f.x+f.w/2),fy-(f.y+27));
       const travel=dist/bulletSpeed; // 予測撃ちは現在の弾速の到達時間で計算
@@ -12535,10 +12665,13 @@ function drawHUD(){
     ctx.fillText(recordAuto?'録画用ゆっくりボット同士（自動）':'録画用ゆっくりボット（自分で操作）',W/2,66);
   }else if(mode==='spectate'){
     ctx.fillText(streamMode?('配信用　第'+Math.max(1,streamMatches)+'試合'+(roundState==='over'?'　次の試合へ…':'')+'　'+BUILD_VERSION):('最強CPU同士を観戦中　第'+champion.generation+'世代・自己対戦'+champion.simMatches+'試合で学習　'+BUILD_VERSION),W/2,66);
-  }else if(cpuDifficulty==='strongest'){
-    ctx.fillText('最強CPU　第'+champion.generation+'世代・自己対戦'+champion.simMatches+'試合／癖学習Lv'+learnLevel(),W/2,66);
-  }else if(cpuDifficulty==='learn'){
-    ctx.fillText('CPU学習 Lv'+learnLevel()+'　対戦'+learn.matches+'回・'+learn.rounds+'ラウンド・学習'+learn.samples+'回',W/2,66);
+  }else if(mode==='player'){
+    const def=cpuLevelDef();
+    ctx.fillText(def.lv>=5
+      ?('Lv5 最強CPU　第'+champion.generation+'世代・自己対戦'+champion.simMatches+'試合／癖学習Lv'+learnLevel())
+      :(def.lv>=3
+        ?('Lv'+def.lv+' '+def.name+'　癖学習Lv'+learnLevel())
+        :('Lv'+def.lv+' '+def.name)),W/2,66);
   }
   }
   if(frameError){
@@ -12796,7 +12929,11 @@ function simulateMatch(genomeA,genomeB,seed,targetScore){
   simRoundStats=[];
   p1=makeFighter(360,'#22c8f5','#0d6e96','CPU-A',true);
   p2=makeFighter(852,'#ff4fa3','#96204f','CPU-B',true);
-  p1.params=clampGenome(genomeA);p2.params=clampGenome(genomeB);
+  // CPU段階プリセット（evadeAttempt付き）は範囲外の値（Lv1の反応0.40等）も
+  // そのまま使う。鍛錬用ゲノムは従来通りclampGenomeで範囲内に収める。
+  const simParams=g=>(g&&g.evadeAttempt!==undefined)
+    ?Object.assign({},DEFAULT_GENOME,g):clampGenome(g);
+  p1.params=simParams(genomeA);p2.params=simParams(genomeB);
   resetPositions();
   roundState='fight';winner=null;
   const baseDt=1/60;
@@ -12999,6 +13136,13 @@ function stopTraining(){
   return true;
 }
 // ---------- overlay / learning UI ----------
+function syncCpuLevelUi(){
+  document.querySelectorAll('.diffBtn').forEach(btn=>{
+    btn.classList.toggle('active',btn.dataset.diff===cpuDifficulty);
+  });
+  const desc=document.getElementById('lobbyDiffDesc');
+  if(desc){ const def=cpuLevelDef();desc.textContent='Lv'+def.lv+' '+def.name+'：'+def.desc; }
+}
 function updateLearnInfo(){
   const el=document.getElementById('learnInfo');
   if(!el)return;
@@ -13013,9 +13157,7 @@ function updateLearnInfo(){
       Math.round(champion.lastTrain.afterWinRate*100)+'%';
   }
   el.textContent=text;
-  document.querySelectorAll('.diffBtn').forEach(btn=>{
-    btn.classList.toggle('active',btn.dataset.diff===cpuDifficulty);
-  });
+  syncCpuLevelUi();
   document.querySelectorAll('.trainCountBtn').forEach(btn=>{
     btn.classList.toggle('active',Number(btn.dataset.count)===settings.trainMatches);
   });
@@ -13051,9 +13193,8 @@ function resetLearning(){
 document.querySelectorAll('.diffBtn').forEach(btn=>{
   btn.addEventListener('pointerdown',e=>{
     e.preventDefault();
-    cpuDifficulty=btn.dataset.diff;
-    storageSet(DIFF_KEY,cpuDifficulty);
-    updateLearnInfo();
+    setCpuLevel(parseInt(String(btn.dataset.diff).replace('lv',''),10)||1);
+    playSfx('ui');
   });
 });
 document.querySelectorAll('.trainCountBtn').forEach(btn=>{
@@ -13445,6 +13586,21 @@ document.getElementById('stopBtn').addEventListener('pointerdown',e=>{
 });
 document.getElementById('rematchBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();rematchFromEnd();
+});
+document.getElementById('nextLevelBtn').addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(roundState!=='over'||mode!=='player')return;
+  setCpuLevel(Math.min(5,cpuLevel()+1));startMatch();syncEndPanel();
+});
+document.getElementById('lowerLevelBtn').addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(roundState!=='over'||mode!=='player')return;
+  setCpuLevel(Math.max(1,cpuLevel()-1));startMatch();syncEndPanel();
+});
+document.getElementById('endPracticeBtn').addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(roundState!=='over')return;
+  startPractice();syncEndPanel();
 });
 document.getElementById('backTitleBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();backToTitleFromEnd();
@@ -14155,9 +14311,7 @@ function refreshLobby(){
     const cs=skinItem('char',settings.skins.char),ws=skinItem('weapon',settings.skins.weapon);
     nameEl.textContent=cs.label+' ＋ '+ws.label;
   }
-  document.querySelectorAll('#lobbyDiffRow .diffBtn').forEach(btn=>{
-    btn.classList.toggle('active',btn.dataset.diff===cpuDifficulty);
-  });
+  syncCpuLevelUi();
   syncTournamentAuraUi();
   drawLobbyPreview();
 }
@@ -14283,7 +14437,17 @@ window.OneHitArena={
   train:(n)=>trainChampion(n||settings.trainMatches),
   stopTraining,trainingState:()=>({training,trainCancelRequested,trainMatches:settings.trainMatches}),
   simulate:(a,b,seed,target)=>simulateMatch(a||champion.genome,b||DEFAULT_GENOME,seed||1,target||3),
-  startMatch,startSpectate,startPractice,stopToTitle,resetLearning,toggleJumpButton,skipVs,vsState:()=>({active:vsActive(),roundState,roundTimer:+roundTimer.toFixed(2),countDur,vsDur}),
+  startMatch,startSpectate,startPractice,stopToTitle,resetLearning,
+  cpuLevel:()=>cpuLevel(),setCpuLevel:(lv)=>{setCpuLevel(lv);return cpuLevel();},
+  cpuLevelParams:(lv)=>JSON.parse(JSON.stringify(cpuParamsForLevel(lv||cpuLevel()))),
+  cpuLevels:()=>CPU_LEVELS.map(l=>({lv:l.lv,name:l.name,desc:l.desc})),
+  // 終了画面の導線確認用（?debug=1 の時だけ有効。通常プレイでは使えない）
+  debugFinishMatch:(myScore,oppScore)=>{
+    try{ if(new URLSearchParams(location.search).get('debug')!=='1')return false; }catch(e){ return false; }
+    if(mode!=='player')return false;
+    p1.score=myScore|0;p2.score=oppScore|0;
+    winner=p1.score>p2.score?p1:p2;roundState='over';syncEndPanel();return true;
+  },toggleJumpButton,skipVs,vsState:()=>({active:vsActive(),roundState,roundTimer:+roundTimer.toFixed(2),countDur,vsDur}),
   startStreamSpectate:()=>startSpectate(true),
   startRecordBot:(auto)=>startRecordBot(!!auto),
   recordState:()=>({recordMode,recordAuto,mode,roundState,bulletSpeed:currentBulletSpeed(),p1:{name:p1.name,isCPU:!!p1.isCPU,score:p1.score,x:Math.round(p1.x),vx:Math.round(p1.vx)},p2:{name:p2.name,isCPU:!!p2.isCPU,score:p2.score,x:Math.round(p2.x),vx:Math.round(p2.vx)}}),
