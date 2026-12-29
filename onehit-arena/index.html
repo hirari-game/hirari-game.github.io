@@ -69,7 +69,12 @@
   #shootKnob { width:43.3%; height:43.3%; border-radius:50%; background:rgba(255,90,90,.45); border:2px solid rgba(255,150,150,.8); position:absolute; left:28.3%; top:28.3%; pointer-events:none; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:bold; }
   #btnJump { left:85%; top:92.5%; background:rgba(80,200,255,.20); border-color:rgba(120,220,255,.7); }
   #btnDash { left:94.5%; top:58%; background:rgba(255,210,80,.20); border-color:rgba(255,220,120,.7); }
-  #btnBlock { left:83.5%; top:75%; background:rgba(140,255,160,.18); border-color:rgba(150,255,170,.7); }
+  #btnBlock { left:83.5%; top:75%; background:rgba(140,255,160,.18); border-color:rgba(150,255,170,.7);
+    /* 「カウンター」5文字＋クールダウン秒数が円の中で折り返して
+       「カウンタ／ー／2.4」のように崩れないよう、文字を少し小さくする */
+    font-size:clamp(9px,1.15cqw,12px); letter-spacing:-.04em; white-space:pre-line; overflow:hidden; }
+  #btnBlock.counterReady { opacity:.88; }
+  #btnBlock:active { opacity:1; }
   /* ボタン配置設定: 編集中は実物のボタンをドラッグできる */
   #game.layoutEditing .touch { z-index:16; outline:2px dashed rgba(255,226,89,.9); outline-offset:3px; cursor:grab; }
   #game.layoutEditing .touch.dragging { outline-style:solid; background-color:rgba(255,226,89,.28); }
@@ -991,7 +996,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-lobby-bg';
+const BUILD_VERSION='v2026.12.29-counter-button-fix';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -1422,7 +1427,7 @@ addEventListener('pointerdown',e=>{
 addEventListener('pointerup',e=>{
   if(e.pointerType==='mouse')releaseCode('Mouse'+e.button);
 },true);
-const touch={x:0,y:0,jump:false,dash:false,shoot:false,counter:false,jumpPulseUntil:0,shootQueued:false,counterQueued:false,aimX:0,aimY:0,aimActive:false};
+const touch={x:0,y:0,jump:false,dash:false,shoot:false,counter:false,jumpPulseUntil:0,shootQueued:false,counterQueued:false,counterStartQueued:false,aimX:0,aimY:0,aimActive:false};
 // スマホのタップエイム（2026-12-26 本人指示「スマホ版たっぷで銃の向きかえれるようにして」
 // 「they are comingみたいなかんじ」「スマホのタップ操作パソコンみたいにして」）。
 // PCのマウス操作と同じ感覚にする: タップ位置＝マウスカーソル位置として
@@ -1514,16 +1519,20 @@ function stickEnd(e){ if(e.pointerId===stickId){stickId=null;touch.x=0;touch.y=0
 stickBase.addEventListener('pointerup',stickEnd); stickBase.addEventListener('pointercancel',stickEnd);
 function bindBtn(id,prop,layoutKey){
   const el=document.getElementById(id);
-  let activeId=null;
+  let activeId=null,lastPointerAt=-10000;
   el.addEventListener('pointerdown',e=>{ if(layoutEditing||!isControlVisible(layoutKey||prop))return; e.preventDefault();
+    lastPointerAt=performance.now();
     activeId=e.pointerId;try{el.setPointerCapture(e.pointerId);}catch(err){}
     touch[prop]=true;
     if(prop==='shoot')touch.shootQueued=true; // 開幕カウント中に押しても、開始後に弾が出るよう覚える
     if(prop==='counter')queuePlayerCounter();});
-  // pointerdownが潰れる環境向けの保険: clickでも射撃を予約する
+  // pointerdownが潰れる環境向けの保険: clickだけ届いた場合も反応させる。
+  // 通常タップのclick（pointerdown/up直後）は二重発火になるので捨てる。
+  // 長押しして離したclickも、pointerup直後なので捨てる（離して反応にしない）。
   el.addEventListener('click',e=>{ if(layoutEditing||!isControlVisible(layoutKey||prop))return;
-    if(prop==='shoot')touch.shootQueued=true; });
-  const end=e=>{ if(e.pointerId===activeId){activeId=null;touch[prop]=false;} };
+    if(prop==='shoot')touch.shootQueued=true;
+    if(prop==='counter'&&performance.now()-lastPointerAt>1500)queuePlayerCounter(); });
+  const end=e=>{ lastPointerAt=performance.now(); if(e.pointerId===activeId){activeId=null;touch[prop]=false;} };
   el.addEventListener('pointerup',end);
   el.addEventListener('pointercancel',end);
   // pointerleaveでは切らない: 指が少しずれても押しっぱなしが途切れない
@@ -1567,7 +1576,13 @@ bindBtn('btnBlock','counter','block'); // 配置キーは保存互換のため'b
 // 入力は短く先行入力として保持し、使えるようになった瞬間に発動する。
 // 関数本体は後方で定義する（イベント発生時点では初期化済み）。
 function queuePlayerCounter(){
-  if(typeof mode==='undefined'||roundState!=='fight')return;
+  if(typeof mode==='undefined')return;
+  if(roundState!=='fight'){
+    // GO直前（0.4秒以内）の早押しは捨てず、fight開始の瞬間に発動させる。
+    // それより早いカウント中のタップは、意図しない空振りになるので捨てる。
+    if(mode==='player'&&roundState==='count'&&roundTimer<=0.4)touch.counterStartQueued=true;
+    return;
+  }
   if(mode==='online'){
     // ゲストは押した瞬間をホストへ送る（入力サンプリング待ちでジャストがずれないように）。
     // 再送なしチャネルで1回だけだとロスで消えるので、同じseqで50ms後にもう1回送る。
@@ -1990,7 +2005,7 @@ const LAYOUT_CONTROLS=[
   {id:'btnShoot',key:'shoot',label:'撃つ',base:72,min:58,max:76},
   {id:'btnJump',key:'jump',label:'ジャンプ',base:58,min:48,max:62},
   {id:'btnDash',key:'dash',label:'ダッシュ',base:58,min:48,max:62},
-  {id:'btnBlock',key:'block',label:'カウンター',base:58,min:48,max:62}]; // keyは保存済み配置互換のため'block'のまま
+  {id:'btnBlock',key:'block',label:'カウンター',base:64,min:54,max:70}]; // keyは保存済み配置互換のため'block'のまま
 // 初期位置は画面の端・角へ寄せ、指でキャラや弾が隠れにくくする。
 // 視点を広げた分ステージの周りに余白があるので、端の指と重なりにくい。
 const DEFAULT_LAYOUT={ // 右下クラスタは円同士が重ならない間隔（2026-12-26 ボタン重なり修正）
@@ -6409,7 +6424,7 @@ function resetPositions(){
   const sp1=currentMap.spawn[0],sp2=currentMap.spawn[1];
   Object.assign(p1,{x:sp1.x,y:sp1.y,prevX:sp1.x,prevY:sp1.y,vx:0,vy:0,face:1,alive:true,jumps:0,dashCd:0,shootCd:1.2,counterCd:0,counterT:0,counterFxT:0,counterBufT:0,dashBuf:0,shootBuf:0,strafeBufT:0,slideT:0,dashStock:2,dashRegenT:0,dropT:0,crouch:false,fastFall:false,momentumT:0,strafeT:0,strafeCd:0,strafeChain:0,strafeArmed:true,lastStrongMoveSign:0,prevMoveX:0,dashReverseWindowT:0,dashReversed:false,motionHist:[]});
   Object.assign(p2,{x:sp2.x,y:sp2.y,prevX:sp2.x,prevY:sp2.y,vx:0,vy:0,face:-1,alive:true,jumps:0,dashCd:0,shootCd:1.2,counterCd:0,counterT:0,counterFxT:0,counterBufT:0,dashBuf:0,shootBuf:0,strafeBufT:0,slideT:0,dashStock:2,dashRegenT:0,dropT:0,crouch:false,fastFall:false,momentumT:0,strafeT:0,strafeCd:0,strafeChain:0,strafeArmed:true,lastStrongMoveSign:0,prevMoveX:0,dashReverseWindowT:0,dashReversed:false,motionHist:[]});
-  bullets=[];particles=[];killFx=[];fightAge=0;touch.shootQueued=false;touch.counterQueued=false;
+  bullets=[];particles=[];killFx=[];fightAge=0;touch.shootQueued=false;touch.counterQueued=false;touch.counterStartQueued=false;
 }
 function startMatch(){
   recordMode=false;recordAuto=false;
@@ -14625,12 +14640,15 @@ function updateCounterButton(){
     counterBtnEl.style.lineHeight='1.15';
   }
   const frac=cd>0?1-cd/COUNTER_COOLDOWN:1;
-  const bucket=Math.round(frac*24); // 毎フレームDOMスタイルを書かない（iOS負荷対策）
+  // クールダウン終了直前はbucketが満タン側へ丸まるため、ready状態も
+  // キーに含める。含めないと終了後も薄い表示のまま残ってしまう。
+  const bucket=(cd>0?'cd':'ready')+Math.round(frac*24); // 毎フレームDOMスタイルを書かない（iOS負荷対策）
   if(bucket!==updateCounterButton._b){
     updateCounterButton._b=bucket;
     counterBtnEl.style.background='conic-gradient(rgba(140,255,160,.45) '+
       Math.round(frac*360)+'deg, rgba(140,255,160,.12) 0deg)';
-    counterBtnEl.style.opacity=cd>0?'0.75':'1';
+    counterBtnEl.classList.toggle('counterReady',cd<=0);
+    counterBtnEl.style.opacity=''; // .touch／:active の不透明度を潰さない
   }
 }
 function step(now){
@@ -14672,7 +14690,8 @@ function simStep(rawDt,now){
       const num=Math.min(3,Math.max(1,Math.ceil(Math.max(0,roundTimer)/(countDur/3))));
       if(num!==lastCountNum){ lastCountNum=num;playSfx('count'); }
     }
-    if(roundTimer<=0){ roundState='fight';goFlashT=0.55;playSfx('go'); }
+    if(roundTimer<=0){ roundState='fight';goFlashT=0.55;playSfx('go');
+      if(touch.counterStartQueued){ touch.counterStartQueued=false;queuePlayerCounter(); } }
   }else if(roundState==='fight'){
     fightAge+=dt;goFlashT=Math.max(0,goFlashT-dt);
     if(mode==='spectate'){
