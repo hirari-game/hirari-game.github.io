@@ -1056,7 +1056,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-sakura-bg';
+const BUILD_VERSION='v2026.12.29-sakura-bg-v2';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -10423,8 +10423,8 @@ const BG_SKIN_THEMES={
             nebula:['rgba(127,181,173,','rgba(90,140,190,','rgba(168,216,200,'],moon:'#f3ead8',islandFar:'rgba(36,70,96,.55)',islandNear:'rgba(14,36,58,.88)',cloud:'rgba(150,190,190,'},
   christmas:{sky:['#0a1430','#16264e','#27406e'],aurora:['rgba(255,210,130,','rgba(255,150,140,','rgba(140,230,190,'],
             nebula:['rgba(255,190,120,','rgba(220,110,120,','rgba(110,200,170,'],moon:'#fff3d0',islandFar:'rgba(34,70,72,.55)',islandNear:'rgba(12,38,44,.88)',cloud:'rgba(205,225,245,'},
-  sakura_tree:{sky:['#241238','#4a2050','#7a3460'],aurora:['rgba(255,170,210,','rgba(255,205,228,','rgba(230,150,200,'],
-            nebula:['rgba(255,150,200,','rgba(255,190,220,','rgba(200,130,190,'],moon:'#ffe9f2',islandFar:'rgba(74,38,84,.55)',islandNear:'rgba(40,20,52,.88)',cloud:'rgba(255,180,215,'},
+  sakura_tree:{sky:['#17122e','#352349','#7c4a5e'],aurora:['rgba(232,170,195,','rgba(244,205,220,','rgba(205,150,185,'],
+            nebula:['rgba(220,150,190,','rgba(240,190,215,','rgba(190,140,200,'],moon:'#f6e7ee',islandFar:'rgba(74,51,88,.55)',islandNear:'rgba(44,30,51,.88)',cloud:'rgba(232,180,205,'},
 };
 function effectiveBgSkin(){
   // オンラインのゲストはホストの背景を見る（申告／スナップショットで届く）
@@ -10673,85 +10673,350 @@ function drawBgSkinDecor(g,id){
         g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.stroke(); }
     }
   }else if(id==='sakura_tree'){
-    // 満開の桜: 両端の桜の木＋垂れる枝＋山の影＋花びらの絨毯（中央は戦闘が見えるよう空ける）
-    const blossomCols=['#ffd3e4','#ffb9d4','#ff9ec4','#ffe6f0','#f78fb8'];
-    // 遠くの山の影
-    g.fillStyle='rgba(38,18,54,.85)';
-    g.beginPath();g.moveTo(BG_X,560);g.lineTo(210,392);g.lineTo(430,560);g.closePath();g.fill();
-    g.beginPath();g.moveTo(760,560);g.lineTo(1010,378);g.lineTo(BG_X+BG_W,560);g.closePath();g.fill();
-    g.fillStyle='rgba(52,26,66,.7)';
-    g.beginPath();g.moveTo(330,560);g.lineTo(620,430);g.lineTo(900,560);g.closePath();g.fill();
-    // 花の房（丸い塊＋小さな花の点）
-    function blossomCluster(cx,cy,rad,seed){
-      for(let i=0;i<26;i++){
-        const a=R(seed+i)*6.283, d=Math.sqrt(R(seed+i+40))*rad;
-        const x=cx+Math.cos(a)*d, y=cy+Math.sin(a)*d*0.72;
-        const r=rad*(0.20+R(seed+i+80)*0.20);
-        g.fillStyle=blossomCols[(i+seed)%blossomCols.length];
-        g.globalAlpha=0.82;
-        g.beginPath();g.arc(x,y,r,0,7);g.fill();
+    // 満開の桜 v2（2026-12-29 本人評価「流石に適当すぎ」への作り直し）
+    // 夕暮れの山並み＋霧＋鳥居＋石灯籠を奥に置き、両端の桜は
+    // 根・幹・枝分かれを描いてから、花房を影→中間→光の層と
+    // 小さな花びらの粒で積む。中央は戦闘が見えるよう空ける。
+    const P={shadow:'#6e4258',deep:'#96617c',mid:'#bf8aa5',light:'#dfb2c5',
+             pale:'#f3dde6',bark:'#2a1d23',barkHi:'#63434d',stone:'#4c4450'};
+    // --- 空: 薄い星と横に流れる夕雲 ---
+    for(let i=0;i<110;i++){
+      const x=BG_X+R(i+31000)*BG_W, y=BG_Y+30+R(i+31400)*330;
+      g.globalAlpha=(0.18+R(i+31800)*0.5)*(1-(y-BG_Y)/430);
+      g.fillStyle='#f6e9f2';g.beginPath();g.arc(x,y,0.8+R(i+32200)*1.5,0,7);g.fill();
+    }
+    g.globalAlpha=1;
+    for(let i=0;i<7;i++){
+      const y=BG_Y+120+i*54+R(i+33000)*22, x=BG_X+R(i+33400)*BG_W*0.7;
+      const w=420+R(i+33800)*560;
+      const cg=g.createLinearGradient(x,0,x+w,0);
+      cg.addColorStop(0,'rgba(226,165,190,0)');
+      cg.addColorStop(0.5,'rgba(226,165,190,'+(0.10+R(i+34200)*0.08)+')');
+      cg.addColorStop(1,'rgba(226,165,190,0)');
+      g.fillStyle=cg;g.beginPath();g.ellipse(x+w/2,y,w/2,9+R(i+34600)*8,0,0,7);g.fill();
+    }
+    // --- 月（右上寄り・淡い後光） ---
+    const mx=748,my=42;
+    const mg=g.createRadialGradient(mx,my,8,mx,my,150);
+    mg.addColorStop(0,'rgba(246,231,238,.38)');mg.addColorStop(0.45,'rgba(246,231,238,.12)');
+    mg.addColorStop(1,'rgba(246,231,238,0)');
+    g.fillStyle=mg;g.beginPath();g.arc(mx,my,150,0,7);g.fill();
+    g.fillStyle='#f6e7ee';g.beginPath();g.arc(mx,my,31,0,7);g.fill();
+    g.fillStyle='rgba(205,175,190,.5)';
+    for(const [dx,dy,r] of [[-10,-6,6.5],[9,9,4.6],[13,-12,3.6],[-4,14,3.8],[4,-2,2.8]]){
+      g.beginPath();g.arc(mx+dx,my+dy,r,0,7);g.fill(); }
+    g.strokeStyle='rgba(246,231,238,.35)';g.lineWidth=1.6;
+    g.beginPath();g.arc(mx,my,31,0,7);g.stroke();
+    // --- 山並み（3層・大気遠近＋間の霧） ---
+    function ridge(baseY,amp,col,seed,alpha){
+      g.globalAlpha=alpha;g.fillStyle=col;g.beginPath();
+      g.moveTo(BG_X,640);
+      const pts=[];
+      for(let x=BG_X;x<=BG_X+BG_W;x+=110)
+        pts.push([x,baseY-Math.abs(Math.sin(x/340+seed))*amp
+                     -Math.sin(x/131+seed*2.7)*amp*0.28-R(seed+x)*amp*0.16]);
+      g.lineTo(pts[0][0],pts[0][1]);
+      for(let i=1;i<pts.length-1;i++){
+        const xc=(pts[i][0]+pts[i+1][0])/2, yc=(pts[i][1]+pts[i+1][1])/2;
+        g.quadraticCurveTo(pts[i][0],pts[i][1],xc,yc);
+      }
+      g.lineTo(BG_X+BG_W,pts[pts.length-1][1]);g.lineTo(BG_X+BG_W,640);
+      g.closePath();g.fill();g.globalAlpha=1;
+      return pts;
+    }
+    function mistBand(y,h,alpha){
+      const gr=g.createLinearGradient(0,y-h,0,y+h);
+      gr.addColorStop(0,'rgba(238,205,220,0)');
+      gr.addColorStop(0.5,'rgba(238,205,220,'+alpha+')');
+      gr.addColorStop(1,'rgba(238,205,220,0)');
+      g.fillStyle=gr;g.fillRect(BG_X,y-h,BG_W,h*2);
+    }
+    ridge(452,96,'#5a4068',3.1,0.85);
+    mistBand(452,34,0.16);
+    const midPts=ridge(498,72,'#46304f',7.7,0.95);
+    // 中景の桜並木（山肌の小さな木々）
+    for(let i=0;i<34;i++){
+      const x=BG_X+60+R(i+36000)*(BG_W-120);
+      const t=(x-BG_X)/110, i0=Math.min(midPts.length-2,Math.floor(t)), fr=t-i0;
+      const gy=midPts[i0][1]*(1-fr)+midPts[i0+1][1]*fr+6+R(i+36400)*26;
+      const sc=0.55+R(i+36800)*0.9;
+      g.strokeStyle='rgba(30,20,28,.9)';g.lineWidth=2.4*sc;g.lineCap='round';
+      g.beginPath();g.moveTo(x,gy);g.lineTo(x+(R(i+37200)-0.5)*8,gy-16*sc);g.stroke();
+      for(let k=0;k<9;k++){
+        const a=R(i*40+k+37600)*6.283, d=Math.sqrt(R(i*40+k+38000))*17*sc;
+        g.fillStyle=k<3?'rgba(150,97,124,.85)':'rgba(191,138,165,.8)';
+        g.beginPath();g.arc(x+Math.cos(a)*d,gy-22*sc+Math.sin(a)*d*0.62,
+                            (5+R(i*40+k+38400)*5)*sc,0,7);g.fill();
+      }
+    }
+    mistBand(508,30,0.13);
+    ridge(556,44,'#2c1e33',12.3,1);
+    const tg2=g.createRadialGradient(620,452,20,620,452,330);
+    tg2.addColorStop(0,'rgba(240,180,160,.26)');tg2.addColorStop(1,'rgba(240,180,160,0)');
+    g.fillStyle=tg2;g.fillRect(BG_X,BG_Y,BG_W,BG_H);
+    // --- 鳥居（中央奥・霧に沈むシルエット） ---
+    (function torii(cx,baseY,hgt,wdt){
+      const col='#43262e', rim='rgba(214,150,150,.55)';
+      g.fillStyle=col;
+      // 柱（内側へ少し傾く・先細り）
+      for(const dir of [-1,1]){
+        const bx=cx+dir*wdt*0.36, tx=cx+dir*wdt*0.325, pw=wdt*0.055;
+        g.beginPath();
+        g.moveTo(bx-pw,baseY);g.lineTo(tx-pw*0.82,baseY-hgt*0.86);
+        g.lineTo(tx+pw*0.82,baseY-hgt*0.86);g.lineTo(bx+pw,baseY);
+        g.closePath();g.fill();
+        g.fillStyle=rim;g.fillRect(tx+pw*0.55,baseY-hgt*0.86,pw*0.27,hgt*0.86);
+        g.fillStyle=col;
+      }
+      // 笠木（両端が反り上がる）
+      g.beginPath();
+      g.moveTo(cx-wdt/2,baseY-hgt*0.94);
+      g.quadraticCurveTo(cx,baseY-hgt*1.0,cx+wdt/2,baseY-hgt*0.94);
+      g.lineTo(cx+wdt/2,baseY-hgt*0.865);
+      g.quadraticCurveTo(cx,baseY-hgt*0.925,cx-wdt/2,baseY-hgt*0.865);
+      g.closePath();g.fill();
+      g.strokeStyle=rim;g.lineWidth=2;
+      g.beginPath();g.moveTo(cx-wdt/2,baseY-hgt*0.94);
+      g.quadraticCurveTo(cx,baseY-hgt*1.0,cx+wdt/2,baseY-hgt*0.94);g.stroke();
+      // 島木と貫、中央の額束
+      g.fillStyle=col;
+      g.fillRect(cx-wdt*0.44,baseY-hgt*0.845,wdt*0.88,hgt*0.045);
+      g.fillRect(cx-wdt*0.40,baseY-hgt*0.66,wdt*0.80,hgt*0.05);
+      g.fillRect(cx-wdt*0.028,baseY-hgt*0.80,wdt*0.056,hgt*0.14);
+      // 柱の礎石
+      g.fillStyle='#33262e';
+      for(const dir of [-1,1]){
+        g.beginPath();g.ellipse(cx+dir*wdt*0.36,baseY+2,wdt*0.085,7,0,0,7);g.fill();
+      }
+    })(620,508,208,244);
+    mistBand(556,26,0.15);
+    // --- 花びら・花の部品 ---
+    function petal(x,y,r,rot,col,alpha){
+      g.save();g.translate(x,y);g.rotate(rot);g.globalAlpha=alpha;g.fillStyle=col;
+      g.beginPath();g.moveTo(0,r);
+      g.bezierCurveTo(-r*0.95,r*0.25,-r*0.62,-r*0.85,-r*0.16,-r*0.72);
+      g.quadraticCurveTo(0,-r*0.42,r*0.16,-r*0.72);
+      g.bezierCurveTo(r*0.62,-r*0.85,r*0.95,r*0.25,0,r);
+      g.fill();g.restore();
+    }
+    function flower(x,y,r,rot,alpha){
+      for(let k=0;k<5;k++){
+        const a=rot+k*Math.PI*2/5;
+        petal(x+Math.cos(a)*r*0.62,y+Math.sin(a)*r*0.62,r*0.66,a+Math.PI/2,P.pale,alpha);
+      }
+      g.globalAlpha=alpha;g.fillStyle='#a85d7d';
+      g.beginPath();g.arc(x,y,r*0.22,0,7);g.fill();g.globalAlpha=1;
+    }
+    // 花房: 影の輪郭→中間→光の層を小さな円の重なりで作り、粒で質感を出す
+    function cluster(cx,cy,rx,ry,seed,detail){
+      const tint=Math.abs(seed)%3;
+      const sh=['#6e4258','#75455c','#68405a'][tint], dp=['#96617c','#9e6a84','#8f5c78'][tint];
+      const md=['#bf8aa5','#c793ac','#b985a0'][tint], lt=['#dfb2c5','#e6bccb','#dab0c2'][tint];
+      const layers=[[0,ry*0.10,1.0,sh,0.96],[-rx*0.05,-ry*0.06,0.93,dp,0.96],
+                    [-rx*0.09,-ry*0.16,0.82,md,0.97],[-rx*0.13,-ry*0.26,0.64,lt,0.96]];
+      for(const [ox,oy,sc,col,al] of layers){
+        g.fillStyle=col;g.globalAlpha=al;
+        g.beginPath();g.ellipse(cx+ox,cy+oy,rx*sc*0.86,ry*sc*0.86,0,0,7);g.fill();
+        const n=58;
+        for(let i=0;i<n;i++){
+          const a=i/n*6.283+R(seed+i)*0.24;
+          const rr=0.72+R(seed+i+60)*0.34;
+          const x=cx+ox+Math.cos(a)*rx*sc*rr, y=cy+oy+Math.sin(a)*ry*sc*rr;
+          g.beginPath();g.arc(x,y,rx*sc*(0.09+R(seed+i+120)*0.08),0,7);g.fill();
+        }
       }
       g.globalAlpha=1;
-      for(let i=0;i<16;i++){
-        const a=R(seed+i+140)*6.283, d=Math.sqrt(R(seed+i+180))*rad;
-        const x=cx+Math.cos(a)*d, y=cy+Math.sin(a)*d*0.72;
-        g.fillStyle='rgba(255,240,247,.95)';
-        for(let k=0;k<5;k++){ const pa=k/5*6.283+R(seed+i+220);
-          g.beginPath();g.ellipse(x+Math.cos(pa)*3.4,y+Math.sin(pa)*3.4,3.2,2,pa,0,7);g.fill(); }
-        g.fillStyle='#c94f7d';g.beginPath();g.arc(x,y,1.5,0,7);g.fill();
+      // 粒の質感（上ほど明るく、下ほど影）
+      const dots=detail?340:200;
+      for(let i=0;i<dots;i++){
+        const a=R(seed+i+400)*6.283, d=Math.sqrt(R(seed+i+800));
+        const x=cx+Math.cos(a)*rx*d*0.96, y=cy+Math.sin(a)*ry*d*0.96;
+        const top=0.5-(y-cy)/(ry*2);
+        const pick=R(seed+i+1200);
+        g.fillStyle=top>0.68?(pick<0.6?P.pale:P.light)
+                   :top>0.42?(pick<0.55?P.light:P.mid)
+                   :(pick<0.6?P.deep:P.shadow);
+        g.globalAlpha=0.5+R(seed+i+1600)*0.5;
+        g.beginPath();g.arc(x,y,0.9+R(seed+i+2000)*2.2,0,7);g.fill();
+      }
+      g.globalAlpha=1;
+      // 上縁の光（月明かりの縁）
+      for(let i=0;i<26;i++){
+        const a=Math.PI*(1.08+R(seed+i+2400)*0.84);
+        const x=cx+Math.cos(a)*rx*0.94, y=cy+Math.sin(a)*ry*0.94;
+        g.fillStyle='rgba(247,227,234,.75)';
+        g.beginPath();g.arc(x,y,1.6+R(seed+i+2800)*2.2,0,7);g.fill();
+      }
+      if(detail){
+        const fn=14;
+        for(let i=0;i<fn;i++){
+          const a=R(seed+i+3200)*6.283, d=Math.sqrt(R(seed+i+3600))*0.88;
+          flower(cx+Math.cos(a)*rx*d,cy+Math.sin(a)*ry*d,
+                 4.6+R(seed+i+4000)*3.4,R(seed+i+4400)*6.28,0.92);
+        }
       }
     }
-    // 桜の木（幹＋枝＋花の房）
-    function sakuraTree(cx,baseY,hgt,dir,seed){
-      g.strokeStyle='#33202a';g.lineCap='round';
-      g.lineWidth=hgt*0.075;
-      g.beginPath();g.moveTo(cx,baseY);
-      g.quadraticCurveTo(cx+dir*hgt*0.05,baseY-hgt*0.42,cx+dir*hgt*0.13,baseY-hgt*0.68);g.stroke();
-      const branches=[[0.13,0.68,0.52,0.92],[0.10,0.58,-0.34,0.86],[0.12,0.64,0.30,1.0],[0.06,0.46,0.62,0.66]];
-      for(const [bx,by,ex,ey] of branches){
-        g.lineWidth=hgt*0.032;
-        g.beginPath();g.moveTo(cx+dir*hgt*bx,baseY-hgt*by);
-        g.quadraticCurveTo(cx+dir*hgt*(bx+ex)/2,baseY-hgt*(by+ey)/2-hgt*0.05,
-                           cx+dir*hgt*ex,baseY-hgt*ey);g.stroke();
+    // 枝: 先細りの曲線を描き、枝分かれの先に花房を付ける
+    function branch(x,y,ang,len,wid,depth,seed){
+      const bend=(R(seed)-0.5)*0.55;
+      const ex=x+Math.cos(ang)*len, ey=y+Math.sin(ang)*len;
+      const mx=x+Math.cos(ang+bend)*len*0.52, my=y+Math.sin(ang+bend)*len*0.52;
+      // 先細りの帯として描く
+      const steps=7;let px=x,py=y;
+      for(let i=1;i<=steps;i++){
+        const t=i/steps;
+        const qx=(1-t)*(1-t)*x+2*(1-t)*t*mx+t*t*ex;
+        const qy=(1-t)*(1-t)*y+2*(1-t)*t*my+t*t*ey;
+        g.strokeStyle=P.bark;g.lineCap='round';
+        g.lineWidth=Math.max(1.1,wid*(1-t*0.72));
+        g.beginPath();g.moveTo(px,py);g.lineTo(qx,qy);g.stroke();
+        px=qx;py=qy;
       }
-      blossomCluster(cx+dir*hgt*0.50,baseY-hgt*0.94,hgt*0.30,seed);
-      blossomCluster(cx-dir*hgt*0.32,baseY-hgt*0.88,hgt*0.24,seed+300);
-      blossomCluster(cx+dir*hgt*0.28,baseY-hgt*1.02,hgt*0.27,seed+600);
-      blossomCluster(cx+dir*hgt*0.64,baseY-hgt*0.68,hgt*0.20,seed+900);
-      blossomCluster(cx+dir*hgt*0.08,baseY-hgt*0.80,hgt*0.26,seed+1200);
+      // 上側の縁光
+      g.strokeStyle='rgba(150,105,115,.5)';g.lineWidth=Math.max(0.8,wid*0.22);
+      g.beginPath();g.moveTo(x,y-wid*0.30);
+      g.quadraticCurveTo(mx,my-wid*0.2,ex,ey-1);g.stroke();
+      if(depth<=0){
+        cluster(ex,ey,len*0.47,len*0.34,seed+9000,depth===0);
+        return;
+      }
+      if(depth<=2&&R(seed+50)<0.62)
+        cluster(mx,my,len*0.33,len*0.24,seed+12000,false);
+      const kids=depth>=3?3:2;
+      for(let k=0;k<kids;k++){
+        const spread=(k-(kids-1)/2)*(0.52+R(seed+k*7+90)*0.3);
+        branch(ex,ey,ang+spread+(R(seed+k*13+130)-0.5)*0.22,
+               len*(0.66+R(seed+k*17+170)*0.16),wid*0.60,depth-1,seed+1000+k*331);
+      }
     }
-    sakuraTree(96,572,392,1,5000);
-    sakuraTree(1150,572,368,-1,8000);
-    // 上から垂れる枝（両上隅）
+    // 桜の木: 根張り＋先細りの幹＋樹皮＋主枝
+    function tree(cx,baseY,hgt,dir,seed){
+      // 根張り
+      g.fillStyle=P.bark;
+      for(let i=0;i<6;i++){
+        const a=Math.PI*(0.08+i*0.17), rl=hgt*(0.10+R(seed+i)*0.07);
+        g.beginPath();
+        g.moveTo(cx,baseY-hgt*0.045);
+        g.quadraticCurveTo(cx+Math.cos(a)*rl*0.6,baseY-4,cx+Math.cos(a)*rl,baseY+5);
+        g.quadraticCurveTo(cx+Math.cos(a)*rl*0.42,baseY+3,cx,baseY+4);
+        g.closePath();g.fill();
+      }
+      // 幹（緩く曲がる先細り）
+      const topX=cx+dir*hgt*0.10, topY=baseY-hgt*0.60;
+      const midX=cx+dir*hgt*0.015, midY=baseY-hgt*0.32;
+      const bw=hgt*0.068, tw=hgt*0.024;
+      g.fillStyle=P.bark;g.beginPath();
+      g.moveTo(cx-bw,baseY+4);
+      g.quadraticCurveTo(midX-bw*0.72,midY,topX-tw,topY);
+      g.lineTo(topX+tw,topY);
+      g.quadraticCurveTo(midX+bw*0.78,midY,cx+bw,baseY+4);
+      g.closePath();g.fill();
+      // 樹皮の縦筋と節
+      g.lineCap='round';
+      for(let i=0;i<9;i++){
+        const fx=-0.75+i*0.19+R(seed+i+300)*0.08;
+        g.strokeStyle=i%2?'rgba(99,67,77,.55)':'rgba(16,10,14,.6)';
+        g.lineWidth=1.6+R(seed+i+340)*1.6;
+        g.beginPath();
+        g.moveTo(cx+fx*bw,baseY);
+        g.quadraticCurveTo(midX+fx*bw*0.7,midY,topX+fx*tw,topY+8);
+        g.stroke();
+      }
+      g.strokeStyle='rgba(150,105,115,.65)';g.lineWidth=2.6;
+      g.beginPath();g.moveTo(cx+dir*bw*0.92,baseY-6);
+      g.quadraticCurveTo(midX+dir*bw*0.72,midY,topX+dir*tw*0.9,topY+6);g.stroke();
+      // 主枝（外側・内側・上へ。内側は中央を空けるため短め）
+      const mains=[
+        [0.56,-1.95,0.34],[0.60,-1.35,0.36],[0.58,-0.78,0.30],
+        [0.50,-2.45,0.30],[0.44,-0.42,0.24],[0.62,-1.62,0.40]];
+      mains.forEach(([fy,ang,fl],i)=>{
+        const sx=cx+dir*hgt*0.10*fy*1.4, sy=baseY-hgt*fy;
+        const a=dir>0?ang:Math.PI-ang;
+        branch(sx,sy,a,hgt*fl,hgt*0.033,3,seed+20000+i*4000);
+      });
+      // 幹の途中の小枝と花房
+      branch(cx+dir*hgt*0.03,baseY-hgt*0.40,dir>0?-0.55:Math.PI+0.55,
+             hgt*0.20,hgt*0.016,2,seed+46000);
+      cluster(topX+dir*hgt*0.02,topY-hgt*0.10,hgt*0.21,hgt*0.15,seed+50000,true);
+    }
+    tree(52,588,438,1,51000);
+    tree(1188,588,416,-1,91000);
+    // --- 石灯籠（両側・暖かい火袋の光） ---
+    function lantern(cx,baseY,hgt){
+      const w=hgt*0.42;
+      const glow=g.createRadialGradient(cx,baseY-hgt*0.62,4,cx,baseY-hgt*0.62,hgt*0.85);
+      glow.addColorStop(0,'rgba(255,205,140,.42)');glow.addColorStop(1,'rgba(255,205,140,0)');
+      g.fillStyle=glow;g.beginPath();g.arc(cx,baseY-hgt*0.62,hgt*0.85,0,7);g.fill();
+      g.fillStyle=P.stone;
+      g.beginPath();g.ellipse(cx,baseY+3,w*0.52,6,0,0,7);g.fill();      // 基礎
+      g.fillRect(cx-w*0.30,baseY-hgt*0.10,w*0.60,hgt*0.10);             // 基壇
+      g.fillRect(cx-w*0.11,baseY-hgt*0.46,w*0.22,hgt*0.36);             // 竿
+      g.fillRect(cx-w*0.34,baseY-hgt*0.52,w*0.68,hgt*0.07);             // 中台
+      g.fillRect(cx-w*0.27,baseY-hgt*0.74,w*0.54,hgt*0.22);             // 火袋
+      g.fillStyle='#ffd9a0';                                            // 火袋の窓
+      g.fillRect(cx-w*0.15,baseY-hgt*0.705,w*0.30,hgt*0.15);
+      g.fillStyle='rgba(255,244,214,.95)';
+      g.beginPath();g.ellipse(cx,baseY-hgt*0.63,w*0.075,hgt*0.05,0,0,7);g.fill();
+      g.fillStyle=P.stone;
+      g.beginPath();                                                    // 笠（反り返る屋根）
+      g.moveTo(cx-w*0.62,baseY-hgt*0.76);
+      g.quadraticCurveTo(cx,baseY-hgt*0.98,cx+w*0.62,baseY-hgt*0.76);
+      g.quadraticCurveTo(cx,baseY-hgt*0.845,cx-w*0.62,baseY-hgt*0.76);
+      g.closePath();g.fill();
+      g.beginPath();g.arc(cx,baseY-hgt*0.93,w*0.10,0,7);g.fill();       // 宝珠
+      g.strokeStyle='rgba(214,190,205,.5)';g.lineWidth=1.8;             // 笠の縁光
+      g.beginPath();g.moveTo(cx-w*0.62,baseY-hgt*0.76);
+      g.quadraticCurveTo(cx,baseY-hgt*0.98,cx+w*0.62,baseY-hgt*0.76);g.stroke();
+      // 笠に積もった花びら
+      for(let i=0;i<7;i++)
+        petal(cx+(R(i+cx)-0.5)*w*0.9,baseY-hgt*(0.80+R(i+cx+40)*0.10),
+              3.4+R(i+cx+80)*2.4,R(i+cx+120)*6.28,P.light,0.9);
+    }
+    lantern(306,508,112);
+    lantern(884,508,104);
+    // --- 前景: 上隅から差し込む枝 ---
     for(const dir of [1,-1]){
-      const ox=dir>0?BG_X+30:BG_X+BG_W-30;
-      g.strokeStyle='#33202a';g.lineWidth=13;g.lineCap='round';
-      g.beginPath();g.moveTo(ox,BG_Y+96);
-      g.quadraticCurveTo(ox+dir*190,BG_Y+128,ox+dir*330,BG_Y+196);g.stroke();
-      blossomCluster(ox+dir*120,BG_Y+122,86,dir>0?11000:14000);
-      blossomCluster(ox+dir*268,BG_Y+172,72,dir>0?11300:14300);
-      blossomCluster(ox+dir*36,BG_Y+108,64,dir>0?11600:14600);
+      const ox=dir>0?BG_X+6:BG_X+BG_W-6, oy=BG_Y+118;
+      branch(ox,oy,dir>0?0.30:Math.PI-0.30,216,13,2,dir>0?131000:151000);
+      branch(ox,oy-64,dir>0?0.08:Math.PI-0.08,176,9,2,dir>0?171000:191000);
     }
-    // 舞う花びら
-    for(let i=0;i<150;i++){
-      const x=BG_X+R(i+17000)*BG_W, y=BG_Y+50+R(i+17400)*(BG_H-120);
-      const r=3.4+R(i+17800)*6.4;
-      g.save();g.translate(x,y);g.rotate(R(i+18200)*6.28);
-      g.fillStyle='rgba(255,'+(175+R(i+18600)*55|0)+',212,'+(0.35+R(i+19000)*0.55)+')';
-      g.beginPath();g.ellipse(0,0,r,r*0.55,0,0,7);g.fill();g.restore();
+    // --- 舞う花びら（静止分。動く分は drawBG で重ねる） ---
+    for(let i=0;i<110;i++){
+      const x=BG_X+R(i+210000)*BG_W, y=BG_Y+70+R(i+210400)*(BG_H-190);
+      petal(x,y,3+R(i+210800)*5.2,R(i+211200)*6.28,
+            i%4?P.light:P.pale,0.35+R(i+211600)*0.55);
     }
-    // 地面の花びらの絨毯
-    for(let i=0;i<220;i++){
-      const x=BG_X+R(i+20000)*BG_W, y=528+R(i+20400)*66;
-      const r=3+R(i+20800)*6;
-      g.save();g.translate(x,y);g.rotate(R(i+21200)*6.28);
-      g.fillStyle='rgba(255,'+(165+R(i+21600)*60|0)+',205,'+(0.30+R(i+22000)*0.55)+')';
-      g.beginPath();g.ellipse(0,0,r,r*0.42,0,0,7);g.fill();g.restore();
+    // 手前の大きな花びら（ぼけた前景）
+    for(let i=0;i<9;i++){
+      const x=(i%2?BG_X+40+R(i+212000)*300:BG_X+BG_W-340+R(i+212000)*300);
+      const y=BG_Y+150+R(i+212400)*430;
+      petal(x,y,13+R(i+212800)*12,R(i+213200)*6.28,P.pale,0.16+R(i+213600)*0.12);
     }
+    // --- 地面の花びらの絨毯（木の下に濃く） ---
+    for(const [gx,gw] of [[150,430],[1090,430],[620,520]]){
+      const gr=g.createRadialGradient(gx,586,10,gx,586,gw/2);
+      gr.addColorStop(0,'rgba(223,178,197,.30)');gr.addColorStop(1,'rgba(223,178,197,0)');
+      g.fillStyle=gr;g.beginPath();g.ellipse(gx,586,gw/2,30,0,0,7);g.fill();
+    }
+    for(let i=0;i<260;i++){
+      const under=i<170;
+      const cx=under?(i%2?150:1090):620;
+      const x=cx+(R(i+220000)-0.5)*(under?460:760);
+      const y=548+R(i+220400)*58;
+      petal(x,y,2.6+R(i+220800)*4.4,R(i+221200)*6.28,
+            i%3?P.mid:P.light,0.35+R(i+221600)*0.55);
+    }
+    mistBand(574,22,0.12);
+    // --- 仕上げ: 中央の可読性と四隅の締め ---
+    const vg=g.createRadialGradient(WORLD_W/2,300,240,WORLD_W/2,300,860);
+    vg.addColorStop(0,'rgba(12,8,22,0)');vg.addColorStop(1,'rgba(12,8,22,.42)');
+    g.fillStyle=vg;g.fillRect(BG_X,BG_Y,BG_W,BG_H);
+
   }
 }
 function bgRand(seed,n){ const v=Math.sin(seed*127.1+n*311.7)*43758.5453; return v-Math.floor(v); }
 function renderBGCache(bgId){
+  const _bgId=bgId||effectiveBgSkin();
   const th=currentBgTheme(bgId);
   const c=document.createElement('canvas');c.width=BG_W;c.height=BG_H;
   const g=c.getContext('2d');g.translate(-BG_X,-BG_Y);
@@ -10763,6 +11028,7 @@ function renderBGCache(bgId){
   const horizon=g.createRadialGradient(WORLD_W/2,CAMERA_BASE_BOTTOM+60,60,WORLD_W/2,CAMERA_BASE_BOTTOM+60,760);
   horizon.addColorStop(0,th.aurora[1]+'0.20)');horizon.addColorStop(1,th.aurora[1]+'0)');
   g.fillStyle=horizon;g.fillRect(BG_X,BG_Y,BG_W,BG_H);
+  if(_bgId!=='sakura_tree'){
   // 星雲（ぼんやりした色の雲）
   for(let i=0;i<7;i++){
     const x=80+R(i)*1080,y=BG_Y+70+R(i+20)*330,r=150+R(i+40)*230;
@@ -10877,7 +11143,8 @@ function renderBGCache(bgId){
       g.beginPath();g.ellipse(x,cy+Math.sin(i*2.3+layer)*10,r,r*0.34,0,0,7);g.fill();
     }
   }
-  drawBgSkinDecor(g,bgId||effectiveBgSkin());
+  }
+  drawBgSkinDecor(g,_bgId);
   // 上限ライン（天井・上画面外判定の目印）: 線より上の危険ゾーン＋赤い破線。
   const tg=g.createLinearGradient(0,CEILING_Y-70,0,CEILING_Y+34);
   tg.addColorStop(0,'rgba(255,70,70,.40)');tg.addColorStop(0.67,'rgba(255,70,70,.34)');
@@ -10914,8 +11181,9 @@ function drawBG(){
     ctx.globalAlpha=0.45+0.4*Math.sin(timeMs/700+s.tw);
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();
   }
-  // 流れ星（約7秒に1回、0.9秒だけ）
-  const cycle=t%7;
+  const _sakuraBg=effectiveBgSkin()==='sakura_tree';
+  // 流れ星（約7秒に1回、0.9秒だけ。桜背景では出さない）
+  const cycle=_sakuraBg?99:t%7;
   if(cycle<0.9){
     const p=cycle/0.9, sx=180+p*760, sy=36+p*190;
     const lg=ctx.createLinearGradient(sx-130,sy-33,sx,sy);
@@ -10926,8 +11194,26 @@ function drawBG(){
     ctx.globalAlpha=0.9*(1-p);ctx.fillStyle='#fff';
     ctx.beginPath();ctx.arc(sx,sy,3.2,0,7);ctx.fill();
   }
+  if(_sakuraBg){
+    // 舞い落ちる花びら（風に流れて回転しながら落ちる）
+    for(let i=0;i<38;i++){
+      const ph=((t*(0.045+ (i%5)*0.008))+(i*0.173))%1;
+      const x=((i*173)%(WORLD_W+240))-120+Math.sin(t*0.9+i*2.1)*34+ph*150;
+      const y=-160+ph*(CAMERA_BASE_BOTTOM+240);
+      const r=3.4+(i%4)*1.5;
+      ctx.save();ctx.translate(x,y);ctx.rotate(t*(1.1+(i%3)*0.5)+i*1.7);
+      ctx.globalAlpha=0.55+0.4*Math.sin(ph*Math.PI);
+      ctx.fillStyle=i%4?'#e3b3c6':'#f3dde6';
+      ctx.beginPath();ctx.moveTo(0,r);
+      ctx.bezierCurveTo(-r*0.95,r*0.25,-r*0.62,-r*0.85,-r*0.16,-r*0.72);
+      ctx.quadraticCurveTo(0,-r*0.42,r*0.16,-r*0.72);
+      ctx.bezierCurveTo(r*0.62,-r*0.85,r*0.95,r*0.25,0,r);
+      ctx.fill();ctx.restore();
+    }
+    ctx.globalAlpha=1;
+  }
   // 舞う光の粒
-  for(const f of fireflies){
+  for(const f of _sakuraBg?[]:fireflies){
     const y=f.y-((t*14*f.sp+f.ph*40)%460);
     const yy=y<70?y+460:y;
     const x=f.x+Math.sin(t*f.sp+f.ph)*26;
@@ -14102,6 +14388,7 @@ function drawPreviewChar(c,x,y,scale,combo){
 function drawBgPreviewDecor(c,w,h,id,th){
   const R=(n)=>bgRand(991,n);
   c.save();
+  if(id!=='sakura_tree'){
   // 星雲＋月
   for(let i=0;i<4;i++){ const x=R(i)*w,y=R(i+20)*h*0.7,r=w*0.22;
     const ng=c.createRadialGradient(x,y,4,x,y,r);
@@ -14116,6 +14403,7 @@ function drawBgPreviewDecor(c,w,h,id,th){
     const x=fx*w,y=fy*h,ww=fw*w;
     c.beginPath();c.moveTo(x,y);c.lineTo(x+ww,y);c.lineTo(x+ww*0.7,y+ww*0.22);
     c.lineTo(x+ww*0.5,y+ww*0.34);c.lineTo(x+ww*0.3,y+ww*0.2);c.closePath();c.fill(); }
+  }
   if(id==='sakura'){
     for(let i=0;i<36;i++){ const x=R(i)*w,y=R(i+200)*h,r=3+R(i+400)*5;
       c.save();c.translate(x,y);c.rotate(R(i+600)*6.28);
@@ -14222,49 +14510,132 @@ function drawBgPreviewDecor(c,w,h,id,th){
       c.fillStyle='rgba(255,255,255,'+(0.4+R(i+500)*0.55)+')';
       c.beginPath();c.arc(R(i)*w,R(i+200)*h,1.2+R(i+400)*2.2,0,7);c.fill(); }
   }else if(id==='sakura_tree'){
-    const blossomCols=['#ffd3e4','#ffb9d4','#ff9ec4','#ffe6f0'];
-    // 山の影
-    c.fillStyle='rgba(38,18,54,.85)';
-    c.beginPath();c.moveTo(0,h);c.lineTo(w*0.30,h*0.58);c.lineTo(w*0.58,h);c.closePath();c.fill();
-    c.beginPath();c.moveTo(w*0.52,h);c.lineTo(w*0.82,h*0.54);c.lineTo(w,h);c.closePath();c.fill();
-    function cluster(cx,cy,rad,seed){
-      for(let i=0;i<20;i++){
-        const a=R(seed+i)*6.283,d=Math.sqrt(R(seed+i+40))*rad;
-        c.fillStyle=blossomCols[(i+seed)%blossomCols.length];c.globalAlpha=0.88;
-        c.beginPath();c.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d*0.72,rad*(0.22+R(seed+i+80)*0.2),0,7);c.fill();
+    // 満開の桜 v2 プレビュー（対戦背景と同じ景色を縮小版で）
+    const P={shadow:'#6e4258',deep:'#96617c',mid:'#bf8aa5',light:'#dfb2c5',pale:'#f3dde6',bark:'#2a1d23'};
+    const u=Math.min(w,h)/300;
+    // 月
+    const mg=c.createRadialGradient(w*0.73,h*0.16,4,w*0.73,h*0.16,w*0.24);
+    mg.addColorStop(0,'rgba(246,231,238,.40)');mg.addColorStop(1,'rgba(246,231,238,0)');
+    c.fillStyle=mg;c.beginPath();c.arc(w*0.73,h*0.16,w*0.24,0,7);c.fill();
+    c.fillStyle='#f6e7ee';c.beginPath();c.arc(w*0.73,h*0.16,17*u+6,0,7);c.fill();
+    // 山並みと霧
+    function ridge(baseY,amp,col,seed,alpha){
+      c.globalAlpha=alpha;c.fillStyle=col;c.beginPath();c.moveTo(0,h);
+      for(let x=0;x<=w;x+=w/12){
+        const y=baseY-Math.abs(Math.sin(x/w*3.4+seed))*amp-Math.sin(x/w*9+seed*2.7)*amp*0.25;
+        x===0?c.lineTo(x,y):c.quadraticCurveTo(x-w/24,y-amp*0.12,x,y);
+      }
+      c.lineTo(w,h);c.closePath();c.fill();c.globalAlpha=1;
+    }
+    ridge(h*0.72,h*0.20,'#4a3358',3.1,0.8);
+    c.fillStyle='rgba(238,205,220,.14)';c.fillRect(0,h*0.66,w,h*0.10);
+    ridge(h*0.82,h*0.15,'#3a2745',7.7,0.95);
+    ridge(h*0.94,h*0.09,'#2c1e33',12.3,1);
+    // 鳥居
+    (function torii(cx,baseY,hgt,wdt){
+      c.fillStyle='#43262e';
+      for(const dir of [-1,1]){
+        const bx=cx+dir*wdt*0.36,tx=cx+dir*wdt*0.325,pw=wdt*0.055;
+        c.beginPath();c.moveTo(bx-pw,baseY);c.lineTo(tx-pw*0.82,baseY-hgt*0.86);
+        c.lineTo(tx+pw*0.82,baseY-hgt*0.86);c.lineTo(bx+pw,baseY);c.closePath();c.fill();
+      }
+      c.beginPath();c.moveTo(cx-wdt/2,baseY-hgt*0.94);
+      c.quadraticCurveTo(cx,baseY-hgt*1.0,cx+wdt/2,baseY-hgt*0.94);
+      c.lineTo(cx+wdt/2,baseY-hgt*0.865);
+      c.quadraticCurveTo(cx,baseY-hgt*0.925,cx-wdt/2,baseY-hgt*0.865);
+      c.closePath();c.fill();
+      c.fillRect(cx-wdt*0.44,baseY-hgt*0.845,wdt*0.88,hgt*0.045);
+      c.fillRect(cx-wdt*0.40,baseY-hgt*0.66,wdt*0.80,hgt*0.05);
+      c.fillRect(cx-wdt*0.028,baseY-hgt*0.80,wdt*0.056,hgt*0.14);
+    })(w*0.5,h*0.985,h*0.34,w*0.20);
+    // 花房と木
+    function cluster(cx,cy,rx,ry,seed){
+      const layers=[[0,ry*0.10,1,P.shadow],[-rx*0.06,-ry*0.08,0.92,P.deep],
+                    [-rx*0.10,-ry*0.18,0.80,P.mid],[-rx*0.14,-ry*0.28,0.62,P.light]];
+      for(const [ox,oy,sc,col] of layers){
+        c.fillStyle=col;c.globalAlpha=0.96;
+        c.beginPath();c.ellipse(cx+ox,cy+oy,rx*sc*0.86,ry*sc*0.86,0,0,7);c.fill();
+        for(let i=0;i<46;i++){
+          const a=i/46*6.283+R(seed+i)*0.24, rr=0.72+R(seed+i+60)*0.34;
+          c.beginPath();c.arc(cx+ox+Math.cos(a)*rx*sc*rr,cy+oy+Math.sin(a)*ry*sc*rr,
+                              rx*sc*(0.09+R(seed+i+120)*0.08),0,7);c.fill();
+        }
+      }
+      c.globalAlpha=1;
+      for(let i=0;i<150;i++){
+        const a=R(seed+i+400)*6.283,d=Math.sqrt(R(seed+i+800));
+        const x=cx+Math.cos(a)*rx*d*0.96,y=cy+Math.sin(a)*ry*d*0.96;
+        const top=0.5-(y-cy)/(ry*2);
+        c.fillStyle=top>0.65?P.pale:top>0.4?P.light:P.deep;
+        c.globalAlpha=0.55+R(seed+i+1200)*0.45;
+        c.beginPath();c.arc(x,y,1+R(seed+i+1600)*2*u+0.6,0,7);c.fill();
       }
       c.globalAlpha=1;
     }
-    function tree(cx,baseY,hgt,dir,seed){
-      c.strokeStyle='#33202a';c.lineCap='round';c.lineWidth=Math.max(3,hgt*0.07);
-      c.beginPath();c.moveTo(cx,baseY);
-      c.quadraticCurveTo(cx+dir*hgt*0.05,baseY-hgt*0.42,cx+dir*hgt*0.13,baseY-hgt*0.68);c.stroke();
-      c.lineWidth=Math.max(2,hgt*0.03);
-      c.beginPath();c.moveTo(cx+dir*hgt*0.12,baseY-hgt*0.64);
-      c.quadraticCurveTo(cx+dir*hgt*0.34,baseY-hgt*0.86,cx+dir*hgt*0.52,baseY-hgt*0.92);c.stroke();
-      c.beginPath();c.moveTo(cx+dir*hgt*0.10,baseY-hgt*0.56);
-      c.quadraticCurveTo(cx-dir*hgt*0.14,baseY-hgt*0.76,cx-dir*hgt*0.32,baseY-hgt*0.86);c.stroke();
-      cluster(cx+dir*hgt*0.46,baseY-hgt*0.94,hgt*0.30,seed);
-      cluster(cx-dir*hgt*0.28,baseY-hgt*0.88,hgt*0.24,seed+300);
-      cluster(cx+dir*hgt*0.10,baseY-hgt*0.84,hgt*0.27,seed+600);
+    function branch(x,y,ang,len,wid,depth,seed){
+      const ex=x+Math.cos(ang)*len,ey=y+Math.sin(ang)*len;
+      const mx=x+Math.cos(ang+(R(seed)-0.5)*0.5)*len*0.52;
+      const my=y+Math.sin(ang+(R(seed)-0.5)*0.5)*len*0.52;
+      c.strokeStyle=P.bark;c.lineCap='round';c.lineWidth=Math.max(1,wid);
+      c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(mx,my,ex,ey);c.stroke();
+      if(depth<=0){cluster(ex,ey,len*0.47,len*0.34,seed+9000);return;}
+      if(depth<=2&&R(seed+50)<0.62)cluster(mx,my,len*0.33,len*0.24,seed+12000);
+      const kids=depth>=3?3:2;
+      for(let k=0;k<kids;k++){
+        const spread=(k-(kids-1)/2)*0.58;
+        branch(ex,ey,ang+spread,len*0.70,wid*0.6,depth-1,seed+1000+k*331);
+      }
     }
-    tree(w*0.10,h*1.0,h*0.78,1,5000);
-    tree(w*0.92,h*1.0,h*0.72,-1,8000);
-    cluster(w*0.16,h*0.10,w*0.16,11000);
-    cluster(w*0.86,h*0.08,w*0.15,14000);
-    // 舞う花びら＋地面の絨毯
-    for(let i=0;i<44;i++){
-      const x=R(i+17000)*w,y=R(i+17400)*h,r=2+R(i+17800)*3.6;
-      c.save();c.translate(x,y);c.rotate(R(i+18200)*6.28);
-      c.fillStyle='rgba(255,195,220,.85)';
+    function tree(cx,baseY,hgt,dir,seed){
+      const topX=cx+dir*hgt*0.10,topY=baseY-hgt*0.60;
+      const bw=hgt*0.068,tw=hgt*0.024;
+      c.fillStyle=P.bark;c.beginPath();
+      c.moveTo(cx-bw,baseY);c.quadraticCurveTo(cx-bw*0.7,baseY-hgt*0.32,topX-tw,topY);
+      c.lineTo(topX+tw,topY);
+      c.quadraticCurveTo(cx+bw*0.78,baseY-hgt*0.32,cx+bw,baseY);
+      c.closePath();c.fill();
+      const mains=[[0.56,-1.95,0.34],[0.60,-1.35,0.36],[0.58,-0.78,0.30],
+                   [0.50,-2.45,0.30],[0.44,-0.42,0.24],[0.62,-1.62,0.40]];
+      mains.forEach(([fy,ang,fl],i)=>{
+        branch(cx+dir*hgt*0.10*fy*1.4,baseY-hgt*fy,dir>0?ang:Math.PI-ang,
+               hgt*fl,Math.max(1.4,hgt*0.024),3,seed+20000+i*4000);
+      });
+      cluster(topX,topY-hgt*0.10,hgt*0.21,hgt*0.15,seed+50000);
+    }
+    tree(w*0.07,h*1.0,h*0.92,1,51000);
+    tree(w*0.93,h*1.0,h*0.87,-1,91000);
+    // 石灯籠
+    for(const fx of [0.24,0.76]){
+      const cx=w*fx,baseY=h*0.99,hgt=h*0.20,ww=hgt*0.42;
+      const glow=c.createRadialGradient(cx,baseY-hgt*0.62,2,cx,baseY-hgt*0.62,hgt*0.8);
+      glow.addColorStop(0,'rgba(255,205,140,.45)');glow.addColorStop(1,'rgba(255,205,140,0)');
+      c.fillStyle=glow;c.beginPath();c.arc(cx,baseY-hgt*0.62,hgt*0.8,0,7);c.fill();
+      c.fillStyle='#4c4450';
+      c.fillRect(cx-ww*0.30,baseY-hgt*0.10,ww*0.60,hgt*0.10);
+      c.fillRect(cx-ww*0.11,baseY-hgt*0.46,ww*0.22,hgt*0.36);
+      c.fillRect(cx-ww*0.34,baseY-hgt*0.52,ww*0.68,hgt*0.07);
+      c.fillRect(cx-ww*0.27,baseY-hgt*0.74,ww*0.54,hgt*0.22);
+      c.fillStyle='#ffd9a0';c.fillRect(cx-ww*0.15,baseY-hgt*0.705,ww*0.30,hgt*0.15);
+      c.fillStyle='#4c4450';c.beginPath();
+      c.moveTo(cx-ww*0.62,baseY-hgt*0.76);
+      c.quadraticCurveTo(cx,baseY-hgt*0.98,cx+ww*0.62,baseY-hgt*0.76);
+      c.quadraticCurveTo(cx,baseY-hgt*0.845,cx-ww*0.62,baseY-hgt*0.76);
+      c.closePath();c.fill();
+    }
+    // 舞う花びらと絨毯
+    for(let i=0;i<70;i++){
+      const x=R(i+210000)*w,y=R(i+210400)*h,r=2+R(i+210800)*3.6;
+      c.save();c.translate(x,y);c.rotate(R(i+211200)*6.28);
+      c.fillStyle=i%4?'rgba(223,178,197,.85)':'rgba(243,221,230,.9)';
       c.beginPath();c.ellipse(0,0,r,r*0.55,0,0,7);c.fill();c.restore();
     }
-    for(let i=0;i<50;i++){
-      const x=R(i+20000)*w,y=h*0.90+R(i+20400)*h*0.10,r=2+R(i+20800)*3.4;
-      c.save();c.translate(x,y);c.rotate(R(i+21200)*6.28);
-      c.fillStyle='rgba(255,185,212,.8)';
+    for(let i=0;i<80;i++){
+      const x=R(i+220000)*w,y=h*0.92+R(i+220400)*h*0.08,r=2+R(i+220800)*3.2;
+      c.save();c.translate(x,y);c.rotate(R(i+221200)*6.28);
+      c.fillStyle='rgba(191,138,165,.8)';
       c.beginPath();c.ellipse(0,0,r,r*0.42,0,0,7);c.fill();c.restore();
     }
+
   }
   c.restore();
 }
