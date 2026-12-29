@@ -806,7 +806,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.29-hirari-wa2</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.29-champion-pistol</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1151,7 +1151,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-hirari-wa2';
+const BUILD_VERSION='v2026.12.29-champion-pistol';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -2440,7 +2440,7 @@ const I18N={
 "ヴォイドキャノン":["Void Cannon", "보이드 캐논", "虚空炮"],
 "ドラゴンブラスター":["Dragon Blaster", "드래곤 블래스터", "巨龙爆破枪"],
 "アイスブラスター":["Ice Blaster", "아이스 블래스터", "冰霜爆破枪"],
-"トロフィーキャノン":["Trophy Cannon", "트로피 캐논", "奖杯炮"],
+"チャンピオンピストル":["Champion Pistol", "챔피언 피스톨", "冠军手枪"],
 "魔法のステッキ":["Magic Wand", "마법 지팡이", "魔法棒"],
 "刀ブラスター":["Katana Blaster", "카타나 블래스터", "太刀爆破枪"],
 "アイドルマイク":["Idol Mic", "아이돌 마이크", "偶像麦克风"],
@@ -3150,7 +3150,7 @@ const WEAPON_SKINS=[
  {id:'void',label:'ヴォイドキャノン',price:320,rarity:'SSR',body:'#241536',tip:'#c77dff',grip:'#3c1d5e',shape:'void'},
  {id:'dragon',label:'ドラゴンブラスター',price:220,rarity:'SR',body:'#c62f3b',tip:'#ffb03d',grip:'#5e1220',shape:'dragon'},
  {id:'ice',label:'アイスブラスター',price:130,rarity:'R',body:'#bfefff',tip:'#ffffff',grip:'#3d8fc2',shape:'ice'},
- {id:'trophy',label:'トロフィーキャノン',price:null,reward:'大会報酬',body:'#26282e',tip:'#ffd23d',grip:'#15161a',shape:'trophy'},
+ {id:'trophy',label:'チャンピオンピストル',price:null,reward:'大会報酬',body:'#26282e',tip:'#ffd23d',grip:'#15161a',shape:'trophy'},
  {id:'wand',label:'魔法のステッキ',price:320,rarity:'SSR',body:'#ff7ac8',tip:'#ffe259',grip:'#c94f8f',shape:'wand'},
  {id:'katana',label:'刀ブラスター',price:220,rarity:'SR',body:'#dfe8f5',tip:'#ffffff',grip:'#2b2118',shape:'katana'},
  {id:'mic',label:'アイドルマイク',price:130,rarity:'R',body:'#54d8ff',tip:'#ff7ac8',grip:'#1b7fb8',shape:'mic'},
@@ -3705,7 +3705,7 @@ function weaponScaleFor(skin){
   // 銃口までの基準22px→31px（約1.41倍）。グリップ原点で拡大するので
   // 手元の位置は変わらず、判定・性能・物理も不変（見た目だけ）。
   const sh=skin&&skin.shape;
-  if(sh==='trophy')return 0.82;
+  if(sh==='trophy')return 0.74; // チャンピオンピストルは少し小さく（2026-12-29本人指示）
   const base=Math.max(0.78,Math.min(1.24,31/weaponTipX(skin)));
   // 神楽鈴ブラスターだけ約1.5倍（2026-12-26 10:20 本人指示「神楽鈴ブラスターで隠して」「デカくして」）。
   // グリップ原点で拡大するので手元の位置は変わらず、手元周りが武器で隠れる。
@@ -3787,7 +3787,7 @@ function drawAnimeFace(c,skin,pose,rect){
 // 画像武器は絵の中の握り位置を目視で指定した。
 function weaponGripPoint(skin){
   const sh=skin&&skin.shape;
-  if(sh==='trophy')return [5,13.5];
+  if(sh==='trophy')return [6,11.2]; // 実イラストのグリップ中心（旧[5,13.5]は下へずれていた）
   if(sh==='cb01')return [-0.4,14];
   if(sh==='katana'||sh==='beam')return [4,0];
   if(sh==='img'){
@@ -3917,6 +3917,15 @@ function sanitizeSkins(){
     if(!settings.ownedSkins[cat].includes(defId))settings.ownedSkins[cat].push(defId);
     if(!settings.ownedSkins[cat].includes(settings.skins[cat]))settings.skins[cat]=defId;
   }
+  // 和風一式の背景を「満開の桜」へ差し替え（2026-12-29本人指示）。
+  // 旧一式（背景=桜吹雪の空）を所有済みの人は新しい背景も所有済みにし、
+  // 旧一式を装備中だった人は背景も満開の桜へ移す（再購入にならない）。
+  const waOld={char:'img_kon',weapon:'kon_wa_pistol',bullet:'sakura',trail:'sakura',kill:'sakura'};
+  if(Object.entries(waOld).every(([cat,id])=>settings.ownedSkins[cat].includes(id))
+     &&settings.ownedSkins.bg.includes('sakura')
+     &&!settings.ownedSkins.bg.includes('sakura_tree'))settings.ownedSkins.bg.push('sakura_tree');
+  if(Object.entries(waOld).every(([cat,id])=>settings.skins[cat]===id)
+     &&settings.skins.bg==='sakura')settings.skins.bg='sakura_tree';
   settings.tournamentAuraOn=settings.tournamentAuraOn!==false;
  settings.skins.aura=effectiveAuraForCombo(settings.skins);settings.skins.foot='none';settings.skins.motion='none'; // 足元・軌跡は削除済み。オーラは大会スキン装備時だけ
   settings.coins=isFinite(settings.coins)?Math.max(0,Math.floor(settings.coins)):300;
@@ -14201,7 +14210,7 @@ const SET_PACKS=[
  {id:'galaxy',label:'銀河一式',price:1000,items:{char:'shadow',weapon:'void',bullet:'galaxy',trail:'galaxy',kill:'galaxy',bg:'galaxy'}},
  {id:'abyss',label:'深淵一式',price:1000,items:{char:'img_witch',weapon:'moon_witch',bullet:'galaxy',trail:'galaxy',kill:'void',bg:'ocean'}},
  {id:'magical',label:'魔法少女一式',price:1000,items:{char:'img_magical',weapon:'wand',bullet:'heart',trail:'heart',kill:'heart',bg:'sakura'}},
- {id:'wa',label:'和風一式',price:1000,items:{char:'img_kon',weapon:'kon_wa_pistol',bullet:'sakura',trail:'sakura',kill:'sakura',bg:'sakura'}},
+ {id:'wa',label:'和風一式',price:1000,items:{char:'img_kon',weapon:'kon_wa_pistol',bullet:'sakura',trail:'sakura',kill:'sakura',bg:'sakura_tree'}},
  {id:'aurora_post',label:'オーロラ郵便一式',price:null,notForSale:true,badge:'バトルパス限定',items:{char:'img_aurora',weapon:'aurora_post',bullet:'aurora_post',trail:'aurora_post',kill:'aurora_post',bg:'aurora_post'}},
 ];
 let lockerSelectedPack=null;
@@ -14239,14 +14248,14 @@ function buySetPack(pack){
     setRewardedStatus(pack.label+'はバトルパス限定だよ。バトルパスはまだ未解放（準備中）だよ。');
     playSfx('ui');return;
   }
-  if(pack.notForSale){ // 所有済みは装備だけ（購入なし）
+  if(pack.notForSale||setPackOwned(pack)){ // 所有済みは装備だけ（購入なし・再課金しない）
     for(const [cat,id] of Object.entries(pack.items))settings.skins[cat]=id;
     storageSet(SETTINGS_KEY,settings);
     lockerSelectedPack=pack.id;
     lockerPreview=Object.assign({},settings.skins,pack.items);
     renderLocker();syncRewardedButtons();
     if(typeof lobbyOpen!=='undefined'&&lobbyOpen)refreshLobby();
-    setRewardedStatus(pack.label+'を装備したよ（バトルパス限定）。');
+    setRewardedStatus(pack.label+'を装備したよ。');
     playSfx('ui');return;
   }
   if(!coinsInfinite()&&settings.coins<pack.price){
@@ -14820,7 +14829,8 @@ function drawSkinCard(cv2,cat,item){
     // キャラ側の武器は出さず、武器全体がカード内に切れずに見える形にする
     drawPreviewChar(c,34,cv2.height/2+4,0.75,Object.assign({},combo,{hideWeapon:true}));
     const cardBig=item.id==='miko_bell';
-    c.save();c.translate(cardBig?86:92,cv2.height/2);c.scale(cardBig?2.2:1.9,cardBig?2.2:1.9);
+    const cardScale=cardBig?2.2:(item.id==='trophy'?1.7:1.9); // チャンピオンピストルは少し小さく、カード内で切れない形
+    c.save();c.translate(cardBig?86:(item.id==='trophy'?84:92),cv2.height/2);c.scale(cardScale,cardScale);
     drawWeaponShape(c,item,'#2b3550');c.restore();
   }else if(cat==='kill'){
     // 的キャラ＋キル演出の決定的な一瞬（進行度0.42）
