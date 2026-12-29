@@ -680,11 +680,24 @@
   #preregPanel h2,#battlePassBox h2,#langPickerBox h2{
     font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
     color:var(--wa-paper);text-shadow:none;letter-spacing:.1em;}
-  #lobbyHead h2 .waHanko{display:inline-flex;align-items:center;justify-content:center;
-    width:1.35em;height:1.35em;margin-right:.45em;vertical-align:-.22em;
-    background:var(--wa-vermilion);color:var(--wa-paper);border-radius:4px;
-    font-size:.72em;letter-spacing:0;}
-  #lobbyTagline{color:var(--wa-sakura);}
+  /* 左上ロゴ（2026-12-29 本人指示「左上くそださい」「別に日本かんださなくていい」）
+     落款・明朝体の演出はやめ、普通のすっきりしたロゴ表示にする。
+     背景の桜に埋もれないよう、薄い暗色の下地だけ敷く。 */
+  #lobbyHead h2{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+    background:rgba(10,14,24,.74);border:1px solid rgba(255,255,255,.16);border-radius:10px;
+    padding:8px 14px 9px;line-height:1.15;text-shadow:none;}
+  #lobbyHead h2 .logoTitle{display:block;font-size:26px;font-weight:900;letter-spacing:.14em;color:#fff;}
+  #lobbyHead h2 .logoTitle::before{content:"";display:inline-block;width:.34em;height:.34em;
+    border-radius:50%;background:#e0684f;margin-right:.42em;vertical-align:.08em;}
+  #lobbyTagline{display:block;margin-top:3px;font-size:13px;font-weight:600;letter-spacing:.02em;color:#d7dce8;}
+  #lobbyTagline b{color:#f0b429;font-weight:800;letter-spacing:.08em;margin-right:.7em;}
+  @media (max-height:450px){
+    #lobbyHead h2{padding:5px 10px 6px;border-radius:8px;}
+    #lobbyHead h2 .logoTitle{font-size:18px;}
+    #lobbyTagline{font-size:11px;margin-top:2px;white-space:nowrap;}
+    #lobbyTagline .tagJp{display:none;}
+    #lobbyTagline b{margin-right:0;}
+  }
   #overlay p,#lobbyPanel #learnInfo,#lockerNote,#bpNote,#langPickerNote{color:var(--wa-muted);}
   .lobbyCard,#lobbyPanel #trainCountRow{background:rgba(19,28,46,.86);border:1px solid var(--wa-border);border-radius:6px;}
   #lobbyPreview,#lockerPreview{background:var(--wa-surface);border:1px solid var(--wa-border);border-radius:6px;}
@@ -799,14 +812,14 @@
 
     <div id="lobbyPanel" class="hidden">
       <div id="lobbyHead">
-        <h2><span class="waHanko">ひ</span>HIRARI ロビー<span id="lobbyTagline">1 BULLET = DEATH　1発で死ぬ。キャラコンで避けて当てる。</span></h2>
+        <h2><span class="logoTitle">HIRARI ロビー</span><span id="lobbyTagline"><b>1 BULLET = DEATH</b><span class="tagJp">1発で死ぬ。キャラコンで避けて当てる。</span></span></h2>
         <div class="lobbyMeta">
           <span class="lobbyPill" id="demoBadge" style="color:#fff;border-color:rgba(255,138,216,.75);background:rgba(255,79,163,.28)">デモ版</span>
           <span class="lobbyPill hidden" id="devBadge" style="border-color:#ff8ad8;color:#ffd6ff">DEV</span>
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.29-champion-pistol</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.29-lobby-logo</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1151,7 +1164,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-champion-pistol';
+const BUILD_VERSION='v2026.12.29-lobby-logo';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
