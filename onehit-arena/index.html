@@ -7,12 +7,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ONE SHOT">
+<meta name="apple-mobile-web-app-title" content="HIRARI">
 <meta name="theme-color" content="#0b1026">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>ONE SHOT - 1v1 シューティング</title>
+<title>HIRARI - 1 BULLET = DEATH | 1v1 シューティング</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; height:100dvh; overflow:hidden; background:#0b1026; font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
@@ -677,7 +677,7 @@
     <div id="overlay" class="hidden"></div>
 
     <div id="accountPanel" class="hidden">
-      <h2 id="accountTitle">ONE SHOT アカウント</h2>
+      <h2 id="accountTitle">HIRARI アカウント</h2>
       <p id="accountIntro">登録しなくても「ゲスト」としてそのまま遊べるよ。名前＋パスワードで登録・ログインすると、コイン・スキン・レベル・レートがアカウントに保存されて、端末が変わっても引き継げる。</p>
       <div id="accountSecurityNote"><b>パスワードはそのまま保存されません。</b><br>ランダムなsalt付きPBKDF2-SHA256（10万回）でハッシュ化した値だけを保存するので、保存データを見ても元のパスワードは分かりません。開発者でも、保存済みのパスワードを取り出して使うことはできません。念のため、他のサービスと同じパスワードの使い回しは避けてね。</div>
       <div><input id="accountName" maxlength="16" placeholder="名前（3〜16文字）" autocomplete="username"></div>
@@ -704,14 +704,14 @@
 
     <div id="lobbyPanel" class="hidden">
       <div id="lobbyHead">
-        <h2>ONE SHOT ロビー<span id="lobbyTagline">1発で死ぬ。キャラコンで避けて当てる。</span></h2>
+        <h2>HIRARI ロビー<span id="lobbyTagline">1 BULLET = DEATH　1発で死ぬ。キャラコンで避けて当てる。</span></h2>
         <div class="lobbyMeta">
           <span class="lobbyPill" id="demoBadge" style="color:#fff;border-color:rgba(255,138,216,.75);background:rgba(255,79,163,.28)">デモ版</span>
           <span class="lobbyPill hidden" id="devBadge" style="border-color:#ff8ad8;color:#ffd6ff">DEV</span>
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.25-oneshot-randomcpu</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.29-hirari</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -827,7 +827,7 @@
       </div>
     </div>
     <div id="streamCredit">キーボード音：OtoLogic「PC-Keyboard06」<br>マウス音：OtoLogic「PC-Mouse06」（CC BY 4.0）<br>BGM：読み込み中</div>
-    <div id="streamPromo" aria-hidden="true"><span class="promoMsg"><b>ONE SHOT</b>　<span id="streamPromoMsg">弾1発即死の1v1シューティング</span></span><span class="promoUrl">oneshot-game.github.io/onehit-arena</span></div>
+    <div id="streamPromo" aria-hidden="true"><span class="promoMsg"><b>HIRARI</b>　<span id="streamPromoMsg">1 BULLET = DEATH　弾1発即死の1v1シューティング</span></span><span class="promoUrl">oneshot-game.github.io/onehit-arena</span></div>
     <div id="iosGuide" class="hidden">iPhoneはこのボタンで全画面にできないよ。<br><b>Safariで開いて → 共有ボタン → ホーム画面に追加</b><br>追加したアイコンから開くと全画面になる。<br><button id="iosGuideClose">わかった</button></div>
     <div id="battlePassPanel" class="hidden">
       <div id="battlePassBox">
@@ -840,7 +840,7 @@
       </div>
     </div>
     <div id="preregPanel" class="hidden">
-      <h2 id="preregTitle">ONE SHOT 事前登録</h2>
+      <h2 id="preregTitle">HIRARI 事前登録</h2>
       <p id="preregIntro">事前登録は任意だよ。登録しなくても遊べる。事前登録すると、アプリ公開時に特典の<b>クリスマススキン一式</b>のコードをメールで送るよ。</p>
       <div id="preregCount">現在 … 人が事前登録中</div>
       <div>
@@ -1056,7 +1056,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.29-sakura-bg-v2';
+const BUILD_VERSION='v2026.12.29-hirari';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -2155,7 +2155,7 @@ const I18N={
 'キー設定（PC）':['Key Settings (PC)','키 설정 (PC)','按键设置（PC）'],'マップ':['Map','맵','地图'],
 '閉じる':['Close','닫기','关闭'],'画面':['Display','화면','画面'],'全画面':['Fullscreen','전체 화면','全屏'],'音量':['Volume','음량','音量'],
 '撃つ':['Shoot','쏘기','射击'],'ジャンプ':['Jump','점프','跳跃'],'ダッシュ':['Dash','대시','冲刺'],'カウンター':['Counter','카운터','反击'],
-'ONE SHOT ロビー':['ONE SHOT Lobby','ONE SHOT 로비','ONE SHOT 大厅'],'デモ版':['Demo','데모판','演示版'],
+'HIRARI ロビー':['HIRARI Lobby','HIRARI 로비','HIRARI 大厅'],'デモ版':['Demo','데모판','演示版'],
 'アカウント登録（任意）':['Create Account (optional)','계정 등록 (선택)','注册账号（可选）'],
 'ゲスト':['Guest','게스트','游客'],'対戦モード':['Battle Modes','대전 모드','对战模式'],
 'CPU戦':['CPU Battle','CPU 대전','CPU对战'],
@@ -2191,7 +2191,7 @@ const I18N={
 '一式パック':['Full Set Pack','풀세트 팩','整套礼包'],'着せ替え・購入':['Dress up / Buy','꾸미기·구매','换装·购买'],'まとめてそろう':['All in one set','한 번에 풀세트','整套一次配齐'],'事前登録（特典）':['Pre-register (Bonus)','사전 등록 (특전)','预注册（奖励）'],
 '日本サーバーボット':['Japan Server Bot','일본 서버 봇','日本服务器机器人'],'公式Discord':['Official Discord','공식 Discord','官方 Discord'],'規約':['Terms & Privacy','약관','条款'],'利用規約':['Terms','이용약관','使用条款'],
 'プライバシー':['Privacy','개인정보','隐私'],'プライバシーポリシー':['Privacy Policy','개인정보처리방침','隐私政策'],
-'ONE SHOT アカウント':['ONE SHOT Account','ONE SHOT 계정','ONE SHOT 账号'],
+'HIRARI アカウント':['HIRARI Account','HIRARI 계정','HIRARI 账号'],
 '登録しなくても「ゲスト」としてそのまま遊べるよ。名前＋パスワードで登録・ログインすると、コイン・スキン・レベル・レートがアカウントに保存されて、端末が変わっても引き継げる。':['You can play as a Guest without registering. Register or log in with a name + password to save coins, skins, level and rating across devices.','등록하지 않아도 게스트로 플레이할 수 있어요. 이름+비밀번호로 등록·로그인하면 코인·스킨·레벨·레이팅이 계정에 저장되어 기기가 바뀌어도 이어집니다.','不注册也可以作为游客游玩。用名字+密码注册或登录后，金币、皮肤、等级和积分会保存在账号中，换设备也能继承。'],
 'パスワードはそのまま保存されません。':['Passwords are never stored as-is.','비밀번호는 그대로 저장되지 않습니다.','密码不会以原文保存。'],
 'ランダムなsalt付きPBKDF2-SHA256（10万回）でハッシュ化した値だけを保存するので、保存データを見ても元のパスワードは分かりません。開発者でも、保存済みのパスワードを取り出して使うことはできません。念のため、他のサービスと同じパスワードの使い回しは避けてね。':['Only a PBKDF2-SHA256 hash (100k rounds, random salt) is stored, so the original password cannot be recovered from saved data — not even by the developer. Please do not reuse passwords from other services.','무작위 salt를 붙인 PBKDF2-SHA256(10만 회) 해시값만 저장하므로, 저장 데이터를 봐도 원래 비밀번호를 알 수 없습니다. 개발자도 저장된 비밀번호를 꺼내 쓸 수 없습니다. 다른 서비스와 같은 비밀번호 재사용은 피해 주세요.','只保存加随机盐的 PBKDF2-SHA256（10万次）哈希值，即使查看保存数据也无法得知原密码，开发者也无法取出使用。请不要与其他服务共用密码。'],
@@ -2210,7 +2210,7 @@ const I18N={
 'わかった':['Got it','알겠어요','知道了'],'有料枠 500円（準備中）':['Premium: ¥500 (coming soon)','유료枠 500엔 (준비 중)','付费档 500日元（准备中）'],
 '無料枠':['Free','무료','免费档'],'有料枠':['Premium','유료','付费档'],
 'バトルパスはまだ解放されていません（準備中）。報酬は受け取れません。':['The Battle Pass is not unlocked yet (coming soon). Rewards cannot be claimed.','배틀 패스는 아직 개방되지 않았습니다 (준비 중). 보상을 받을 수 없습니다.','战斗通行证尚未开放（准备中），无法领取奖励。'],
-'ONE SHOT 事前登録':['ONE SHOT Pre-registration','ONE SHOT 사전 등록','ONE SHOT 预注册'],
+'HIRARI 事前登録':['HIRARI Pre-registration','HIRARI 사전 등록','HIRARI 预注册'],
 '事前登録は任意だよ。登録しなくても遊べる。事前登録すると、アプリ公開時に特典の':['Pre-registration is optional — you can play without it. Pre-register to receive the bonus ','사전 등록은 선택이에요. 등록하지 않아도 플레이할 수 있어요. 사전 등록하면 앱 공개 시 특전 ','预注册是可选的，不注册也能游玩。预注册后，应用发布时可获得奖励'],
 'クリスマススキン一式':['Christmas Skin Set','크리스마스 스킨 풀세트','圣诞皮肤整套'],
 'のコードをメールで送るよ。':[' code by email.',' 코드를 메일로 보내드려요.','的代码（通过邮件发送）。'],
@@ -2234,7 +2234,7 @@ const I18N={
 'スティックと各ボタンをドラッグして好きな位置へ動かそう。選んだボタンの大きさと表示／非表示は下で変えられる。非表示にしたものは半透明で表示され、再表示や位置・大きさ調整ができる。縦持ちの回転表示でもそのまま配置できる。':['Drag the stick and buttons anywhere. Change size and visibility below. Hidden controls show semi-transparent so you can restore or adjust them. Works in rotated portrait too.','스틱과 버튼을 드래그해 원하는 위치로 옮기세요. 선택한 버튼의 크기와 표시/숨김은 아래에서 바꿀 수 있습니다. 숨긴 것은 반투명으로 보여 다시 표시·조정할 수 있습니다. 세로 회전 화면에서도 배치할 수 있습니다.','拖动摇杆和按钮到任意位置。可在下方改大小和显示/隐藏。隐藏的控件会半透明显示，可恢复或调整。竖屏旋转时也能布局。'],
 '表示中（タップで消す）':['Shown (tap to hide)','표시 중 (탭해 숨기기)','显示中（点按隐藏）'],'保存':['Save','저장','保存'],
 '初期位置に戻す':['Reset Layout','초기 위치로','恢复初始位置'],'キャンター':['Counter','카운터','反击'],
-'カウンター！':['COUNTER!','카운터!','反击！'],'ワンパン！':['ONE SHOT!','원샷!','一发必杀！'],
+'カウンター！':['COUNTER!','카운터!','反击！'],'ワンパン！':['ONE HIT!','원히트!','一发必杀！'],
 'ギリギリ回避！':['CLOSE DODGE!','아슬아슬 회피!','惊险躲避！'],'場外！':['RING OUT!','장외!','出界！'],
 '上画面外！':['OUT THE TOP!','화면 위로 이탈!','飞出画面上方！'],'あなたの勝ち！':['YOU WIN!','당신의 승리!','你赢了！'],
 '相手の勝ち':['OPPONENT WINS','상대의 승리','对手获胜'],'CPUの勝ち':['CPU WINS','CPU 승리','CPU获胜'],'引き分け':['DRAW','무승부','平局'],
@@ -2331,8 +2331,8 @@ const I18N={
 "コン・狐面少女（イラスト）":["Kon, Fox-Mask Girl (Illustration)", "콘·여우 가면 소녀 (일러스트)", "绀·狐面少女（插画）"],
 "ノエル・サンタ少女（イラスト）":["Noel, Santa Girl (Illustration)", "노엘·산타 소녀 (일러스트)", "诺艾尔·圣诞少女（插画）"],
 "ルミナ・オーロラ郵便（イラスト）":["Lumina Aurora Post (Illustration)", "루미나 오로라 우편 (일러스트)", "露米娜·极光邮局（插画）"],
-"一発の王冠（イラスト）":["Crown of the One Shot (Illustration)", "원샷의 왕관 (일러스트)", "一发王冠（插画）"],
-"一発の王冠":["Crown of the One Shot", "원샷의 왕관", "一发王冠"],
+"一発の王冠（イラスト）":["Crown of the One Hit (Illustration)", "원히트의 왕관 (일러스트)", "一发王冠（插画）"],
+"一発の王冠":["Crown of the One Hit", "원히트의 왕관", "一发王冠"],
 "キャプテン・ルビー":["Captain Ruby", "캡틴 루비", "红宝石船长"],
 "レイ・探偵少年":["Rei, Detective Boy", "레이·탐정 소년", "雷·侦探少年"],
 "ソラ・宇宙飛行士":["Sora, Astronaut", "소라·우주비행사", "空·宇航员"],
@@ -2505,7 +2505,7 @@ const I18N={
 "カウンターで弾き返せ":["Counter and reflect bullets", "카운터로 탄환 반사", "用反击弹回子弹"],
 "ブラウザですぐ遊べる":["Play instantly in your browser", "브라우저에서 바로 플레이", "浏览器即开即玩"],
 "事前登録受付中":["Pre-registration open", "사전 등록 접수 중", "预注册开放中"],
-"ONE SHOTへようこそ（ステップ1/2）":["Welcome to ONE SHOT (Step 1/2)", "ONE SHOT에 오신 것을 환영합니다 (1/2단계)", "欢迎来到 ONE SHOT（第1/2步）"],
+"HIRARIへようこそ（ステップ1/2）":["Welcome to HIRARI (Step 1/2)", "HIRARI에 오신 것을 환영합니다 (1/2단계)", "欢迎来到 HIRARI（第1/2步）"],
 "最初にアカウント登録をしてね。名前＋パスワードで登録できて、コイン・スキン・レベル・レートが保存されるよ。すでにアカウントがある人はログインしてね。":["First, create an account with a name + password to save coins, skins, level and rating. Already have one? Log in.", "먼저 이름+비밀번호로 계정을 등록해 주세요. 코인·스킨·레벨·레이팅이 저장됩니다. 이미 계정이 있으면 로그인해 주세요.", "先用名字+密码注册账号，可保存金币、皮肤、等级和积分。已有账号请登录。"],
 "事前登録（ステップ2/2）":["Pre-registration (Step 2/2)", "사전 등록 (2/2단계)", "预注册（第2/2步）"],
 "最後に事前登録をしてね。アプリ公開時に特典のクリスマススキン一式のコードをメールで送るよ。":["Finally, pre-register. We will email the Christmas Skin Set bonus code at app release.", "마지막으로 사전 등록해 주세요. 앱 공개 시 특전 크리스마스 스킨 풀세트 코드를 메일로 보내드릴게요.", "最后请预注册。应用发布时将通过邮件发送圣诞皮肤整套奖励代码。"],
@@ -2958,7 +2958,7 @@ function applyLanguage(lang,save){
   settings.lang=currentLang;
   if(save){ settings.langChosen=true; storageSet(SETTINGS_KEY,settings); }
   document.documentElement.lang=currentLang==='zh'?'zh-CN':currentLang;
-  document.title=currentLang==='ja'?'ONE SHOT - 1v1 シューティング':'ONE SHOT - 1v1 Shooter';
+  document.title=currentLang==='ja'?'HIRARI - 1 BULLET = DEATH | 1v1 シューティング':'HIRARI - 1 BULLET = DEATH | 1v1 Shooter';
   document.querySelectorAll('.langBtn').forEach(b=>b.classList.toggle('active',b.dataset.lang===currentLang));
   document.querySelectorAll('a[href^="terms.html"],a[href^="privacy.html"]').forEach(a=>{
     const base=a.getAttribute('href').split('?')[0];
@@ -8551,7 +8551,7 @@ function dopaKill(scorer,victim,label){
   dopaSparks(vx,vy,scorer.color,22,520,Math.random()*6.28,6.28);
   const matchPoint=scorer.score>=WIN_SCORE-1&&scorer.score<WIN_SCORE;
   const sub=dopa.streak>=2?(dopa.streak+'連勝！'):(matchPoint?'MATCH POINT':'');
-  dopaBanner(label==='ワンパン！'?'ONE SHOT!':label,sub,scorer.color,vx,vy);
+  dopaBanner(label==='ワンパン！'?'ONE HIT!':label,sub,scorer.color,vx,vy);
   if(dopa.streak>=2)playSfx('streak',{streak:dopa.streak});
   if(matchPoint)playSfx('matchPoint',{delay:dopa.streak>=2?0.85:0.38});
 }
@@ -12974,6 +12974,7 @@ function drawVsBanner(){
   const ease=1-Math.pow(1-slide,3);
   ctx.save();
   ctx.fillStyle='rgba(4,6,22,'+(0.62*Math.min(1,prog*4))+')';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(4,6,22,.82)';roundRect(W/2-170,10,340,62,12);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=6;ctx.font='italic bold 32px sans-serif';ctx.strokeText('HIRARI',W/2,44);ctx.fillText('HIRARI',W/2,44);ctx.font='bold 14px sans-serif';ctx.fillStyle='#ffe259';ctx.fillText('1 BULLET = DEATH',W/2,64);
   const sides=[
     {f:p1,x:W/2-255,dir:1,col:'#22c8f5',dark:'#0d4a7a',off:-(1-ease)*180},
     {f:p2,x:W/2+255,dir:-1,col:'#ff4fa3',dark:'#7a1440',off:(1-ease)*180},
@@ -14957,7 +14958,7 @@ function onboardingShow(step){
   if(ac)ac.classList.add('hidden'); if(pc)pc.classList.add('hidden'); if(pu)pu.classList.add('hidden');
   if(step==='account'){
     pp.classList.add('hidden');ap.classList.remove('hidden');
-    document.getElementById('accountTitle').textContent='ONE SHOTへようこそ（ステップ1/2）';
+    document.getElementById('accountTitle').textContent='HIRARIへようこそ（ステップ1/2）';
     document.getElementById('accountIntro').textContent='最初にアカウント登録をしてね。名前＋パスワードで登録できて、コイン・スキン・レベル・レートが保存されるよ。すでにアカウントがある人はログインしてね。';
     accountSetStatus('');
   }else{
@@ -14975,8 +14976,8 @@ function onboardingFinish(openIt){
   document.getElementById('preregPanel').classList.add('hidden');
   const ac=document.getElementById('accountCloseBtn'),pc=document.getElementById('preregCloseBtn'),pu=document.getElementById('preregUnsubBtn');
   if(ac)ac.classList.remove('hidden'); if(pc)pc.classList.remove('hidden'); if(pu)pu.classList.remove('hidden');
-  document.getElementById('accountTitle').textContent='ONE SHOT アカウント';
-  document.getElementById('preregTitle').textContent='ONE SHOT 事前登録';
+  document.getElementById('accountTitle').textContent='HIRARI アカウント';
+  document.getElementById('preregTitle').textContent='HIRARI 事前登録';
   if(openIt&&was)openLobby();
 }
 function onboardingAdvance(){
