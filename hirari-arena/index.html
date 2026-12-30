@@ -781,7 +781,11 @@
   #lobbyHead{gap:16px;}
   #lobbyHead .lobbyMeta{gap:6px;}
   #lobbyPanel .lobbyPill{font-size:12px;padding:5px 12px;background:rgba(19,28,46,.66)!important;}
-  #buildVersion{display:none;}
+  /* 版表示はロビー左下・全画面ボタンの上に出す（2026-12-30 本人「なくね」。
+     ロビー整理で消えていたため復活。キャッシュ確認用に常時見える形にする） */
+  #buildVersion{display:block;position:absolute;left:14px;bottom:52px;z-index:5;
+    font-size:11px!important;color:rgba(242,234,217,.88)!important;font-weight:bold!important;
+    letter-spacing:.02em;text-shadow:0 1px 3px rgba(0,0,0,.9);pointer-events:none;white-space:nowrap;}
   #lobbyMain{gap:22px;align-items:center;}
   .lobbyCard{background:rgba(19,28,46,.62);padding:18px 20px;}
   #lobbyBpLevel{display:none;}
@@ -945,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-locker-scroll-keep</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-lobby-version</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1291,7 +1295,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-locker-scroll-keep';
+const BUILD_VERSION='v2026.12.30-lobby-version';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
