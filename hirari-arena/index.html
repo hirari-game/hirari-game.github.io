@@ -949,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-no-pet</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-nippon-ametsuchi-bgm</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1297,7 +1297,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-no-pet';
+const BUILD_VERSION='v2026.12.30-nippon-ametsuchi-bgm';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -2336,7 +2336,7 @@ function sanitizeLayout(raw){
   return out;
 }
 const savedSettings=storageGet(SETTINGS_KEY)||{};
-let settings=Object.assign({showJumpButton:true,soundOn:true,bgmOn:true,bgmTrack:'cyber16',bgmLoop:true,trainMatches:100,mapId:'arena',attackMode:'stick',tapAim:true,bgmVolume:100,sfxVolume:100,gunVolume:100,killVolume:100,footstepVolume:100,keyboardOn:true,keyboardVolume:80,mouseOn:true,mouseVolume:80,streamBanner:true,streamBgmTrack:'asmr',streamAsmrMigrated:false,camFollow:100,muted:false,stickSensitivity:130,practiceDelayMs:0,dopaMode:false,coins:300,noAds:false,bpXp:0,bpPremium:false,bpClaimed:{free:[],premium:[]},skins:{char:'standard',weapon:'standard',trail:'standard',bullet:'standard',aura:'none',motion:'none',foot:'none',kill:'none',bg:'fantasy'},ownedSkins:{char:['standard'],weapon:['standard'],trail:['standard'],bullet:['standard'],aura:['none'],motion:['none'],foot:['none'],kill:['none'],bg:['fantasy']}},savedSettings);
+let settings=Object.assign({showJumpButton:true,soundOn:true,bgmOn:true,bgmTrack:'nipponametsuchi',bgmLoop:true,trainMatches:100,mapId:'arena',attackMode:'stick',tapAim:true,bgmVolume:100,sfxVolume:100,gunVolume:100,killVolume:100,footstepVolume:100,keyboardOn:true,keyboardVolume:80,mouseOn:true,mouseVolume:80,streamBanner:true,streamBgmTrack:'asmr',streamAsmrMigrated:false,camFollow:100,muted:false,stickSensitivity:130,practiceDelayMs:0,dopaMode:false,coins:300,noAds:false,bpXp:0,bpPremium:false,bpClaimed:{free:[],premium:[]},skins:{char:'standard',weapon:'standard',trail:'standard',bullet:'standard',aura:'none',motion:'none',foot:'none',kill:'none',bg:'fantasy'},ownedSkins:{char:['standard'],weapon:['standard'],trail:['standard'],bullet:['standard'],aura:['none'],motion:['none'],foot:['none'],kill:['none'],bg:['fantasy']}},savedSettings);
 if(settings.attackMode!=='button')settings.attackMode='stick'; // 攻撃方式はスティック／ボタンの2択、既定はスティック
 attackMode=settings.attackMode;
 if(typeof settings.tapAim!=='boolean')settings.tapAim=true; // タップエイム（PCマウス式）既定オン
@@ -2896,7 +2896,7 @@ const I18N={
 "BGM：ファイルを読み込めなかった":["BGM: Could not load file", "BGM: 파일을 불러오지 못했어요", "BGM：无法加载文件"],
 "BGM：再生中":["BGM: Playing", "BGM: 재생 중", "BGM：播放中"],
 "ASMR自動（12曲）":["ASMR Auto (12 tracks)", "ASMR 자동 (12곡)", "ASMR自动（12首）"],
-"自動（通常12曲）":["Auto (12 normal tracks)", "자동 (일반 12곡)", "自动（普通12首）"],
+"自動（通常13曲）":["Auto (13 normal tracks)", "자동 (일반 13곡)", "自动（普通13首）"],
 "キーボード音：OtoLogic「PC-Keyboard06」":["Keyboard: OtoLogic \"PC-Keyboard06\"", "키보드 소리: OtoLogic \"PC-Keyboard06\"", "键盘音：OtoLogic「PC-Keyboard06」"],
 "マウス音：OtoLogic「PC-Mouse06」（CC BY 4.0）":["Mouse: OtoLogic \"PC-Mouse06\" (CC BY 4.0)", "마우스 소리: OtoLogic \"PC-Mouse06\" (CC BY 4.0)", "鼠标音：OtoLogic「PC-Mouse06」（CC BY 4.0）"],
 "キーボード音：OtoLogic「PC-Keyboard06」／マウス音：OtoLogic「PC-Mouse06」（CC BY 4.0）":["Keyboard: OtoLogic \"PC-Keyboard06\" / Mouse: OtoLogic \"PC-Mouse06\" (CC BY 4.0)", "키보드 소리: OtoLogic \"PC-Keyboard06\" / 마우스 소리: OtoLogic \"PC-Mouse06\" (CC BY 4.0)", "键盘音：OtoLogic「PC-Keyboard06」／鼠标音：OtoLogic「PC-Mouse06」（CC BY 4.0）"],
@@ -6799,6 +6799,7 @@ function playFootstepLand(f){
 // 同じ場所に置くこと。ファイルが読めない環境ではBGMは鳴らない。
 // クレジットは選択中の曲をタイトル画面に表示する（ANDROMEDAはクレジット＋リンク必須）。
 const BGM_TRACKS=[
+ {id:"nipponametsuchi",label:"ニッポン百景→Ametsuchi（和風）",credit:"ニッポン百景 / BGMer https://bgmer.net ＋ Music: PeriTune “Ametsuchi” https://peritune.com/ (CC BY 4.0)",src:'bgm/nipponametsuchi.js',parts:2},
  {id:"cyber16",label:"RUN!RUN!RUN!（サイバー）",credit:"RUN!RUN!RUN! / 音楽：魔王魂 https://maou.audio/",src:'bgm/cyber16.js'},
  {id:"hyperzone",label:"HYPER ZONE（EDM）",credit:"HYPER ZONE by MOTOSHI(ANDROMEDA) http://andromeda.mobi/",src:'bgm/hyperzone.js',parts:4},
  {id:"breakdown",label:"BREAK DOWN（EDM）",credit:"BREAK DOWN by MOTOSHI(ANDROMEDA) http://andromeda.mobi/",src:'bgm/breakdown.js',parts:4},
@@ -6890,7 +6891,7 @@ function syncStreamBgmSelect(){
     if(sel){
       if(!sel.options.length||sel.options[0].value!=='asmr'||sel.options.length!==STREAM_ASMR_TRACKS.length+BGM_TRACKS.length+3){
         sel.innerHTML='';
-        const opts=[['asmr','ASMR自動（12曲）'],['auto','自動（通常12曲）'],...STREAM_ASMR_TRACKS.map(t=>[t.id,t.label]),...BGM_TRACKS.map(t=>[t.id,t.label]),['off','オフ']];
+        const opts=[['asmr','ASMR自動（12曲）'],['auto','自動（通常13曲）'],...STREAM_ASMR_TRACKS.map(t=>[t.id,t.label]),...BGM_TRACKS.map(t=>[t.id,t.label]),['off','オフ']];
         for(const [v,label] of opts){
           const o=document.createElement('option');o.value=v;o.textContent=label;sel.appendChild(o);
         }
