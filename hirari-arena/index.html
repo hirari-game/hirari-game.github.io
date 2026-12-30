@@ -949,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-hand-fix</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-hand-fix2</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1297,7 +1297,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-jellyfish-hand-fix';
+const BUILD_VERSION='v2026.12.30-jellyfish-hand-fix2';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -3550,7 +3550,7 @@ const ANIME_HAND_DATA={
  img_aurora:{base:[0.660,0.520],hand:'#ffe3d3',sleeve:'#1d4e6e'},
  img_crown:{base:[0.730,0.458],hand:'#191919',sleeve:'#191919'},
  img_newyear:{base:[0.766,0.490],hand:'#ffe3d3',sleeve:'#c73e2e'},
- img_jellyfish:{base:[0.770,0.422],hand:'#ffe3d3',sleeve:'#22314f'}, // 2026-12-30 本人指摘「クラゲ少女の手の判定がおかし」で拳中心を実測し直した（旧[0.760,0.445]は拳より下）
+ img_jellyfish:{base:[0.770,0.440],hand:'#ffe3d3',sleeve:'#22314f'}, // 2026-12-30 本人指摘「まだてがおかしい」。元絵は両手が上下に分かれているため、両手の真ん中ではなく下の拳（トリガーを握る手）に合わせる。上の手は銃身の後ろに残る
 };
 // コマ番号(0待機,1-8走り,9ジャンプ,10落下,11ダッシュ,12スライド)ごとの手位置オフセット（比率）
 const ANIME_HAND_COL_OFFSET={
@@ -3860,7 +3860,12 @@ function clipAnimeHand(c,skin,rect,pose){
   const r=rect||ANIME_HITBOX_RECT;
   const hand=animeHandPos(skin,r,pose);
   c.beginPath();
-  c.ellipse(hand.x-r.size*0.038,hand.y-r.size*0.008,r.size*0.050,r.size*0.056,-0.18,0,7); // 手位置データは指先基準なので拳中心へ寄せる
+  // クラゲ少女は両手が上下に分かれているので、下の拳だけを前面に出す。
+  // 従来の大きな楕円だと上の手まで前面に複製され、手が二重に見えていた。
+  if(skin.img==='img_jellyfish')
+    c.ellipse(hand.x-r.size*0.038,hand.y-r.size*0.008,r.size*0.048,r.size*0.028,-0.10,0,7);
+  else
+    c.ellipse(hand.x-r.size*0.038,hand.y-r.size*0.008,r.size*0.050,r.size*0.056,-0.18,0,7); // 手位置データは指先基準なので拳中心へ寄せる
   c.clip();
 }
 function clipAnimeArm(c,skin,rect,pose,bodyCut){
@@ -3885,8 +3890,10 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
   const srcImg=hq?hqImg:ANIME_ATLAS,srcFrame=hq?384:ANIME_FRAME;
   const sx=col*srcFrame,sy=hq?0:row*ANIME_FRAME;
   c.save();
-  // 手前レイヤーは武器の揺れ・反動（wx,wy）に追従させ、グリップから離れないようにする
-  if(layer==='hand'){c.translate(p.wx||0,p.wy||0);clipAnimeHand(c,skin,r,p);}
+  // 手前レイヤーは武器の揺れ・反動（wx,wy）に追従させ、グリップから離れないようにする。
+  // ただしクラゲ少女は拳をずらすと袖から離れて二重に見えるため、拳は元の位置に固定し
+  // 武器の揺れ・反動だけを拳の中で受ける。
+  if(layer==='hand'){if(skin.img!=='img_jellyfish')c.translate(p.wx||0,p.wy||0);clipAnimeHand(c,skin,r,p);}
   else if(layer)clipAnimeArm(c,skin,r,p,layer==='body');
   if(layer==='far'){c.translate(-r.size*0.014,r.size*0.012);try{c.filter='brightness(0.72) saturate(0.85)';}catch(e){}}
   // ダッシュ残像（本体より先に、薄く後ろへ）。配信用は残像なし（2026-12-26 本人指示）
@@ -4042,7 +4049,7 @@ function weaponGripPoint(skin){
     const g={star_ribbon:[-3.8,10.2],moon_witch:[0.6,8.4],melody_mic:[2,8.4],
       hero_star:[-1.4,12],sailor_star:[2,8.4],miko_bell:[2,8.4],cat_paw:[3.4,9],
       ninja_scroll:[2,9],ruby_flint:[-0.3, 8.5],rei_revolver:[0.5, 7.8],
-      sora_raygun:[3.0, 12.2],kon_wa_pistol:[0.1, 8.0],xmas_snowman:[6.4,5.1] /*トリガーの位置（絵の約34%・51%）に手を合わせる。本人指示2026-12-30。旧[0,8.2]は緑マフラー上部基準で手がトリガーから外れていた*/,aurora_post:[0,8.3],newyear_hagoita:[-0.3,7.8],jellyfish_coral:[6,8.5]}; // クラゲ: トリガー位置（絵の約36%・73%）に手
+      sora_raygun:[3.0, 12.2],kon_wa_pistol:[0.1, 8.0],xmas_snowman:[6.4,5.1] /*トリガーの位置（絵の約34%・51%）に手を合わせる。本人指示2026-12-30。旧[0,8.2]は緑マフラー上部基準で手がトリガーから外れていた*/,aurora_post:[0,8.3],newyear_hagoita:[-0.3,7.8],jellyfish_coral:[6,10.6]}; // クラゲ: トリガーではなくグリップハンドル（絵の約36%・86%）を下の拳で握る。トリガー基準だと拳がレシーバー側面に浮いて見えた
     return g[skin.img]||[0,10];
   }
   return [5.5,7.6]; // 描画武器グリップ矩形(2,3,7,9.5)の中心
@@ -4055,8 +4062,9 @@ function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   const p=pose||idleAnimePose(performance.now()/1000);
   const r=rect||ANIME_HITBOX_RECT;
   const hand=animeHandPos(charSkin,r,p);
-  // 奥の腕（元イラストの腕を切り分けて、少し上・後ろへずらして暗く）
-  drawAnimeIllust(c,charSkin,0,p,r,'far');
+  // 奥の腕（元イラストの腕を切り分けて、少し上・後ろへずらして暗く）。
+  // クラゲ少女は元絵に両腕が描かれているため、複製すると腕が3本に見えるので出さない。
+  if(charSkin.img!=='img_jellyfish')drawAnimeIllust(c,charSkin,0,p,r,'far');
   // 手前の腕・手は武器より先に描く（2026-12-26 本人報告「武器の見た目が消えてる」対策。
   // 腕レイヤーが武器を覆って消えたように見える組み合わせをなくす）
   drawAnimeIllust(c,charSkin,0,p,r,'near');
