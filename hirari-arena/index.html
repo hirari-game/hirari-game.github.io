@@ -949,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-nippon-ametsuchi-bgm</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-hand-fix</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1297,7 +1297,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-nippon-ametsuchi-bgm';
+const BUILD_VERSION='v2026.12.30-jellyfish-hand-fix';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -3550,7 +3550,7 @@ const ANIME_HAND_DATA={
  img_aurora:{base:[0.660,0.520],hand:'#ffe3d3',sleeve:'#1d4e6e'},
  img_crown:{base:[0.730,0.458],hand:'#191919',sleeve:'#191919'},
  img_newyear:{base:[0.766,0.490],hand:'#ffe3d3',sleeve:'#c73e2e'},
- img_jellyfish:{base:[0.760,0.445],hand:'#ffe3d3',sleeve:'#22314f'},
+ img_jellyfish:{base:[0.770,0.422],hand:'#ffe3d3',sleeve:'#22314f'}, // 2026-12-30 本人指摘「クラゲ少女の手の判定がおかし」で拳中心を実測し直した（旧[0.760,0.445]は拳より下）
 };
 // コマ番号(0待機,1-8走り,9ジャンプ,10落下,11ダッシュ,12スライド)ごとの手位置オフセット（比率）
 const ANIME_HAND_COL_OFFSET={
@@ -3567,7 +3567,7 @@ const ANIME_HAND_COL_OFFSET={
  img_aurora:[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0.010],[0,0.020],[0.045,0.040],[0.030,0.170]],
  img_crown:[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0.010],[0.140,0.100],[0.000,0.090]],
  img_newyear:[[0,0],[-0.005,0.034],[-0.005,0.034],[-0.005,0.034],[-0.005,0.034],[-0.005,0.034],[-0.005,0.034],[-0.005,0.034],[-0.005,0.034],[0.005,-0.305],[-0.026,0.013],[0.010,0.030],[-0.145,0.320]],
- img_jellyfish:[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0.005],[0,-0.020],[0.010,0.045],[0.010,0.125]],
+ img_jellyfish:[[0,0],[0.008,-0.045],[0.009,-0.046],[0.009,-0.048],[0.007,0.006],[0.007,-0.027],[0.011,-0.038],[0.010,-0.047],[-0.021,-0.026],[-0.015,0.020],[0.001,-0.090],[-0.001,0.150],[-0.026,0.216]], // 各コマの拳中心（肌色連結成分）を実測。旧値は走り0・ダッシュ/スライド不足で武器が拳から浮いていた
 };
 function animeHandPos(skin,rect,pose){
   const r=rect||ANIME_HITBOX_RECT;
