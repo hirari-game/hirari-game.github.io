@@ -949,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-kill-v6-royal</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-somen-jellyfish-pet</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1298,7 +1298,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-jellyfish-kill-v6-royal';
+const BUILD_VERSION='v2026.12.30-somen-jellyfish-pet';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -2498,7 +2498,7 @@ const I18N={
  'クラゲオーラ：OFF（付ける）':['Jellyfish Aura: OFF (enable)','해파리 오라: OFF (켜기)','水母光环：关（开启）'],
  'ペット':['Pet','펫','宠物'],'ペットなし':['No Pet','펫 없음','无宠物'],
  'ミニクラゲ':['Mini Jellyfish','미니 해파리','迷你水母'],'桜小鳥':['Sakura Bird','벚꽃 작은 새','樱花小鸟'],
- '黒猫':['Black Cat','검은 고양이','黑猫'],'子狐':['Fox Cub','아기 여우','小狐狸'],
+ '黒猫':['Black Cat','검은 고양이','黑猫'],'子狐':['Fox Cub','아기 여우','小狐狸'],'そうめんクラゲ':['Somen Jellyfish','소면 해파리','素面水母'],
 'スタンダード':['Standard','스탠다드','标准'],'大会報酬':['Tournament Reward','대회 보상','大赛奖励'],'バトルパス報酬':['Battle Pass Reward','배틀 패스 보상','战斗通行证奖励'],
 '名前（3〜16文字）':['Name (3-16 chars)','이름 (3~16자)','名字（3-16字）'],
 'パスワード（6文字以上）':['Password (6+ chars)','비밀번호 (6자 이상)','密码（6字以上）'],
@@ -3483,6 +3483,7 @@ const PET_SKINS=[ // ペット（2026-12-30 本人指示「ペットも追加し
  {id:'sakura_bird',label:'桜小鳥',price:150,rarity:'SR'},
  {id:'black_cat',label:'黒猫',price:150,rarity:'SR'},
  {id:'fox_cub',label:'子狐',price:220,rarity:'SSR'},
+ {id:'somen_jellyfish',label:'そうめんクラゲ',price:220,rarity:'SSR'}, // 末尾追加でオンライン同期index互換を維持
 ];
 const SKIN_CATS={char:CHAR_SKINS,weapon:WEAPON_SKINS,trail:TRAIL_SKINS,bullet:BULLET_SKINS,kill:KILL_SKINS,bg:BG_SKINS,pet:PET_SKINS};
 // サイバージャケット＋設定画4体＋新キャラ4体（ルビー/レイ/ソラ/コン）の13コマを埋め込み。
@@ -14775,7 +14776,77 @@ function drawPet(c,petId,t,face){
     // 葉っぱ
     c.save();c.translate(3,-15.5);c.rotate(-0.5+Math.sin(T*2.6)*0.14);
     c.fillStyle='#4fae62';c.beginPath();c.ellipse(0,0,5.2,2.5,0.5,0,7);c.fill();
-    c.strokeStyle='#2e6b3e';c.lineWidth=1.1;c.beginPath();c.moveTo(-4,1.6);c.lineTo(4,-1.6);c.stroke();c.restore();
+    c.strokeStyle='#2e6b3e';c.lineWidth=1.1;c.beginPath();c.moveTo(-4,1.6);c.lineTo(4,-1.6);c.stroke();c.restore();  }else if(id==='somen_jellyfish'){
+    // そうめんクラゲ（2026-12-30 本人指示）。全体像どおり、箸・そうめん触手・つゆの器
+    // 奥のそうめん触手
+    for(let k=0;k<11;k++){
+      const sx=-12+k*2.4, sway=Math.sin(T*3.2+k*1.17)*3.1;
+      c.strokeStyle=k%2?'rgba(238,230,205,.88)':'rgba(190,213,224,.78)';
+      c.lineWidth=k%3===0?1.65:1.25;
+      c.beginPath();c.moveTo(sx,2);
+      c.bezierCurveTo(sx+sway,10,sx-sway,17,sx+sway*.65,25-Math.abs(k-5)*1.15);
+      c.stroke();
+    }
+    // くるんと巻く端の麺
+    c.strokeStyle='rgba(246,239,218,.94)';c.lineWidth=1.45;
+    for(const side of [-1,1]){
+      const sway=Math.sin(T*2.7+side)*1.6;
+      c.beginPath();c.moveTo(side*12,5);
+      c.bezierCurveTo(side*18,9+sway,side*19,16+sway,side*15.5,17.5+sway);
+      c.bezierCurveTo(side*13,18.5+sway,side*13.2,14.5+sway,side*15.2,14.2+sway);
+      c.stroke();
+    }
+    // 傘（淡い水色・マット寄り）
+    const pulse=1+Math.sin(T*3.5)*.035;
+    c.save();c.scale(pulse,1/Math.sqrt(pulse));
+    const sg=c.createRadialGradient(-5,-11,2,0,-3,20);
+    sg.addColorStop(0,'rgba(250,253,251,.98)');
+    sg.addColorStop(.48,'rgba(213,235,242,.94)');
+    sg.addColorStop(1,'rgba(143,190,211,.82)');
+    c.fillStyle=sg;c.beginPath();c.moveTo(-15,3);
+    c.bezierCurveTo(-15,-8,-8,-16,0,-16);
+    c.bezierCurveTo(8,-16,15,-8,15,3);
+    for(let k=4;k>=-4;k--)c.quadraticCurveTo(k*3.4-1.7,6.2,(k-1)*3.4,3);
+    c.closePath();c.fill();
+    c.strokeStyle='rgba(91,128,151,.72)';c.lineWidth=1.25;c.stroke();
+    c.strokeStyle='rgba(255,255,255,.68)';c.lineWidth=1;
+    for(let k=-3;k<=3;k++){c.beginPath();c.moveTo(0,-15);c.quadraticCurveTo(k*2.1,-8,k*3.5,2);c.stroke();}
+    c.fillStyle='rgba(255,255,255,.82)';
+    c.beginPath();c.ellipse(-6.4,-10.2,3.7,1.8,-.45,0,7);c.fill();
+    c.restore();
+    // 箸（頭の右上）
+    c.save();c.translate(7.5,-14.5);c.rotate(.58+Math.sin(T*2.4)*.035);
+    for(const dx of [-2.1,2.1]){
+      c.strokeStyle='#8a5a33';c.lineWidth=2.35;
+      c.beginPath();c.moveTo(dx,4);c.lineTo(dx*.72,-15);c.stroke();
+      c.strokeStyle='#d8b07a';c.lineWidth=.85;
+      c.beginPath();c.moveTo(dx-.45,3);c.lineTo(dx*.72-.35,-14);c.stroke();
+    }
+    c.restore();
+    // 顔
+    c.fillStyle='#263746';
+    c.beginPath();c.arc(4.8,-3.2,1.45,0,7);c.fill();
+    c.beginPath();c.arc(-3.4,-3.2,1.25,0,7);c.fill();
+    c.strokeStyle='#263746';c.lineWidth=1.2;
+    c.beginPath();c.arc(.2,-.7,2.15,.2,Math.PI-.65);c.stroke();
+    c.fillStyle='rgba(244,158,164,.48)';
+    c.beginPath();c.ellipse(8.6,-.4,2.5,1.35,0,0,7);c.fill();
+    c.beginPath();c.ellipse(-7.2,-.4,2.2,1.2,0,0,7);c.fill();
+    // つゆの器（手前右下）。麺が少し浸かる
+    c.save();c.translate(7,13.5+Math.sin(T*3.1+1)*.7);c.rotate(Math.sin(T*2.5)*.025);
+    c.fillStyle='#f4ead4';c.strokeStyle='#315b7d';c.lineWidth=1.35;
+    c.beginPath();c.moveTo(-11,-3);c.quadraticCurveTo(-10,7,-3.5,9.5);
+    c.lineTo(4.5,9.5);c.quadraticCurveTo(11,7,12,-3);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#5b351f';c.beginPath();c.ellipse(.5,-3,11.5,3.4,0,0,7);c.fill();
+    c.strokeStyle='#315b7d';c.lineWidth=1.25;
+    c.beginPath();c.ellipse(.5,-3,11.5,3.4,0,0,7);c.stroke();
+    c.fillStyle='#6f9b57';
+    for(let k=0;k<7;k++){c.beginPath();c.ellipse(-4+k*1.55,-3.7+((k*7)%3)*.75,1.25,.55,k*.7,0,7);c.fill();}
+    c.strokeStyle='rgba(250,244,222,.96)';c.lineWidth=1.35;
+    for(let k=0;k<5;k++){const sx=-5+k*2.2;c.beginPath();c.moveTo(sx-2,-13);c.quadraticCurveTo(sx,-8,sx+1,-3.4);c.stroke();}
+    c.fillStyle='#315b7d';c.beginPath();c.arc(2.5,4.7,1.35,0,7);c.fill();
+    c.beginPath();c.ellipse(5.2,5.8,1.8,.75,-.5,0,7);c.fill();
+    c.restore();
   }
   c.restore();
 }
