@@ -949,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-steelpan2</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-coral-reef</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1295,7 +1295,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-jellyfish-steelpan2';
+const BUILD_VERSION='v2026.12.30-jellyfish-coral-reef';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -5938,6 +5938,43 @@ function sfxSteelPan(fq,delay,vol,dur){ // スティールパンv2: 調律倍音
   sfxTone('sine',196,192,0.30,vol*0.10,delay||0); // スカート（胴）の共鳴
   sfxTone('sine',147,144,0.40,vol*0.07,delay||0);
 }
+function sfxReefWave(delay,vol,dur){ // サンゴ礁の波: 低い水のうねり＋砕ける泡のヒス（山で明るく、引くとき暗く）
+  if(!audioCtx)return; const t0=audioCtx.currentTime+(delay||0),d=dur||2.9;
+  const mk=(type,f0,f1,v)=>{
+    const src=audioCtx.createBufferSource();src.buffer=getNoiseBuffer();src.loop=true;
+    src.playbackRate.value=0.7+Math.random()*0.5;
+    const fl=audioCtx.createBiquadFilter();fl.type=type;fl.Q.value=0.7;
+    fl.frequency.setValueAtTime(f0,t0);
+    fl.frequency.exponentialRampToValueAtTime(f1,t0+d*0.45);
+    fl.frequency.exponentialRampToValueAtTime(Math.max(120,f0*0.8),t0+d);
+    const g=audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,v),t0+d*0.42); // 波の山
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+d);                   // 引いていく
+    src.connect(fl);fl.connect(g);g.connect(sfxOut());
+    src.start(t0);src.stop(t0+d+0.05);
+  };
+  mk('lowpass',420,780,vol);        // 水の体
+  mk('bandpass',1500,3400,vol*0.55); // 砕ける泡
+}
+function sfxShrimpCrackle(delay,dur,vol){ // テッポウエビのパチパチ: サンゴ礁の背景音そのもの
+  if(!audioCtx)return; const t0=audioCtx.currentTime+(delay||0),d=dur||2.9;
+  const src=audioCtx.createBufferSource();src.buffer=getNoiseBuffer();src.loop=true;
+  src.playbackRate.value=1.7;
+  const fl=audioCtx.createBiquadFilter();fl.type='highpass';fl.frequency.value=3600;fl.Q.value=0.6;
+  const g=audioCtx.createGain(); g.gain.setValueAtTime(0.0001,t0);
+  // 20msごとにランダムな山を作る。キル直後と締めで濃くなる
+  const steps=Math.floor(d/0.02);
+  for(let i=0;i<steps;i++){
+    const at=i*0.02;
+    const swell=1+1.6*Math.exp(-Math.pow(at-0.05,2)/0.02)+1.2*Math.exp(-Math.pow(at-1.45,2)/0.03);
+    const v=(Math.random()<0.42*swell)?vol*Math.pow(Math.random(),1.6):0.0001;
+    g.gain.setTargetAtTime(Math.max(0.0001,v),t0+at,0.004);
+  }
+  g.gain.setTargetAtTime(0.0001,t0+d,0.08);
+  src.connect(fl);fl.connect(g);g.connect(sfxOut());
+  src.start(t0);src.stop(t0+d+0.3);
+}
 function sfxTheremin(f0,f1,delay,vol,dur){ // テルミン／宇宙のうなり: 滑るサイン＋ビブラート
   if(!audioCtx)return; const t0=audioCtx.currentTime+(delay||0),d=dur||0.7;
   const o=audioCtx.createOscillator(),g=audioCtx.createGain();
@@ -6266,7 +6303,7 @@ function playSfx(name,opt){
         // 合成フォールバックはxmas係数3.27→1.80、実楽器サンプルは下のバスゲインで同じ0.55倍。
         // 旋律（We Wish You a Merry Christmasの自前編曲）と他のキル音は変えない。
         const KILL_NORM={none:2.94,explosion:1.91,confetti:3.21,heart:3.94,sakura:2.30,lightning:2.30,
-          rainbow:3.99,galaxy:2.01,void:2.08,divine:1.60,xmas:1.80,aurora_post:2.05,newyear:2.90,jellyfish:2.40};
+          rainbow:3.99,galaxy:2.01,void:2.08,divine:1.60,xmas:1.80,aurora_post:2.05,newyear:2.90,jellyfish:2.10};
         if(killBus){ try{ const kb=killBus,t=audioCtx.currentTime;
           kb.gain.cancelScheduledValues(t);
           kb.gain.setValueAtTime(Math.max(0.0001,kb.gain.value),t);
@@ -6408,8 +6445,17 @@ function playSfx(name,opt){
           sfxShoko(0.46,0.058); sfxShoko(1.34,0.048); sfxShoko(1.92,0.066);
           sfxHyoshigi(2.08,0.095);
           sfxSub(146.83,36.71,0.55,0.105,1.78);
-        }else if(kid==='jellyfish'){ // 泡バースト: 泡の破裂＋スティールパンのカリブ風フレーズ
+        }else if(kid==='jellyfish'){ // 泡バースト: サンゴ礁（波・エビのパチパチ・サンゴのザクザク・泡の流れ）の中で鳴るスティールパン
           sfxKillCore({crack:2600,body:196,weight:0.9,grit:0.3,mat:'soft'});
+          // サンゴ礁のベッド: 波のうねり2つ＋テッポウエビのパチパチ＋サンゴをかじるザクザク
+          sfxReefWave(0.00,0.075,2.9); sfxReefWave(1.55,0.045,1.55);
+          sfxShrimpCrackle(0.02,2.9,0.075);
+          sfxGrain(0.34,0.055,320,880,0.01,16);   // サンゴの破砕
+          sfxGrain(0.22,0.032,340,820,0.79,11);
+          sfxGrain(0.42,0.050,300,860,1.43,18);
+          // 小さい魚の低いうなり
+          [[0.34,0.030],[0.98,0.025],[1.72,0.028],[2.25,0.020]]
+            .forEach(([at,v])=>sfxTone('sine',190,92,0.16,v,at));
           sfxPop(520,1320,0.00,0.105); sfxPop(760,1680,0.055,0.075);
           sfxSub(174,44,0.45,0.105,0.00);
           // カリプソの刻み: 和音ストラム→同音の跳ね→ロール→締めのストラム（ハープの上昇アルペジオにしない）
@@ -6421,8 +6467,12 @@ function playSfx(name,opt){
            [1046.50,1.235,0.100],[1046.50,1.295,0.115],[1046.50,1.355,0.135],
            [523.25,1.430,0.090],[783.99,1.444,0.100],[1318.51,1.458,0.110]
           ].forEach(([fq,at,v])=>sfxSteelPan(fq,at,v,1.6));
-          [[900,1900,0.16],[1100,2200,0.36],[1300,2500,0.56],[1000,2100,0.80]]
-            .forEach(([f0,f1,at])=>sfxPop(f0,f1,at,0.038));
+          // 上がっていく泡の流れ（小さい泡をたくさん、音程が少しずつ上がる）
+          for(let i=0;i<16;i++){
+            const at=0.05+i*0.15+Math.random()*0.07;
+            const f0=(520+Math.random()*560)*(1+at*0.28);
+            sfxPop(f0,f0*(1.7+Math.random()*0.6),at,0.016+Math.random()*0.020);
+          }
           sfxPop(1250,2600,1.435,0.050);
         }else if(kid==='divine'){ // 神罰 LEGEND: 鐘ボンク＋弦楽/金管3打＋合唱（Roblox編・特別枠で少し長め）
           sfxKillCore({crack:2200,body:123,weight:1.2,grit:0.45,mat:'holy'});
