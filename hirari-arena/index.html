@@ -949,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-coral-reef</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-summer</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1295,7 +1295,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-jellyfish-coral-reef';
+const BUILD_VERSION='v2026.12.30-jellyfish-summer';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -2705,9 +2705,9 @@ const I18N={
 "クラゲ少女（イラスト）":["Jellyfish Girl", "해파리 소녀", "水母少女"],
 "珊瑚と泡のライフル":["Coral & Bubble Rifle", "산호와 거품 라이플", "珊瑚泡泡步枪"],
 "泡玉":["Bubble Bullet", "거품 탄환", "泡泡子弹"],
-"水の輪の軌跡":["Water Ring Trail", "물결 고리 궤적", "水环轨迹"],
-"泡バースト・フィニッシュ":["Bubble Burst Finish", "거품 버스트 피니시", "泡泡爆发终结"],
-"深海クラゲの海":["Deep-Sea Jellyfish", "심해 해파리 바다", "深海水母之海"],
+"夏の水輪の軌跡":["Summer Water Ring Trail", "여름 물결 고리 궤적", "夏日水环轨迹"],
+"夏泡バースト・フィニッシュ":["Summer Bubble Burst Finish", "여름 거품 버스트 피니시", "夏日泡泡爆发终结"],
+"夏の浅瀬クラゲ":["Summer Shallows Jellyfish", "여름 얕은 바다 해파리", "夏日浅海水母"],
 "テスター報酬":["Tester Reward", "테스터 보상", "测试奖励"],
 "テスター限定":["Tester Exclusive", "테스터 한정", "测试限定"],
 "テスター限定（所有済み）":["Tester Exclusive (Owned)", "테스터 한정 (보유 중)", "测试限定（已拥有）"],
@@ -3376,7 +3376,7 @@ const TRAIL_SKINS=[
  // チャンピオン弾道(2026-12-27 本人指示「チャンピオンの弾道スキンつくって こうごうしいやつ」)。末尾追加でindex不変
  {id:'champion',label:'チャンピオンの弾道',price:null,reward:'大会報酬'},
  {id:'newyear',label:'初日の出の軌跡',price:120,rarity:'SSR'},
- {id:'jellyfish',label:'水の輪の軌跡',price:null,reward:'テスター報酬'},
+ {id:'jellyfish',label:'夏の水輪の軌跡',price:null,reward:'テスター報酬'},
 ];
 const AURA_SKINS=[
  {id:'none',label:'なし',price:0},
@@ -3426,7 +3426,7 @@ const KILL_SKINS=[
  {id:'xmas',label:'聖夜のプレゼント',price:260,rarity:'SSR'},
  {id:'aurora_post',label:'オーロラ配達フィニッシュ',price:null,reward:'バトルパス報酬'},
  {id:'newyear',label:'初日の出フィニッシュ',price:260,rarity:'SSR'},
- {id:'jellyfish',label:'泡バースト・フィニッシュ',price:null,reward:'テスター報酬'},
+ {id:'jellyfish',label:'夏泡バースト・フィニッシュ',price:null,reward:'テスター報酬'},
 ];
 
 const BULLET_SKINS=[ // 玉スキン（2026-12-26 本人指示「玉のスキンも作って」）。弾道とは別、音なし、判定不変
@@ -3460,7 +3460,7 @@ const BG_SKINS=[
  // 満開の桜(2026-12-29 本人指示「桜の背景げーむについかして」)。末尾追加でindex不変
  {id:'sakura_tree',label:'満開の桜',price:120,rarity:'SR'},
  {id:'newyear',label:'初日の出と門松',price:120,rarity:'SR'},
- {id:'jellyfish',label:'深海クラゲの海',price:null,reward:'テスター報酬'},
+ {id:'jellyfish',label:'夏の浅瀬クラゲ',price:null,reward:'テスター報酬'},
 ];
 // オーラ・足元は2026-12-26 本人指示でカテゴリ削除。AURA_SKINS/FOOT_SKINS配列は
 // オンライン同期のindex位置（a[3]/a[5]）互換のためだけに残し、表示・装備はしない。
@@ -3928,7 +3928,25 @@ function drawAnimatedWeapon(c,skin,gripColor,pose,baseX,baseY,scaleMul){
   c.rotate(p.wrot);
   c.scale(sc,sc);
   drawWeaponShape(c,skin,gripColor);
-  if(p.muzzle>0){
+  if(p.muzzle>0&&skin&&skin.id==='jellyfish_coral'){
+    // 泡マズル: 黄色い火花ではなく、泡の輪と水滴が前に弾ける
+    const tx=weaponTipX(skin),m=p.muzzle;
+    c.save();c.translate(tx,0);c.lineCap='round';
+    c.globalAlpha=m*0.95;c.strokeStyle='#eefaff';c.lineWidth=2.2;
+    c.beginPath();c.ellipse(5,0,5+9*(1-m),3.4+6*(1-m),0,0,7);c.stroke();
+    c.globalAlpha=m*0.8;c.strokeStyle='#e8a08a';c.lineWidth=1.6;
+    c.beginPath();c.ellipse(5,0,5+9*(1-m),3.4+6*(1-m),0,Math.PI*0.1,Math.PI*0.55);c.stroke();
+    for(let i=0;i<9;i++){
+      const a=(i/9-0.5)*1.15,dist=5+(1-m)*19+(i%3)*3;
+      const bx=Math.cos(a)*dist,by=Math.sin(a)*dist*0.72,br=1.1+(i%3)*0.65;
+      c.globalAlpha=m*(0.55+((i*37)%40)/80);
+      c.strokeStyle=i%4===3?'rgba(232,160,138,.96)':'rgba(220,245,250,.96)';c.lineWidth=1.25;
+      c.beginPath();c.arc(bx,by,br,0,7);c.stroke();
+      c.fillStyle='rgba(255,255,255,.94)';
+      c.beginPath();c.arc(bx-br*0.35,by-br*0.35,Math.max(0.4,br*0.24),0,7);c.fill();
+    }
+    c.restore();
+  }else if(p.muzzle>0){
     const tx=weaponTipX(skin),m=p.muzzle;
     c.save();c.translate(tx,0);c.globalAlpha=m;
     c.fillStyle='#fff3b0';
@@ -6186,12 +6204,15 @@ function playSfx(name,opt){
             sfxShamisen(147*pk,0.012,0.075*k,0.38);
             sfxKoto(440*pk,0.020,0.090*k,0.78); sfxKoto(659*pk,0.082,0.082*k,0.74); sfxKoto(880*pk,0.150,0.070*k,0.70);
             sfxSleighBell(0.105,0.052*k); sfxBell(2093*pk,0.13,0.035*k,0.55); break;
-          case 'jellyfish_coral': // 珊瑚と泡: 泡の破裂＋水の風切り＋ガラスの上昇（音だけで判別）
+          case 'jellyfish_coral': // 珊瑚と泡 HQ: 泡の破裂＋水の風切り＋スティールパンの一打＋珊瑚の粒
             bang(0.105*k,460);
             sfxPop(620*pk,1240*pk,0.005,0.085*k);
             sfxPop(880*pk,1560*pk,0.045,0.065*k);
+            sfxPop(1240*pk,2280*pk,0.095,0.040*k);
             sfxNoise(0.24,0.050*k,'bandpass',700*pk,2400*pk,0.01);
-            sfxSeq([1175,1568,2093],0.03,0.055,(fq,at,v,d)=>sfxGlass(fq*pk,at,v,d),0.052*k,0.55); break;
+            sfxGrain(0.16,0.026*k,340,920,0.012,9);
+            sfxSteelPan(783.99*pk,0.018,0.052*k,0.85);
+            sfxSeq([1175,1568,2093],0.03,0.055,(fq,at,v,d)=>sfxGlass(fq*pk,at,v,d),0.046*k,0.55); break;
           case 'trophy': // トロフィーキャノン: ピストルの音（2026-12-27本人指示「銃の音 ぴすとりにかえて」）乾いた破裂＋スライドの金属クリック2回。楽器モチーフなし
             bang(0.175*k,200);
             sfxNoise(0.03,0.050*k,'highpass',2600*pk,1400*pk,0.07); sfxCowbell(0.07,0.020*k);
@@ -9679,70 +9700,182 @@ function drawKillFxShape(c,id,x,y,p,seed,baseColor,scale){
     c.beginPath();c.moveTo(-14,-15);c.quadraticCurveTo(0,-10,14,-15);c.stroke();
     c.restore();
   }else if(id==='jellyfish'){
-    // 泡バースト: 大きな泡が弾けてクラゲの傘が上がり、波紋と泡が広がる
-    c.globalAlpha=fade*0.9;c.strokeStyle='#cdeef8';c.lineWidth=4;
-    c.beginPath();c.ellipse(0,32,24+ease*104,(24+ease*104)*0.3,0,0,7);c.stroke();
-    for(const [rr,col,lw] of [[0.72,'#7fb5c9',2.6],[0.46,'#e8a08a',2.2],[0.24,'#f2ead9',2]]){
-      c.globalAlpha=fade*0.72;c.strokeStyle=col;c.lineWidth=lw;
-      c.beginPath();c.ellipse(0,32,(24+ease*104)*rr,(24+ease*104)*rr*0.3,0,0,7);c.stroke();
-    }
-    // 弾ける大きな泡の輪（序盤）
-    if(p<0.55){ const br=16+ease*96;
-      c.globalAlpha=fade*(1-p/0.55)*0.95;c.strokeStyle='#e8f6fa';c.lineWidth=5*(1-p)+1.5;
-      c.beginPath();c.arc(0,-6,br,0,7);c.stroke();
-      c.globalAlpha=fade*(1-p/0.55)*0.5;c.strokeStyle='#a8d8e8';c.lineWidth=2.4;
-      c.beginPath();c.arc(0,-6,br*0.78,0,7);c.stroke(); }
-    // 上がるクラゲの傘
-    const jy=18-104*ease, jr=34*(0.55+ease*0.45);
-    c.save();c.translate(0,jy);
-    const jg=c.createRadialGradient(-jr*0.3,-jr*0.4,2,0,0,jr*1.15);
-    jg.addColorStop(0,'rgba(255,255,255,'+(0.95*fade)+')');
-    jg.addColorStop(0.55,'rgba(168,216,232,'+(0.78*fade)+')');
-    jg.addColorStop(1,'rgba(90,140,180,'+(0.25*fade)+')');
-    c.globalAlpha=1;c.fillStyle=jg;c.beginPath();
-    c.moveTo(-jr,0);c.quadraticCurveTo(-jr,-jr*0.95,0,-jr*0.95);
-    c.quadraticCurveTo(jr,-jr*0.95,jr,0);
-    for(let k=4;k>=-4;k--)c.quadraticCurveTo(k*jr/4-jr/8,jr*0.16,(k-1)*jr/4,0);
-    c.closePath();c.fill();
-    c.strokeStyle='rgba(205,238,248,'+(0.85*fade)+')';c.lineCap='round';
-    for(let k=-3;k<=3;k++){ c.lineWidth=2.6;
-      c.beginPath();c.moveTo(k*jr/3.4,jr*0.05);
-      c.bezierCurveTo(k*jr/3.4+jr*0.22+Math.sin(p*9+k)*4,jr*0.7,
-                      k*jr/3.4-jr*0.22,jr*1.25,k*jr/3.4+jr*0.1,jr*1.85);c.stroke(); }
-    c.fillStyle='rgba(255,255,255,'+(0.85*fade)+')';
-    c.beginPath();c.ellipse(-jr*0.38,-jr*0.55,jr*0.22,jr*0.12,-0.5,0,7);c.fill();
-    c.fillStyle='rgba(232,160,138,'+(0.9*fade)+')';
-    c.beginPath();c.arc(jr*0.3,-jr*0.42,jr*0.11,0,7);c.fill();
+    // 夏泡バースト HQ: 太陽の放射→泡の破裂→クラゲの浮上→ハイビスカスと熱帯魚→珊瑚礁、の層で見せる
+    c.save();c.lineCap='round';
+    const sunHalo=c.createRadialGradient(0,-24,4,0,-24,190);
+    sunHalo.addColorStop(0,'rgba(255,240,180,'+(0.55*fade)+')');
+    sunHalo.addColorStop(0.5,'rgba(255,220,140,'+(0.22*fade)+')');
+    sunHalo.addColorStop(1,'rgba(255,220,140,0)');
+    c.fillStyle=sunHalo;c.beginPath();c.arc(0,-24,190,0,7);c.fill();
+    for(let i=0;i<16;i++){ const a=i/16*Math.PI*2+p*0.9;
+      const r0=42+ease*36,r1=r0+34+ease*72;
+      c.globalAlpha=fade*(i%2?0.5:0.82);c.strokeStyle=i%2?'#ffe98a':'#ffd23d';
+      c.lineWidth=i%2?2.2:3.6;
+      c.beginPath();c.moveTo(Math.cos(a)*r0,-24+Math.sin(a)*r0);
+      c.lineTo(Math.cos(a)*r1,-24+Math.sin(a)*r1);c.stroke(); }
     c.restore();
-    // 上がる泡
-    for(let i=0;i<56;i++){
-      const a=R(i)*Math.PI*2, sp=30+R(i+60)*190;
-      const px=Math.cos(a)*sp*ease+Math.sin(p*8+i*1.9)*12*p;
-      const py=8+Math.sin(a)*sp*0.5*ease-150*p+60*p*p;
-      const rr=2+R(i+120)*5.5;
-      c.globalAlpha=fade*(0.45+R(i+180)*0.55);
-      c.strokeStyle=i%5===4?'#e8a08a':'#cdeef8';c.lineWidth=1.6;
+    // 海底の波紋（コースティクス風の二重リング＋放射する光の筋）
+    c.save();c.lineCap='round';
+    for(const [rr,col,lw,al] of [[1,'#ffffff',4,.95],[0.74,'#5fd4e8',2.8,.85],[0.5,'#ff7aa2',2.4,.82],[0.28,'#ffd23d',2.2,.9]]){
+      c.globalAlpha=fade*al;c.strokeStyle=col;c.lineWidth=lw;
+      c.beginPath();c.ellipse(0,34,(26+ease*112)*rr,(26+ease*112)*rr*0.30,0,0,7);c.stroke();
+    }
+    c.globalAlpha=fade*0.5;c.strokeStyle='#dff6fa';c.lineWidth=1.8;
+    for(let i=0;i<14;i++){ const a=i/14*Math.PI*2+p*0.7;
+      const r0=34+ease*58,r1=r0+18+ease*34;
+      c.beginPath();c.moveTo(Math.cos(a)*r0,34+Math.sin(a)*r0*0.30);
+      c.lineTo(Math.cos(a)*r1,34+Math.sin(a)*r1*0.30);c.stroke(); }
+    c.restore();
+    // 弾ける大きな泡（虹色の縁・内側の反射・飛び散る水滴）
+    if(p<0.62){ const br=18+ease*104,ba=fade*(1-p/0.62);
+      c.save();
+      const bg=c.createRadialGradient(-br*0.35,-6-br*0.4,2,0,-6,br);
+      bg.addColorStop(0,'rgba(255,255,255,'+(0.34*ba)+')');
+      bg.addColorStop(0.62,'rgba(168,216,232,'+(0.13*ba)+')');
+      bg.addColorStop(1,'rgba(90,160,200,'+(0.30*ba)+')');
+      c.globalAlpha=1;c.fillStyle=bg;c.beginPath();c.arc(0,-6,br,0,7);c.fill();
+      c.globalAlpha=ba*0.95;c.strokeStyle='#eefaff';c.lineWidth=5*(1-p)+1.6;
+      c.beginPath();c.arc(0,-6,br,0,7);c.stroke();
+      c.globalAlpha=ba*0.75;c.strokeStyle='#e8a08a';c.lineWidth=2.4;
+      c.beginPath();c.arc(0,-6,br*0.965,Math.PI*0.08,Math.PI*0.48);c.stroke();
+      c.strokeStyle='#a8d8e8';
+      c.beginPath();c.arc(0,-6,br*0.965,Math.PI*1.08,Math.PI*1.52);c.stroke();
+      c.globalAlpha=ba*0.55;c.lineWidth=2;
+      c.beginPath();c.arc(0,-6,br*0.78,0,7);c.stroke();
+      c.fillStyle='rgba(255,255,255,'+(0.9*ba)+')';
+      c.beginPath();c.ellipse(-br*0.38,-6-br*0.42,br*0.20,br*0.10,-0.55,0,7);c.fill();
+      c.restore(); }
+    // 小さいクラゲ2体（主役の左右を遅れて上がる）
+    function miniJelly(mx,my,mr,delay,col,core){
+      const q=Math.max(0,Math.min(1,(p-delay)/(1-delay)));
+      const ee=1-Math.pow(1-q,3),yy=my-72*ee,rr=mr*(0.6+ee*0.4);
+      c.save();c.translate(mx+Math.sin(p*7+mx)*5,yy);c.globalAlpha=fade*(0.35+ee*0.65);c.lineCap='round';
+      const jg=c.createRadialGradient(-rr*0.3,-rr*0.4,2,0,0,rr*1.15);
+      jg.addColorStop(0,'rgba(255,255,255,.95)');jg.addColorStop(0.55,col);jg.addColorStop(1,'rgba(90,140,180,.22)');
+      c.fillStyle=jg;c.beginPath();c.moveTo(-rr,0);
+      c.bezierCurveTo(-rr,-rr*0.72,-rr*0.55,-rr*1.0,0,-rr*1.0);
+      c.bezierCurveTo(rr*0.55,-rr*1.0,rr,-rr*0.72,rr,0);
+      for(let k=4;k>=-4;k--)c.quadraticCurveTo(k*rr/4.5-rr/9,rr*0.16,(k-1)*rr/4.5,0);
+      c.closePath();c.fill();
+      c.fillStyle=core;c.beginPath();c.ellipse(0,-rr*0.42,rr*0.34,rr*0.20,0,0,7);c.fill();
+      c.strokeStyle='rgba(205,238,248,.9)';
+      for(let k=-2;k<=2;k++){ c.lineWidth=2;
+        c.beginPath();c.moveTo(k*rr/2.8,rr*0.05);
+        c.bezierCurveTo(k*rr/2.8+rr*0.22,rr*0.62,k*rr/2.8-rr*0.22,rr*1.08,k*rr/2.8+rr*0.08,rr*1.55);c.stroke(); }
+      c.restore(); }
+    miniJelly(-74,26,25,0.16,'rgba(140,230,240,.82)','rgba(255,110,150,.9)');
+    miniJelly(78,30,21,0.24,'rgba(255,205,170,.82)','rgba(255,225,150,.92)');
+    // 主役のクラゲ（器官・放射筋・口腕・触手2層）
+    const jy=20-112*ease, jr=38*(0.55+ease*0.45);
+    c.save();c.translate(Math.sin(p*5.2)*4,jy);c.lineCap='round';
+    const halo=c.createRadialGradient(0,-jr*0.2,2,0,-jr*0.1,jr*1.65);
+    halo.addColorStop(0,'rgba(190,232,242,'+(0.42*fade)+')');halo.addColorStop(1,'rgba(190,232,242,0)');
+    c.fillStyle=halo;c.beginPath();c.ellipse(0,-jr*0.1,jr*1.55,jr*1.35,0,0,7);c.fill();
+    c.globalAlpha=fade*0.62;c.strokeStyle='rgba(90,140,180,.8)';
+    for(let k=-4;k<=4;k++){ c.lineWidth=1.7;
+      c.beginPath();c.moveTo(k*jr/4.4,jr*0.02);
+      c.bezierCurveTo(k*jr/4.4+jr*0.3+Math.sin(p*9+k)*4,jr*0.75,k*jr/4.4-jr*0.3,jr*1.35,k*jr/4.4+jr*0.16,jr*2.02);c.stroke(); }
+    const jg=c.createRadialGradient(-jr*0.34,-jr*0.46,2,0,-jr*0.08,jr*1.18);
+    jg.addColorStop(0,'rgba(255,255,255,'+(0.98*fade)+')');
+    jg.addColorStop(0.34,'rgba(205,238,248,'+(0.92*fade)+')');
+    jg.addColorStop(0.68,'rgba(140,200,228,'+(0.78*fade)+')');
+    jg.addColorStop(1,'rgba(70,125,165,'+(0.28*fade)+')');
+    c.globalAlpha=1;c.fillStyle=jg;c.beginPath();c.moveTo(-jr,0);
+    c.bezierCurveTo(-jr,-jr*0.72,-jr*0.55,-jr*1.02,0,-jr*1.02);
+    c.bezierCurveTo(jr*0.55,-jr*1.02,jr,-jr*0.72,jr,0);
+    for(let k=5;k>=-5;k--)c.quadraticCurveTo(k*jr/5.5-jr/11,jr*0.17,(k-1)*jr/5.5,0);
+    c.closePath();c.fill();
+    c.save();c.clip();
+    for(let k=0;k<4;k++){ const a=k*Math.PI/2+0.45;
+      c.save();c.translate(Math.cos(a)*jr*0.24,-jr*0.38+Math.sin(a)*jr*0.15);c.rotate(a);
+      c.globalAlpha=fade*0.55;c.fillStyle='rgba(255,110,150,.92)';
+      c.beginPath();c.ellipse(0,0,jr*0.22,jr*0.11,0,0,7);c.fill();c.restore(); }
+    c.globalAlpha=fade*0.55;c.strokeStyle='rgba(255,255,255,.85)';
+    for(let k=-4;k<=4;k++){ c.lineWidth=1.4;
+      c.beginPath();c.moveTo(0,-jr*0.92);c.quadraticCurveTo(k*jr*0.16,-jr*0.48,k*jr*0.235,-jr*0.02);c.stroke(); }
+    c.restore();
+    c.globalAlpha=fade*0.95;c.strokeStyle='rgba(238,250,252,.95)';c.lineWidth=2.6;
+    c.beginPath();c.moveTo(-jr,0);
+    for(let k=5;k>=-5;k--)c.quadraticCurveTo(k*jr/5.5-jr/11,jr*0.17,(k-1)*jr/5.5,0);
+    c.stroke();
+    c.globalAlpha=fade*0.86;c.strokeStyle='rgba(165,215,238,.95)';
+    for(const off of [-0.18,0,0.18]){ c.lineWidth=4.2;
+      c.beginPath();c.moveTo(off*jr,jr*0.04);
+      c.bezierCurveTo(off*jr+jr*0.2+Math.sin(p*8+off*9)*3,jr*0.42,off*jr-jr*0.2,jr*0.78,off*jr+jr*0.08,jr*1.18);c.stroke(); }
+    c.globalAlpha=fade;c.strokeStyle='rgba(220,245,250,.95)';
+    for(let k=-3;k<=3;k++){ c.lineWidth=2.7;
+      c.beginPath();c.moveTo(k*jr/3.5,jr*0.06);
+      c.bezierCurveTo(k*jr/3.5+jr*0.24+Math.sin(p*9+k)*4,jr*0.68,k*jr/3.5-jr*0.24,jr*1.22,k*jr/3.5+jr*0.1,jr*1.84);c.stroke(); }
+    c.fillStyle='rgba(255,255,255,'+(0.92*fade)+')';
+    c.beginPath();c.ellipse(-jr*0.40,-jr*0.60,jr*0.23,jr*0.115,-0.52,0,7);c.fill();
+    c.restore();
+    // 上がる泡と水滴（大きさで奥行き、珊瑚色は差し色だけ）
+    for(let i=0;i<72;i++){
+      const a=R(i)*Math.PI*2, sp=34+R(i+60)*205;
+      const px=Math.cos(a)*sp*ease+Math.sin(p*8+i*1.9)*13*p;
+      const py=10+Math.sin(a)*sp*0.5*ease-168*p+64*p*p;
+      const rr=1.8+R(i+120)*6.2;
+      c.globalAlpha=fade*(0.42+R(i+180)*0.58);
+      c.strokeStyle=i%6===5?'#ff7aa2':(i%6===4?'#ffd23d':'#d8f6fc');c.lineWidth=rr>5?2:1.5;
       c.beginPath();c.arc(px,py,rr,0,7);c.stroke();
-      c.fillStyle='rgba(255,255,255,.9)';
+      c.fillStyle='rgba(255,255,255,.92)';
       c.beginPath();c.arc(px-rr*0.35,py-rr*0.35,Math.max(0.7,rr*0.24),0,7);c.fill();
+      if(rr>5.4){ c.strokeStyle='rgba(232,160,138,.5)';c.lineWidth=1.1;
+        c.beginPath();c.arc(px,py,rr*0.72,Math.PI*0.12,Math.PI*0.58);c.stroke(); }
     }
-    // 珊瑚（両側）
+    // ハイビスカスの花びらと熱帯魚（夏の仕上げ）
+    for(let i=0;i<26;i++){
+      const a=R(i+700)*Math.PI*2,sp=50+R(i+760)*190;
+      const px=Math.cos(a)*sp*ease+Math.sin(p*6+i*2.1)*16*p;
+      const py=-18+Math.sin(a)*sp*0.52*ease-120*p+88*p*p;
+      c.save();c.translate(px,py);c.rotate(p*4+i*1.37);
+      c.globalAlpha=fade*(0.55+R(i+820)*0.45);
+      c.fillStyle=i%3?'#ff5d8a':'#ff9ab8';
+      c.beginPath();c.ellipse(0,0,6.5,3.8,0,0,7);c.fill();
+      c.fillStyle='rgba(255,255,255,.55)';
+      c.beginPath();c.ellipse(-1.6,-1,2.6,1.3,-0.4,0,7);c.fill();c.restore();
+    }
+    for(const [fx0,fy0,dir,col,stripe,delay] of [[-150,8,1,'#ffd23d','#2b6fd6',0.08],[150,16,-1,'#3fa9e0','#ffe98a',0.16],[-118,-44,1,'#ff9a3d','#ffffff',0.24],[122,-38,-1,'#35c4b5','#ffffff',0.3]]){
+      const q=Math.max(0,Math.min(1,(p-delay)/(1-delay)));
+      const fx=fx0+dir*86*q,fy=fy0-Math.sin(q*Math.PI)*34;
+      c.save();c.translate(fx,fy);c.scale(dir*0.92,0.92);c.globalAlpha=fade*(0.35+q*0.65);
+      c.fillStyle=col;c.beginPath();
+      c.moveTo(-16,0);c.quadraticCurveTo(-4,-9,10,-6);c.quadraticCurveTo(19,-2,19,0);
+      c.quadraticCurveTo(19,3,10,6);c.quadraticCurveTo(-4,9,-16,0);c.closePath();c.fill();
+      c.beginPath();c.moveTo(-15,0);c.lineTo(-24,-8);c.lineTo(-22,0);c.lineTo(-24,8);c.closePath();c.fill();
+      c.fillStyle=stripe;c.beginPath();c.ellipse(2,0,3.2,6.4,0.12,0,7);c.fill();
+      c.fillStyle='#10303e';c.beginPath();c.arc(14.5,-1.6,1.5,0,7);c.fill();c.restore();
+    }
+    // 珊瑚礁（両側の枝珊瑚＋イソギンチャク＋海藻。影を先に描く）
     for(const d of [-1,1]){
-      const kx=d*88, pop=0.6+ease*0.4;
-      c.save();c.translate(kx,34);c.scale(pop,pop);
-      c.globalAlpha=fade;c.strokeStyle='#d88a72';c.lineCap='round';
-      function kbranch(bx,by,ang,len,wid,depth){
+      const kx=d*96, pop=0.55+ease*0.45;
+      c.save();c.translate(kx,36);c.scale(pop,pop);c.lineCap='round';c.globalAlpha=fade;
+      function kbranch(bx,by,ang,len,wid,depth,pass){
         const ex=bx+Math.cos(ang)*len,ey=by+Math.sin(ang)*len;
-        c.lineWidth=wid;c.beginPath();c.moveTo(bx,by);
-        c.quadraticCurveTo(bx+Math.cos(ang+0.25)*len*0.55,by+Math.sin(ang+0.25)*len*0.55,ex,ey);c.stroke();
-        if(depth<=0){ c.fillStyle='#e8a08a';c.beginPath();c.arc(ex,ey,wid*0.62,0,7);c.fill();return; }
-        kbranch(ex,ey,ang-0.55,len*0.72,wid*0.68,depth-1);
-        kbranch(ex,ey,ang+0.08,len*0.8,wid*0.72,depth-1);
-        kbranch(ex,ey,ang+0.6,len*0.66,wid*0.62,depth-1);
+        c.strokeStyle=pass===0?'rgba(90,35,55,.72)':'#ff6e82';c.lineWidth=wid+(pass===0?2:0);
+        c.beginPath();c.moveTo(bx+(pass===0?2.2:0),by+(pass===0?1.8:0));
+        c.quadraticCurveTo(bx+Math.cos(ang+0.24)*len*0.55,by+Math.sin(ang+0.24)*len*0.55,ex,ey);c.stroke();
+        if(depth<=0){ if(pass===1){ c.fillStyle='#ffd2c2';c.beginPath();c.arc(ex,ey,wid*0.72,0,7);c.fill(); } return; }
+        kbranch(ex,ey,ang-0.52,len*0.74,wid*0.7,depth-1,pass);
+        kbranch(ex,ey,ang+0.06,len*0.82,wid*0.74,depth-1,pass);
+        kbranch(ex,ey,ang+0.58,len*0.68,wid*0.64,depth-1,pass);
       }
-      kbranch(0,0,-Math.PI/2,42,8,3);
+      kbranch(0,0,-Math.PI/2,44,8.5,3,0);kbranch(0,0,-Math.PI/2,44,8.5,3,1);
+      // イソギンチャク
+      c.save();c.translate(-d*34,2);
+      c.fillStyle='rgba(70,40,52,.92)';c.beginPath();c.ellipse(0,2,19,8,0,0,7);c.fill();
+      for(let i=0;i<22;i++){ const a=Math.PI*(0.08+0.84*(i/21)),len=17+((i*37)%11);
+        const ex=Math.cos(a)*len*1.25,ey=-Math.sin(a)*len;
+        c.strokeStyle='rgba(235,110,175,.97)';c.lineWidth=3.1;
+        c.beginPath();c.moveTo(Math.cos(a)*6,-2);c.quadraticCurveTo(Math.cos(a)*len*0.75,ey*0.55,ex,ey);c.stroke();
+        c.fillStyle='#ffe98a';c.beginPath();c.arc(ex,ey,2.2,0,7);c.fill(); }
       c.restore();
-    }
+      // 海藻
+      c.strokeStyle='rgba(40,185,130,.92)';
+      for(let i=-1;i<=1;i++){ const hgt=54-Math.abs(i)*8;
+        c.lineWidth=4.6-Math.abs(i)*0.6;c.beginPath();c.moveTo(d*30+i*7,2);
+        c.bezierCurveTo(d*30+i*7+13,-hgt*0.35,d*30+i*7-12,-hgt*0.68,d*30+i*7+6,-hgt);c.stroke(); }
+      c.restore(); }
   }else if(id==='divine'){
     // 神罰: 金の光柱＋後光＋降りる天使の輪
     const hgt=340*ease;
@@ -11217,8 +11350,8 @@ const BG_SKIN_THEMES={
             nebula:['rgba(255,190,120,','rgba(220,110,120,','rgba(110,200,170,'],moon:'#fff3d0',islandFar:'rgba(34,70,72,.55)',islandNear:'rgba(12,38,44,.88)',cloud:'rgba(205,225,245,'},
   newyear:{sky:['#1a2340','#3a3458','#8a5a52'],aurora:['rgba(199,62,46,','rgba(242,234,217,','rgba(185,138,68,'],
             nebula:['rgba(199,120,90,','rgba(242,220,190,','rgba(120,140,180,'],moon:'#f6ecd8',islandFar:'rgba(52,58,92,.55)',islandNear:'rgba(24,30,54,.88)',cloud:'rgba(230,205,190,'},
-  jellyfish:{sky:['#04101f','#0a2740','#123a52'],aurora:['rgba(168,216,232,','rgba(232,160,138,','rgba(127,168,201,'],
-            nebula:['rgba(120,180,210,','rgba(168,216,232,','rgba(90,140,180,'],moon:'#d8f0f4',islandFar:'rgba(20,50,70,.55)',islandNear:'rgba(6,24,40,.9)',cloud:'rgba(140,190,210,'},
+  jellyfish:{sky:['#79d2e6','#2fa3c4','#15708f'],aurora:['rgba(255,214,120,','rgba(255,150,170,','rgba(140,230,220,'],
+            nebula:['rgba(255,226,150,','rgba(170,240,235,','rgba(255,170,190,'],moon:'#fff3c4',islandFar:'rgba(27,111,134,.5)',islandNear:'rgba(13,77,102,.88)',cloud:'rgba(255,240,200,'},
   sakura_tree:{sky:['#17122e','#352349','#7c4a5e'],aurora:['rgba(232,170,195,','rgba(244,205,220,','rgba(205,150,185,'],
             nebula:['rgba(220,150,190,','rgba(240,190,215,','rgba(190,140,200,'],moon:'#f6e7ee',islandFar:'rgba(74,51,88,.55)',islandNear:'rgba(44,30,51,.88)',cloud:'rgba(232,180,205,'},
 };
@@ -11698,64 +11831,301 @@ function drawBgSkinDecor(g,id){
       g.beginPath();g.arc(x,y,1.3+R(i+24200)*2.6,0,7);g.fill();
     }
   }else if(id==='jellyfish'){
-    // 深海クラゲの海: 光の筋＋クラゲの影＋泡＋珊瑚（汎用の星雲・月・浮島は出さない）
-    for(let i=0;i<7;i++){ const x=40+i*185+R(i)*70;
-      const lg=g.createLinearGradient(x,BG_Y,x+150,560);
-      lg.addColorStop(0,'rgba(168,216,232,.16)');lg.addColorStop(1,'rgba(168,216,232,0)');
-      g.fillStyle=lg;g.beginPath();
-      g.moveTo(x,BG_Y);g.lineTo(x+58,BG_Y);g.lineTo(x+205,560);g.lineTo(x+70,560);g.closePath();g.fill(); }
-    function jelly(x,y,r,alpha,col){
-      g.save();g.translate(x,y);g.globalAlpha=alpha;
-      const jg=g.createRadialGradient(-r*0.3,-r*0.4,2,0,0,r*1.15);
-      jg.addColorStop(0,'rgba(232,246,250,.95)');jg.addColorStop(0.55,col);jg.addColorStop(1,'rgba(90,140,180,.12)');
-      g.fillStyle=jg;g.beginPath();
-      g.moveTo(-r,0);g.quadraticCurveTo(-r,-r*0.95,0,-r*0.95);
-      g.quadraticCurveTo(r,-r*0.95,r,0);
-      for(let k=4;k>=-4;k--)g.quadraticCurveTo(k*r/4-r/8,r*0.16,(k-1)*r/4,0);
-      g.closePath();g.fill();
-      g.strokeStyle=col;g.lineCap='round';
-      for(let k=-3;k<=3;k++){ g.lineWidth=Math.max(1.4,r*0.045);
-        g.beginPath();g.moveTo(k*r/3.4,r*0.05);
-        g.bezierCurveTo(k*r/3.4+r*0.22,r*0.7,k*r/3.4-r*0.22,r*1.25,k*r/3.4+r*0.1,r*1.85);g.stroke(); }
-      g.fillStyle='rgba(255,255,255,.75)';
-      g.beginPath();g.ellipse(-r*0.38,-r*0.55,r*0.22,r*0.12,-0.5,0,7);g.fill();
-      g.restore(); }
-    jelly(215,205,86,0.82,'rgba(168,216,232,.55)');
-    jelly(985,165,64,0.72,'rgba(190,224,238,.5)');
-    jelly(620,120,42,0.55,'rgba(232,190,175,.45)');
-    jelly(80,420,48,0.5,'rgba(140,190,220,.45)');
-    jelly(1145,430,56,0.55,'rgba(168,216,232,.48)');
-    jelly(430,330,30,0.42,'rgba(190,224,238,.4)');
-    jelly(810,360,34,0.45,'rgba(232,190,175,.4)');
-    g.strokeStyle='rgba(205,238,248,.6)';g.lineWidth=1.6;
-    for(let i=0;i<80;i++){ const x=R(i+300)*WORLD_W,y=BG_Y+50+R(i+500)*510,r=1.8+R(i+700)*6.5;
-      g.globalAlpha=0.35+R(i+900)*0.5;
-      g.beginPath();g.arc(x,y,r,0,7);g.stroke();
-      g.fillStyle='rgba(255,255,255,.75)';
-      g.beginPath();g.arc(x-r*0.35,y-r*0.35,Math.max(0.7,r*0.22),0,7);g.fill(); }
-    g.globalAlpha=1;
-    // 海底と珊瑚（両端）
-    g.fillStyle='rgba(5,22,38,.94)';
-    g.beginPath();g.moveTo(BG_X,560);g.quadraticCurveTo(300,512,620,548);
-    g.quadraticCurveTo(920,580,WORLD_W,536);g.lineTo(WORLD_W,620);g.lineTo(BG_X,620);g.closePath();g.fill();
-    function coral(x,y,sc,col,seed){
-      g.save();g.translate(x,y);g.scale(sc,sc);g.strokeStyle=col;g.lineCap='round';
-      function branch(bx,by,ang,len,wid,depth){
-        const ex=bx+Math.cos(ang)*len,ey=by+Math.sin(ang)*len;
-        g.lineWidth=wid;g.beginPath();g.moveTo(bx,by);
-        g.quadraticCurveTo(bx+Math.cos(ang+0.25)*len*0.55,by+Math.sin(ang+0.25)*len*0.55,ex,ey);g.stroke();
-        if(depth<=0){ g.fillStyle=col;g.beginPath();g.arc(ex,ey,wid*0.62,0,7);g.fill();return; }
-        branch(ex,ey,ang-0.55,len*0.72,wid*0.68,depth-1);
-        branch(ex,ey,ang+0.08,len*0.8,wid*0.72,depth-1);
-        branch(ex,ey,ang+0.6,len*0.66,wid*0.62,depth-1);
+    // 夏の浅瀬クラゲ（2026-12-30「くらげ少女一式のクォリティあげて」「やっぱなつ感まんさいにして」）
+    // 太陽の水面→光の柱とコースティクス→クラゲ群と熱帯魚→白い砂と珊瑚礁、の順に層を積む。
+    // 中央の戦闘域は密度を落とし、両端と下部に夏の色を寄せて視認性を残す。
+    const seaGlow=g.createRadialGradient(620,30,30,620,300,820);
+    seaGlow.addColorStop(0,'rgba(255,240,180,.52)');
+    seaGlow.addColorStop(0.35,'rgba(170,235,240,.30)');
+    seaGlow.addColorStop(1,'rgba(30,140,175,0)');
+    g.fillStyle=seaGlow;g.fillRect(BG_X,BG_Y,BG_W,BG_H);
+    // 水面（太陽のきらめきと白い波の帯）
+    const surf=g.createLinearGradient(0,BG_Y,0,BG_Y+118);
+    surf.addColorStop(0,'rgba(255,252,225,.78)');
+    surf.addColorStop(0.35,'rgba(190,242,248,.42)');
+    surf.addColorStop(1,'rgba(140,225,240,0)');
+    g.fillStyle=surf;g.fillRect(BG_X,BG_Y,BG_W,118);
+    g.save();g.lineCap='round';
+    for(let i=0;i<46;i++){
+      const x=BG_X+R(i+51000)*BG_W,y=BG_Y+8+R(i+51400)*72,len=34+R(i+51800)*110;
+      g.globalAlpha=0.18+R(i+52200)*0.42;g.strokeStyle=i%5?'#ffffff':'#ffe9a8';
+      g.lineWidth=1.6+R(i+52600)*2.6;
+      g.beginPath();g.moveTo(x,y);
+      g.quadraticCurveTo(x+len*0.5,y-6-R(i+53000)*8,x+len,y);g.stroke();
+    }
+    g.restore();
+    const sunGlow=g.createRadialGradient(620,BG_Y+6,6,620,BG_Y+30,330);
+    sunGlow.addColorStop(0,'rgba(255,248,205,.72)');
+    sunGlow.addColorStop(0.4,'rgba(255,230,150,.28)');
+    sunGlow.addColorStop(1,'rgba(255,230,150,0)');
+    g.fillStyle=sunGlow;g.fillRect(BG_X,BG_Y,BG_W,360);
+    // 遠景の岩礁シルエット（2層。輪郭に薄い水色の縁光）
+    function reefRidge(baseY,amp,col,seed,alpha){
+      g.save();g.globalAlpha=alpha;g.fillStyle=col;g.beginPath();g.moveTo(BG_X,620);
+      for(let x=BG_X;x<=BG_X+BG_W;x+=60){
+        const y=baseY-Math.abs(Math.sin(x/260+seed))*amp-Math.sin(x/83+seed*2.3)*amp*0.18;
+        if(x===BG_X)g.lineTo(x,y);
+        else{
+          const px=x-60,py=baseY-Math.abs(Math.sin(px/260+seed))*amp-Math.sin(px/83+seed*2.3)*amp*0.18;
+          g.quadraticCurveTo(px+30,(py+y)/2-amp*0.10,x,y);
+        }
       }
-      branch(0,0,-Math.PI/2,44,9,3);
+      g.lineTo(BG_X+BG_W,620);g.closePath();g.fill();
+      g.globalAlpha=alpha*0.55;g.strokeStyle='rgba(168,216,232,.5)';g.lineWidth=2;
+      g.beginPath();
+      for(let x=BG_X;x<=BG_X+BG_W;x+=60){
+        const y=baseY-Math.abs(Math.sin(x/260+seed))*amp-Math.sin(x/83+seed*2.3)*amp*0.18;
+        if(x===BG_X)g.moveTo(x,y);
+        else{
+          const px=x-60,py=baseY-Math.abs(Math.sin(px/260+seed))*amp-Math.sin(px/83+seed*2.3)*amp*0.18;
+          g.quadraticCurveTo(px+30,(py+y)/2-amp*0.10,x,y);
+        }
+      }
+      g.stroke();g.restore();
+    }
+    reefRidge(572,112,'#1b6f86',1.7,0.50);
+    reefRidge(598,78,'#14586f',4.9,0.72);
+    // 光の柱（太い柱＋細い筋。柱の縁をぼかすため3重に重ねる）
+    for(let i=0;i<7;i++){ const x=-80+i*205+R(i)*70;
+      for(const [wdt,al] of [[118,.10],[72,.145],[34,.185]]){
+        const lg=g.createLinearGradient(x,BG_Y,x+190,590);
+        lg.addColorStop(0,'rgba(255,246,200,'+al+')');lg.addColorStop(1,'rgba(255,246,200,0)');
+        g.fillStyle=lg;g.beginPath();
+        g.moveTo(x,BG_Y);g.lineTo(x+wdt,BG_Y);g.lineTo(x+wdt+150,590);g.lineTo(x+92,590);
+        g.closePath();g.fill();
+      }
+    }
+    // 水面のきらめき（上部のコースティクス）
+    g.save();g.lineCap='round';
+    for(let i=0;i<54;i++){
+      const x=BG_X+R(i+41000)*BG_W,y=BG_Y+54+R(i+41400)*150,len=26+R(i+41800)*74;
+      g.globalAlpha=0.10+R(i+42200)*0.20;g.strokeStyle=i%6?'#ffffff':'#ffe9a8';g.lineWidth=1.4+R(i+42600)*2.2;
+      g.beginPath();g.moveTo(x,y);
+      g.quadraticCurveTo(x+len*0.5,y-5-R(i+43000)*7,x+len,y);g.stroke();
+    }
+    g.restore();
+    // クラゲ（傘の内側の器官・縁のフリル・口腕・触手の2層まで描く）
+    function jelly(x,y,r,alpha,col,core){
+      g.save();g.translate(x,y);g.globalAlpha=alpha;g.lineCap='round';
+      // 後光
+      const halo=g.createRadialGradient(0,-r*0.25,2,0,-r*0.1,r*1.55);
+      halo.addColorStop(0,'rgba(190,232,242,.30)');halo.addColorStop(1,'rgba(190,232,242,0)');
+      g.fillStyle=halo;g.beginPath();g.ellipse(0,-r*0.1,r*1.45,r*1.25,0,0,7);g.fill();
+      // 奥の触手（細く暗い）
+      g.strokeStyle='rgba(90,140,180,.55)';
+      for(let k=-4;k<=4;k++){ g.lineWidth=Math.max(1,r*0.028);
+        g.beginPath();g.moveTo(k*r/4.4,r*0.02);
+        g.bezierCurveTo(k*r/4.4+r*0.30,r*0.75,k*r/4.4-r*0.30,r*1.35,k*r/4.4+r*0.16,r*2.05);g.stroke(); }
+      // 傘
+      const jg=g.createRadialGradient(-r*0.34,-r*0.46,2,0,-r*0.08,r*1.18);
+      jg.addColorStop(0,'rgba(248,253,255,.98)');
+      jg.addColorStop(0.34,'rgba(205,238,248,.88)');
+      jg.addColorStop(0.68,col);
+      jg.addColorStop(1,'rgba(70,125,165,.20)');
+      g.fillStyle=jg;g.beginPath();
+      g.moveTo(-r,0);
+      g.bezierCurveTo(-r,-r*0.72,-r*0.55,-r*1.02,0,-r*1.02);
+      g.bezierCurveTo(r*0.55,-r*1.02,r,-r*0.72,r,0);
+      for(let k=5;k>=-5;k--)g.quadraticCurveTo(k*r/5.5-r/11,r*0.17,(k-1)*r/5.5,0);
+      g.closePath();g.fill();
+      // 傘の内側の器官（花びら状の4つ）と放射筋
+      g.save();g.clip();
+      g.fillStyle=core;
+      for(let k=0;k<4;k++){ const a=k*Math.PI/2+0.45;
+        g.save();g.translate(Math.cos(a)*r*0.24,-r*0.38+Math.sin(a)*r*0.15);g.rotate(a);
+        g.globalAlpha=alpha*0.42;g.beginPath();g.ellipse(0,0,r*0.22,r*0.11,0,0,7);g.fill();g.restore(); }
+      g.globalAlpha=alpha*0.5;g.strokeStyle='rgba(255,255,255,.75)';
+      for(let k=-4;k<=4;k++){ g.lineWidth=Math.max(1,r*0.022);
+        g.beginPath();g.moveTo(0,-r*0.92);
+        g.quadraticCurveTo(k*r*0.16,-r*0.48,k*r*0.235,-r*0.02);g.stroke(); }
+      // 下側の影で厚みを出す
+      const shade=g.createLinearGradient(0,-r*0.35,0,r*0.18);
+      shade.addColorStop(0,'rgba(30,80,115,0)');shade.addColorStop(1,'rgba(30,80,115,.34)');
+      g.globalAlpha=alpha;g.fillStyle=shade;g.fillRect(-r,-r*0.4,r*2,r*0.62);
+      g.restore();
+      // 縁のフリルと光の帯
+      g.globalAlpha=alpha*0.9;g.strokeStyle='rgba(232,248,252,.9)';g.lineWidth=Math.max(1.4,r*0.035);
+      g.beginPath();g.moveTo(-r,0);
+      for(let k=5;k>=-5;k--)g.quadraticCurveTo(k*r/5.5-r/11,r*0.17,(k-1)*r/5.5,0);
+      g.stroke();
+      g.globalAlpha=alpha*0.75;g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=Math.max(1.2,r*0.045);
+      g.beginPath();g.arc(0,-r*0.10,r*0.82,Math.PI*1.12,Math.PI*1.52);g.stroke();
+      // 口腕（中央の太いリボン）と手前の触手
+      g.globalAlpha=alpha*0.82;g.strokeStyle=col;
+      for(const off of [-0.18,0,0.18]){ g.lineWidth=Math.max(2.2,r*0.10);
+        g.beginPath();g.moveTo(off*r,r*0.04);
+        g.bezierCurveTo(off*r+r*0.20,r*0.42,off*r-r*0.20,r*0.78,off*r+r*0.08,r*1.18);g.stroke(); }
+      g.globalAlpha=alpha;g.strokeStyle='rgba(205,238,248,.88)';
+      for(let k=-3;k<=3;k++){ g.lineWidth=Math.max(1.5,r*0.042);
+        g.beginPath();g.moveTo(k*r/3.5,r*0.06);
+        g.bezierCurveTo(k*r/3.5+r*0.24,r*0.68,k*r/3.5-r*0.24,r*1.22,k*r/3.5+r*0.10,r*1.82);g.stroke(); }
+      // ハイライト
+      g.fillStyle='rgba(255,255,255,.88)';
+      g.beginPath();g.ellipse(-r*0.40,-r*0.60,r*0.23,r*0.115,-0.52,0,7);g.fill();
+      g.fillStyle='rgba(255,255,255,.55)';
+      g.beginPath();g.arc(r*0.34,-r*0.30,r*0.055,0,7);g.fill();
       g.restore(); }
-    coral(70,566,1.15,'rgba(216,138,114,.92)',1);
-    coral(150,574,0.8,'rgba(232,160,138,.88)',2);
-    coral(1115,562,1.05,'rgba(216,138,114,.92)',3);
-    coral(1035,576,0.72,'rgba(190,130,120,.85)',4);
-    coral(585,578,0.55,'rgba(150,110,115,.7)',5);
+    jelly(215,205,88,0.92,'rgba(120,220,235,.58)','rgba(255,130,150,.88)');
+    jelly(985,165,66,0.84,'rgba(150,232,240,.55)','rgba(255,190,110,.86)');
+    jelly(620,112,44,0.66,'rgba(255,190,170,.52)','rgba(255,225,150,.9)');
+    jelly(58,428,52,0.62,'rgba(110,215,235,.52)','rgba(255,140,160,.84)');
+    jelly(1168,438,60,0.66,'rgba(130,225,238,.52)','rgba(255,190,120,.84)');
+    jelly(430,330,31,0.52,'rgba(160,235,242,.48)','rgba(255,170,160,.84)');
+    jelly(812,360,35,0.56,'rgba(255,205,175,.48)','rgba(255,230,160,.88)');
+    jelly(330,92,26,0.42,'rgba(165,215,238,.48)','rgba(240,190,170,.75)');
+    jelly(900,300,24,0.40,'rgba(140,200,228,.45)','rgba(232,160,138,.75)');
+    // プランクトンの微光と泡（奥は小さく、手前は大きく）
+    for(let i=0;i<150;i++){ const x=BG_X+R(i+44000)*BG_W,y=BG_Y+60+R(i+44400)*520;
+      g.globalAlpha=0.10+R(i+44800)*0.38;g.fillStyle=i%9?'#dff6fa':'#f0c8b8';
+      g.beginPath();g.arc(x,y,0.7+R(i+45200)*1.8,0,7);g.fill(); }
+    g.lineWidth=1.6;
+    for(let i=0;i<92;i++){ const x=BG_X+R(i+300)*BG_W,y=BG_Y+50+R(i+500)*520,r=1.8+R(i+700)*7.2;
+      g.globalAlpha=0.30+R(i+900)*0.55;g.strokeStyle='rgba(205,238,248,.85)';
+      g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+      g.fillStyle='rgba(255,255,255,.8)';
+      g.beginPath();g.arc(x-r*0.35,y-r*0.35,Math.max(0.7,r*0.22),0,7);g.fill();
+      if(r>5){ g.strokeStyle='rgba(232,160,138,.45)';g.lineWidth=1.1;
+        g.beginPath();g.arc(x,y,r*0.72,Math.PI*0.15,Math.PI*0.62);g.stroke();g.lineWidth=1.6; } }
+    g.globalAlpha=1;
+    // 海底（砂の明るい帯＋岩の影）
+    const sand=g.createLinearGradient(0,505,0,620);
+    sand.addColorStop(0,'rgba(242,230,196,.98)');
+    sand.addColorStop(0.38,'rgba(205,190,150,.98)');
+    sand.addColorStop(1,'rgba(96,138,132,1)');
+    g.fillStyle=sand;
+    g.beginPath();g.moveTo(BG_X,562);g.quadraticCurveTo(260,508,620,546);
+    g.quadraticCurveTo(940,582,BG_X+BG_W,530);g.lineTo(BG_X+BG_W,620);g.lineTo(BG_X,620);g.closePath();g.fill();
+    g.save();g.globalAlpha=0.75;g.strokeStyle='rgba(255,255,240,.8)';g.lineWidth=2.4;
+    g.beginPath();g.moveTo(BG_X,562);g.quadraticCurveTo(260,508,620,546);
+    g.quadraticCurveTo(940,582,BG_X+BG_W,530);g.stroke();g.restore();
+    // 砂の波紋
+    g.save();g.lineCap='round';
+    for(let i=0;i<42;i++){ const x=BG_X+R(i+46000)*BG_W,y=548+R(i+46400)*58,len=34+R(i+46800)*86;
+      g.globalAlpha=0.12+R(i+47200)*0.18;g.strokeStyle=i%4?'#ffffff':'#ffe9a8';g.lineWidth=1.8;
+      g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+len/2,y-4,x+len,y);g.stroke(); }
+    g.restore();
+    // 珊瑚礁の部品: 枝珊瑚（影・本体・先端のポリプ）／扇珊瑚／イソギンチャク／海綿／海藻
+    function coral(x,y,sc,col,hi,seed){
+      g.save();g.translate(x,y);g.scale(sc,sc);g.lineCap='round';
+      function branch(bx,by,ang,len,wid,depth,pass){
+        const ex=bx+Math.cos(ang)*len,ey=by+Math.sin(ang)*len;
+        g.strokeStyle=pass===0?'rgba(70,35,38,.72)':col;
+        g.lineWidth=wid+(pass===0?2.2:0);
+        g.beginPath();g.moveTo(bx+(pass===0?2.5:0),by+(pass===0?2:0));
+        g.quadraticCurveTo(bx+Math.cos(ang+0.24)*len*0.55,by+Math.sin(ang+0.24)*len*0.55,ex,ey);g.stroke();
+        if(depth<=0){
+          if(pass===1){ g.fillStyle=hi;g.beginPath();g.arc(ex,ey,wid*0.72,0,7);g.fill();
+            g.fillStyle='rgba(255,240,225,.9)';g.beginPath();g.arc(ex-wid*0.2,ey-wid*0.2,wid*0.28,0,7);g.fill(); }
+          return;
+        }
+        branch(ex,ey,ang-0.52,len*0.74,wid*0.70,depth-1,pass);
+        branch(ex,ey,ang+0.06,len*0.82,wid*0.74,depth-1,pass);
+        branch(ex,ey,ang+0.58,len*0.68,wid*0.64,depth-1,pass);
+      }
+      branch(0,0,-Math.PI/2,46,9.5,3,0);
+      branch(0,0,-Math.PI/2,46,9.5,3,1);
+      g.restore(); }
+    function fanCoral(x,y,sc,col){
+      g.save();g.translate(x,y);g.scale(sc,sc);g.lineCap='round';
+      g.strokeStyle=col;
+      for(let i=-6;i<=6;i++){ const a=-Math.PI/2+i*0.16,len=74-Math.abs(i)*5;
+        g.lineWidth=2.2;g.beginPath();g.moveTo(0,0);
+        g.quadraticCurveTo(Math.cos(a)*len*0.5,Math.sin(a)*len*0.55,Math.cos(a)*len,Math.sin(a)*len);g.stroke(); }
+      g.globalAlpha=0.55;
+      for(const rr of [24,42,60]){ g.lineWidth=1.4;g.beginPath();g.arc(0,0,rr,Math.PI*1.18,Math.PI*1.82);g.stroke(); }
+      g.globalAlpha=1;g.restore(); }
+    function anemone(x,y,sc,col,tip){
+      g.save();g.translate(x,y);g.scale(sc,sc);g.lineCap='round';
+      g.fillStyle='rgba(70,40,52,.9)';g.beginPath();g.ellipse(0,2,22,9,0,0,7);g.fill();
+      for(let i=0;i<26;i++){ const a=Math.PI*(0.08+0.84*(i/25)),len=20+((i*37)%13);
+        const ex=Math.cos(a)*len*1.25,ey=-Math.sin(a)*len;
+        g.strokeStyle=col;g.lineWidth=3.4;g.beginPath();g.moveTo(Math.cos(a)*7,-2);
+        g.quadraticCurveTo(Math.cos(a)*len*0.75,ey*0.55,ex,ey);g.stroke();
+        g.fillStyle=tip;g.beginPath();g.arc(ex,ey,2.5,0,7);g.fill(); }
+      g.restore(); }
+    function sponge(x,y,sc,col){
+      g.save();g.translate(x,y);g.scale(sc,sc);
+      for(const [dx,hgt,wid] of [[-14,42,15],[2,58,18],[17,36,13]]){
+        const gr=g.createLinearGradient(dx-wid,0,dx+wid,0);
+        gr.addColorStop(0,'rgba(70,45,40,.95)');gr.addColorStop(0.45,col);gr.addColorStop(1,'rgba(90,55,48,.95)');
+        g.fillStyle=gr;g.beginPath();
+        g.moveTo(dx-wid*0.72,0);g.quadraticCurveTo(dx-wid,-hgt*0.62,dx-wid*0.62,-hgt);
+        g.lineTo(dx+wid*0.62,-hgt);g.quadraticCurveTo(dx+wid,-hgt*0.55,dx+wid*0.72,0);g.closePath();g.fill();
+        g.fillStyle='rgba(35,22,28,.92)';g.beginPath();g.ellipse(dx,-hgt,wid*0.62,wid*0.30,0,0,7);g.fill();
+        g.strokeStyle='rgba(255,225,200,.65)';g.lineWidth=1.6;
+        g.beginPath();g.ellipse(dx,-hgt,wid*0.62,wid*0.30,0,Math.PI*1.05,Math.PI*1.75);g.stroke();
+      }
+      g.restore(); }
+    function seaweed(x,y,sc,col,seed){
+      g.save();g.translate(x,y);g.scale(sc,sc);g.lineCap='round';g.strokeStyle=col;
+      for(let i=-2;i<=2;i++){ const hgt=66-Math.abs(i)*9+((seed+i*13)%17);
+        g.lineWidth=5.5-Math.abs(i)*0.7;g.beginPath();g.moveTo(i*8,0);
+        g.bezierCurveTo(i*8+16,-hgt*0.35,i*8-15,-hgt*0.68,i*8+7,-hgt);g.stroke(); }
+      g.restore(); }
+    // 左の礁
+    coral(58,578,1.06,'rgba(255,110,130,.97)','#ffd2c2',1);
+    coral(152,582,0.88,'rgba(255,150,90,.96)','#ffe0b8',2);
+    fanCoral(218,584,0.92,'rgba(220,120,190,.82)');
+    anemone(112,580,0.92,'rgba(235,110,175,.95)','#ffe98a');
+    sponge(262,588,0.82,'rgba(255,190,80,.96)');
+    seaweed(18,590,1.05,'rgba(40,185,130,.9)',3);
+    seaweed(310,592,0.78,'rgba(60,205,150,.84)',7);
+    // 右の礁
+    coral(1178,574,1.0,'rgba(255,110,130,.97)','#ffd2c2',3);
+    coral(1088,584,0.82,'rgba(255,160,80,.96)','#ffe0b8',4);
+    fanCoral(1018,586,0.86,'rgba(190,130,230,.8)');
+    anemone(1132,582,0.86,'rgba(240,120,180,.95)','#ffe98a');
+    sponge(968,590,0.76,'rgba(255,200,90,.94)');
+    seaweed(1224,590,1.0,'rgba(40,185,130,.9)',5);
+    seaweed(925,594,0.72,'rgba(60,205,150,.82)',9);
+    // 中央奥の小さい礁（戦闘の邪魔をしない低さ）
+    coral(600,592,0.52,'rgba(255,130,140,.86)','#ffd8c8',5);
+    anemone(660,588,0.58,'rgba(235,125,180,.86)','#ffe98a');
+    seaweed(540,594,0.58,'rgba(50,190,140,.78)',11);
+    // 熱帯魚（黄色・青・オレンジの群れ。中央は薄く、両端ははっきり）
+    function tropFish(x,y,sc,col,stripe,dir,alpha){
+      g.save();g.translate(x,y);g.scale(dir*sc,sc);g.globalAlpha=alpha;
+      g.fillStyle=col;g.beginPath();
+      g.moveTo(-16,0);g.quadraticCurveTo(-4,-9,10,-6);g.quadraticCurveTo(19,-2,19,0);
+      g.quadraticCurveTo(19,3,10,6);g.quadraticCurveTo(-4,9,-16,0);g.closePath();g.fill();
+      g.beginPath();g.moveTo(-15,0);g.lineTo(-24,-8);g.lineTo(-22,0);g.lineTo(-24,8);g.closePath();g.fill();
+      g.fillStyle=stripe;g.beginPath();g.ellipse(2,0,3.2,6.4,0.12,0,7);g.fill();
+      g.beginPath();g.ellipse(10,0,2.2,4.8,0.12,0,7);g.fill();
+      g.fillStyle='#10303e';g.beginPath();g.arc(14.5,-1.6,1.5,0,7);g.fill();
+      g.restore(); }
+    tropFish(150,300,1.05,'#ffd23d','#2b6fd6',1,0.92);
+    tropFish(205,332,0.82,'#3fa9e0','#ffe98a',1,0.85);
+    tropFish(112,352,0.7,'#ff9a3d','#ffffff',1,0.85);
+    tropFish(1095,292,1.0,'#ffd23d','#e85d8a',-1,0.92);
+    tropFish(1038,326,0.8,'#35c4b5','#ffffff',-1,0.85);
+    tropFish(1148,348,0.68,'#ff8a5c','#2b6fd6',-1,0.85);
+    tropFish(520,238,0.62,'#ffd23d','#2b6fd6',1,0.5);
+    tropFish(730,262,0.58,'#3fa9e0','#ffffff',-1,0.48);
+    // ハイビスカスの花びら（水面から漂う夏の差し色）
+    function hibiscus(x,y,sc,rot,alpha){
+      g.save();g.translate(x,y);g.rotate(rot);g.scale(sc,sc);g.globalAlpha=alpha;
+      g.fillStyle='#ff5d8a';
+      for(let k=0;k<5;k++){ const a=k*Math.PI*2/5-Math.PI/2;
+        g.beginPath();g.ellipse(Math.cos(a)*7,Math.sin(a)*7,7.5,5.2,a,0,7);g.fill(); }
+      g.fillStyle='#ffd23d';g.beginPath();g.arc(0,0,3.2,0,7);g.fill();
+      g.strokeStyle='#ffe98a';g.lineWidth=1.8;g.lineCap='round';
+      g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(7,-5,13,-7);g.stroke();
+      g.fillStyle='#ffe98a';g.beginPath();g.arc(13,-7,2.2,0,7);g.fill();
+      g.restore(); }
+    hibiscus(96,132,1.0,0.4,0.92);
+    hibiscus(1146,118,0.9,-0.5,0.92);
+    hibiscus(300,86,0.62,0.9,0.75);
+    hibiscus(946,78,0.58,-0.9,0.72);
+    hibiscus(620,150,0.5,0.2,0.55);
+    // 前景のぼけた珊瑚と泡（画面端だけ。奥行きの仕上げ）
+    g.save();g.globalAlpha=0.34;
+    coral(-28,626,1.7,'rgba(230,100,120,.9)','#ffc8b8',6);
+    coral(1272,628,1.55,'rgba(230,110,110,.9)','#ffc8b8',7);
+    g.restore();
+    // 周辺減光（中央へ視線を戻す）
+    const vig=g.createRadialGradient(620,300,280,620,320,920);
+    vig.addColorStop(0,'rgba(8,60,80,0)');vig.addColorStop(1,'rgba(8,60,80,.24)');
+    g.fillStyle=vig;g.fillRect(BG_X,BG_Y,BG_W,BG_H);
   }else if(id==='sakura_tree'){
     // 満開の桜 v2（2026-12-29 本人評価「流石に適当すぎ」への作り直し）
     // 夕暮れの山並み＋霧＋鳥居＋石灯籠を奥に置き、両端の桜は
@@ -12301,17 +12671,47 @@ function drawBG(){
     ctx.globalAlpha=1;
   }
   if(effectiveBgSkin()==='jellyfish'){
-    // 上る泡（深海クラゲの海だけ）
-    for(let i=0;i<34;i++){
-      const ph=((t*(0.05+(i%5)*0.009))+(i*0.173))%1;
-      const x=((i*197)%(WORLD_W+160))-80+Math.sin(t*1.3+i*2.4)*22;
+    // 深海クラゲの海 HQ 前景: 揺れる泡・プランクトン・小魚の群れ（戦闘の邪魔をしない薄さ）
+    for(let i=0;i<46;i++){
+      const ph=((t*(0.045+(i%5)*0.009))+(i*0.173))%1;
+      const x=((i*197)%(WORLD_W+160))-80+Math.sin(t*1.25+i*2.4)*24+Math.sin(ph*9+i)*7;
       const y=CAMERA_BASE_BOTTOM+120-ph*(CAMERA_BASE_BOTTOM+300);
-      const r=2.2+(i%4)*1.7;
-      ctx.globalAlpha=0.25+0.55*Math.sin(ph*Math.PI);
-      ctx.strokeStyle='rgba(205,238,248,.9)';ctx.lineWidth=1.5;
+      const r=(2.0+(i%4)*1.65)*(1+Math.sin(t*3.1+i*1.9)*0.10);
+      ctx.globalAlpha=0.22+0.58*Math.sin(ph*Math.PI);
+      ctx.strokeStyle='rgba(220,245,250,.92)';ctx.lineWidth=r>5?1.9:1.45;
       ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
-      ctx.fillStyle='rgba(255,255,255,.85)';
+      if(r>4.6){ ctx.strokeStyle='rgba(232,160,138,.48)';ctx.lineWidth=1.1;
+        ctx.beginPath();ctx.arc(x,y,r*0.72,Math.PI*0.12,Math.PI*0.58);ctx.stroke(); }
+      ctx.fillStyle='rgba(255,255,255,.88)';
       ctx.beginPath();ctx.arc(x-r*0.35,y-r*0.35,Math.max(0.7,r*0.24),0,7);ctx.fill();
+    }
+    // プランクトンの微光（ゆっくり漂う）
+    for(let i=0;i<54;i++){
+      const x=((i*173)%(WORLD_W+120))-60+Math.sin(t*0.55+i*2.7)*18;
+      const y=30+((i*97)%520)+Math.cos(t*0.42+i*1.9)*12;
+      ctx.globalAlpha=0.10+0.24*(0.5+0.5*Math.sin(t*1.7+i*2.3));
+      ctx.fillStyle=i%10?'#dff6fa':'#f0c8b8';
+      ctx.beginPath();ctx.arc(x,y,0.8+(i%3)*0.55,0,7);ctx.fill();
+    }
+    // 小魚の群れ（左右を交互に横切るシルエット。中央では薄くする）
+    for(let school=0;school<2;school++){
+      const dir=school? -1:1;
+      const cycle=((t*(0.018+school*0.006)+school*0.53)%1);
+      const baseX=dir>0? -180+cycle*(WORLD_W+360) : WORLD_W+180-cycle*(WORLD_W+360);
+      const baseY=school? 392:238;
+      for(let i=0;i<13;i++){
+        const fx=baseX-dir*((i%5)*24+((i*29)%17));
+        const fy=baseY+Math.sin(i*2.1+t*2.2)*9+Math.floor(i/5)*17-14;
+        const edge=Math.min(1,Math.min(fx+80,WORLD_W+80-fx)/180);
+        ctx.save();ctx.translate(fx,fy);ctx.scale(dir,1);
+        ctx.globalAlpha=0.10*Math.max(0,edge);
+        ctx.fillStyle='#bfe6f2';
+        ctx.beginPath();ctx.moveTo(10,0);
+        ctx.quadraticCurveTo(2,-4.6,-7,-2.8);ctx.lineTo(-13,-6.4);
+        ctx.quadraticCurveTo(-10.5,0,-13,6.4);ctx.lineTo(-7,2.8);
+        ctx.quadraticCurveTo(2,4.6,10,0);ctx.closePath();ctx.fill();
+        ctx.restore();
+      }
     }
     ctx.globalAlpha=1;
   }
@@ -12336,20 +12736,65 @@ function drawBG(){
 }
 function drawPlatform(p){
   // floating island: top slab + rocky underside
-  ctx.fillStyle='#5b4326';
+  // 夏の浅瀬クラゲでは砂と岩礁の足場にし、珊瑚片と海藻で一式とつなげる
+  const reef=effectiveBgSkin()==='jellyfish';
+  const under=ctx.createLinearGradient(0,p.y+p.h,0,p.y+p.h+(p.main?66:42));
+  if(reef){ under.addColorStop(0,'#2b8aa0');under.addColorStop(0.5,'#1d6d86');under.addColorStop(1,'#124e68'); }
+  else{ under.addColorStop(0,'#5b4326');under.addColorStop(1,'#5b4326'); }
+  ctx.fillStyle=under;
   ctx.beginPath();
   ctx.moveTo(p.x+8,p.y+p.h);ctx.lineTo(p.x+p.w-8,p.y+p.h);
   ctx.lineTo(p.x+p.w*0.74,p.y+p.h+(p.main?52:34));
   ctx.lineTo(p.x+p.w*0.5,p.y+p.h+(p.main?66:42));
   ctx.lineTo(p.x+p.w*0.26,p.y+p.h+(p.main?52:34));
   ctx.closePath();ctx.fill();
-  ctx.fillStyle='#7a5a33';
+  ctx.fillStyle=reef?'rgba(190,240,240,.34)':'#7a5a33';
   ctx.beginPath();ctx.moveTo(p.x+p.w*0.3,p.y+p.h);ctx.lineTo(p.x+p.w*0.5,p.y+p.h+(p.main?66:42));ctx.lineTo(p.x+p.w*0.44,p.y+p.h);ctx.closePath();ctx.fill();
-  if(!p._grad){ const gr=ctx.createLinearGradient(0,p.y,0,p.y+p.h);
-    gr.addColorStop(0,'#7d9c6a');gr.addColorStop(0.35,'#5f7d4f');gr.addColorStop(1,'#7a5a33');p._grad=gr; }
+  if(reef){
+    // 岩の割れ目と珊瑚片・貝殻の点
+    ctx.save();ctx.lineCap='round';
+    ctx.strokeStyle='rgba(6,24,40,.34)';ctx.lineWidth=1.6;
+    for(let i=0;i<5;i++){
+      const x=p.x+p.w*(0.16+i*0.17),y=p.y+p.h+5+((i*13)%9);
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+12,y+9+((i*7)%8));ctx.stroke();
+    }
+    for(let i=0;i<Math.max(4,Math.floor(p.w/54));i++){
+      const x=p.x+18+((i*67+p.x*3)%Math.max(24,p.w-36));
+      const y=p.y+p.h+7+((i*29)%16);
+      ctx.fillStyle=i%4===3?'rgba(232,160,138,.9)':'rgba(205,238,248,.72)';
+      ctx.beginPath();ctx.arc(x,y,i%4===3?2.5:1.8,0,7);ctx.fill();
+    }
+    // 端の海藻（判定の外側だけ。足場の上面は空ける）
+    ctx.strokeStyle='rgba(80,160,135,.85)';
+    for(const ex of [p.x+7,p.x+p.w-7]){
+      for(let i=-1;i<=1;i++){
+        ctx.lineWidth=2.6-Math.abs(i)*0.5;
+        ctx.beginPath();ctx.moveTo(ex+i*3,p.y+p.h+2);
+        ctx.bezierCurveTo(ex+i*3+7,p.y+p.h+13,ex+i*3-6,p.y+p.h+22,ex+i*3+3,p.y+p.h+31-Math.abs(i)*4);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  const gradKey=reef?'jellyfish':'default';
+  if(!p._grad||p._gradKey!==gradKey){ const gr=ctx.createLinearGradient(0,p.y,0,p.y+p.h);
+    if(reef){ gr.addColorStop(0,'#f0dfae');gr.addColorStop(0.28,'#9fd8c2');gr.addColorStop(0.62,'#5fb3a8');gr.addColorStop(1,'#2b8aa0'); }
+    else{ gr.addColorStop(0,'#7d9c6a');gr.addColorStop(0.35,'#5f7d4f');gr.addColorStop(1,'#7a5a33'); }
+    p._grad=gr;p._gradKey=gradKey; }
   const g=p._grad;
   ctx.fillStyle=g; roundRect(p.x,p.y,p.w,p.h,8); ctx.fill();
-  ctx.fillStyle='rgba(242,234,217,.22)'; roundRect(p.x+4,p.y+2,p.w-8,5,3); ctx.fill();
+  ctx.fillStyle=reef?'rgba(255,252,235,.42)':'rgba(242,234,217,.22)'; roundRect(p.x+4,p.y+2,p.w-8,5,3); ctx.fill();
+  if(reef){
+    // 砂の粒と小さい貝殻
+    ctx.save();
+    for(let i=0;i<Math.max(5,Math.floor(p.w/42));i++){
+      const x=p.x+14+((i*53+p.x*5)%Math.max(24,p.w-28));
+      const y=p.y+5+((i*17)%Math.max(4,p.h-8));
+      ctx.fillStyle=i%5===4?'rgba(232,160,138,.9)':'rgba(255,250,230,.55)';
+      ctx.beginPath();ctx.ellipse(x,y,i%5===4?2.6:1.7,1.15,0.3,0,7);ctx.fill();
+    }
+    ctx.restore();
+  }
 }
 function drawSolid(s){
   // 遮蔽物: 石の柱。足場（緑の島）と区別できるよう灰色のブロック＋
@@ -13196,7 +13641,25 @@ function drawWeaponShape(c,skin,gripColor){
     if(im&&im.complete&&im.naturalWidth){
       c.shadowColor=w.tip;c.shadowBlur=6+Math.sin(timeMs/180)*2;
       if(w.id==='newyear_hagoita')c.drawImage(im,-11.6,-14.5,50,29.9); // A案を他武器と同じ横向き・コンパクトな比率で、編み込みグリップ中心を手元へ
-      else if(w.id==='jellyfish_coral')c.drawImage(im,-12,-3.2,50,16); // 横長ライフルを歪ませず、トリガーを手元へ
+      else if(w.id==='jellyfish_coral'){
+        // 珊瑚と泡のライフル HQ: 少し大きく、明るさと彩度を上げ、泡のきらめきを添える
+        try{c.filter='brightness(1.14) saturate(1.16) contrast(1.05)';}catch(e){}
+        c.shadowColor='rgba(150,220,240,.9)';c.shadowBlur=8+Math.sin(timeMs/170)*2.4;
+        c.drawImage(im,-13.4,-4.1,54,17.3); // 横長ライフルを歪ませず、トリガーを手元へ
+        try{c.filter='none';}catch(e){}
+        c.shadowBlur=0;c.lineCap='round';
+        for(let i=0;i<5;i++){
+          const ph=((timeMs/760)+i/5)%1;
+          const bx=30+ph*13,by=-5.5+Math.sin(ph*6.28+i*1.7)*3.2-ph*4;
+          const br=1.1+ph*1.9;
+          c.globalAlpha=Math.sin(ph*Math.PI)*0.92;
+          c.strokeStyle=i%3===2?'rgba(232,160,138,.95)':'rgba(220,245,250,.96)';c.lineWidth=1.15;
+          c.beginPath();c.arc(bx,by,br,0,7);c.stroke();
+          c.fillStyle='rgba(255,255,255,.92)';
+          c.beginPath();c.arc(bx-br*0.35,by-br*0.35,Math.max(0.45,br*0.24),0,7);c.fill();
+        }
+        c.globalAlpha=1;
+      }
       else c.drawImage(im,-10,-13.2,48,36);
     }else{ c.fillStyle=w.body;roundRectOn(c,0,-4.6,30,9.2,3.6);c.fill();
       c.fillStyle=w.grip||'#2b3550';roundRectOn(c,2,3,7,9.5,2);c.fill(); }
@@ -13459,7 +13922,7 @@ function trailColorAt(id,t){
   if(id==='xmas')return ['#e33b3b','#2e9d5b','#ffd23d'][Math.floor(t*3)%3]; // 赤・緑・金の縞
   if(id==='aurora_post')return ['#7fb5ad','#a8d8c8','#f3ead8'][Math.floor(t*3)%3]; // オーロラ郵便: ティール・淡緑・生成り
   if(id==='newyear')return ['#c73e2e','#ff2e9a','#b6ff00','#00e5ff','#f2ead9'][Math.floor(t*5)%5]; // 初日の出＋蛍光素材: 朱・蛍光ピンク・蛍光黄緑・蛍光水色・生成り
-  if(id==='jellyfish')return ['#a8d8e8','#7fb5c9','#e8a08a','#f2ead9'][Math.floor(t*4)%4]; // 水の輪: 水色・深い水色・珊瑚・生成り
+  if(id==='jellyfish')return ['#8fe8f2','#ffd23d','#ff7aa2','#ffffff'][Math.floor(t*4)%4]; // 夏の水輪: 水色・太陽・ハイビスカス・白波
   if(id==='champion')return t<0.45?'#b9974f':t<0.8?'#ffd23d':'#fff3b0'; // チャンピオン: アンティークゴールド→金→白金
   return null;
 }
@@ -13663,21 +14126,41 @@ function drawTrailShape(c,x1,y1,x2,y2,skinId,seed,baseColor,width){
           c.fillStyle='#c73e2e';c.beginPath();c.arc(0,0,3.1,0,7);c.fill();c.restore();
         }
       }else if(id==='jellyfish'){
-        if(i%2===0){ // 水の輪
+        const ang=Math.atan2(dy,dx),wob=Math.sin(seed*7+i*2.3)*0.16;
+        if(i%3===0){ // 水の輪（外輪・内輪・珊瑚色の弧・反射）
+          c.save();c.translate(px,py);c.rotate(ang+wob);
+          c.strokeStyle='rgba(220,245,250,.96)';c.lineWidth=2.0;
+          c.beginPath();c.ellipse(0,0,7.0,3.8,0,0,7);c.stroke();
+          c.strokeStyle='rgba(127,181,201,.85)';c.lineWidth=1.3;
+          c.beginPath();c.ellipse(0,0,4.2,2.2,0,0,7);c.stroke();
+          c.strokeStyle='rgba(255,93,138,.95)';c.lineWidth=1.5;
+          c.beginPath();c.ellipse(0,0,7.0,3.8,0,Math.PI*0.12,Math.PI*0.55);c.stroke();
+          c.fillStyle='rgba(255,255,255,.94)';
+          c.beginPath();c.arc(-2.4,-1.8,1.15,0,7);c.fill();c.restore();
+        }else if(i%3===1){ // 泡（膜の反射と小さい衛星泡）
           c.save();c.translate(px,py);
-          c.strokeStyle='rgba(205,238,248,.95)';c.lineWidth=1.8;
-          c.beginPath();c.ellipse(0,0,6.2,3.4,Math.atan2(dy,dx),0,7);c.stroke();
-          c.strokeStyle='rgba(127,181,201,.8)';c.lineWidth=1.2;
-          c.beginPath();c.ellipse(0,0,3.6,1.9,Math.atan2(dy,dx),0,7);c.stroke();
-          c.fillStyle='rgba(255,255,255,.9)';
-          c.beginPath();c.arc(-2,-1.6,1.1,0,7);c.fill();c.restore();
-        }else{ // 小さい泡
-          c.save();c.translate(px,py);
-          c.strokeStyle='rgba(205,238,248,.9)';c.lineWidth=1.4;
-          c.beginPath();c.arc(0,0,3.8,0,7);c.stroke();
-          c.fillStyle='rgba(255,255,255,.9)';
-          c.beginPath();c.arc(-1.3,-1.3,1,0,7);c.fill();
-          c.fillStyle='#e8a08a';c.beginPath();c.arc(1.2,1.4,0.9,0,7);c.fill();c.restore();
+          const bg=c.createRadialGradient(-1.6,-1.8,0.4,0,0,5.2);
+          bg.addColorStop(0,'rgba(255,255,255,.9)');bg.addColorStop(0.55,'rgba(190,228,242,.42)');
+          bg.addColorStop(1,'rgba(90,160,200,.58)');
+          c.fillStyle=bg;c.beginPath();c.arc(0,0,4.7,0,7);c.fill();
+          c.strokeStyle='rgba(220,245,250,.95)';c.lineWidth=1.5;c.stroke();
+          c.strokeStyle='rgba(255,210,61,.9)';c.lineWidth=1.1;
+          c.beginPath();c.arc(0,0,3.7,Math.PI*0.15,Math.PI*0.6);c.stroke();
+          c.fillStyle='rgba(255,255,255,.94)';
+          c.beginPath();c.arc(-1.7,-1.8,1.05,0,7);c.fill();
+          c.strokeStyle='rgba(205,238,248,.85)';c.lineWidth=1.1;
+          c.beginPath();c.arc(4.8,2.8,1.9,0,7);c.stroke();c.restore();
+        }else{ // ミニクラゲの傘（弾道の目印）
+          c.save();c.translate(px,py);c.rotate(ang+Math.PI/2+wob);c.lineCap='round';
+          c.fillStyle='rgba(190,228,242,.88)';c.beginPath();
+          c.moveTo(-4.6,1.2);c.bezierCurveTo(-4.6,-2.8,-2.4,-4.8,0,-4.8);
+          c.bezierCurveTo(2.4,-4.8,4.6,-2.8,4.6,1.2);
+          c.quadraticCurveTo(2.3,2.2,0,1.2);c.quadraticCurveTo(-2.3,2.2,-4.6,1.2);c.closePath();c.fill();
+          c.fillStyle='rgba(255,93,138,.95)';c.beginPath();c.ellipse(0,-1.8,1.7,1.05,0,0,7);c.fill();
+          c.strokeStyle='rgba(220,245,250,.9)';c.lineWidth=1.15;
+          for(const off of [-2.6,0,2.6]){ c.beginPath();c.moveTo(off,1.4);
+            c.quadraticCurveTo(off+1.2,3.8,off,6.2);c.stroke(); }
+          c.restore();
         }
       }else if(id==='aurora_post'){
         if(i%2===0){ // 小さな手紙
@@ -13942,6 +14425,55 @@ function drawFighter(f){
   const charSkin=skinItem('char',f.skinChar);
   const bodyColor=charSkin.color||f.color, bodyDark=charSkin.dark||f.dark;
   const pose=animePose(f); // キャラと武器で同じ動きを共有して手元からずれないようにする
+  if(charSkin.img==='img_jellyfish'){
+    // クラゲ少女 HQ: 体の後ろに半透明の傘・触手・泡を置き、暗い背景でも輪郭が読めるようにする
+    ctx.save();ctx.lineCap='round';
+    const pulse=1+Math.sin(timeMs/430)*0.035;
+    const halo=ctx.createRadialGradient(0,-8,3,0,-4,58*pulse);
+    halo.addColorStop(0,'rgba(190,232,242,.34)');
+    halo.addColorStop(0.55,'rgba(120,195,225,.16)');
+    halo.addColorStop(1,'rgba(90,160,200,0)');
+    ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(0,-4,46*pulse,56*pulse,0,0,7);ctx.fill();
+    // 傘の輪郭
+    ctx.globalAlpha=0.52;ctx.strokeStyle='rgba(220,245,250,.9)';ctx.lineWidth=2.2;
+    ctx.beginPath();ctx.moveTo(-31,-18);
+    ctx.bezierCurveTo(-31,-43,-17,-55,0,-55);
+    ctx.bezierCurveTo(17,-55,31,-43,31,-18);
+    for(let k=4;k>=-4;k--)ctx.quadraticCurveTo(k*7.2-3.6,-12,(k-1)*7.2,-18);
+    ctx.stroke();
+    ctx.globalAlpha=0.34;ctx.strokeStyle='rgba(232,190,175,.9)';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.ellipse(0,-39,12,6.5,0,0,7);ctx.stroke();
+    // 触手のリボン（体の左右。武器側を塞がない薄さ）
+    for(const d of [-1,1]){
+      for(let i=0;i<3;i++){
+        const sx=d*(20+i*6),sway=Math.sin(timeMs/360+i*1.7+d)*3.2;
+        ctx.globalAlpha=0.34-i*0.06;ctx.strokeStyle=i===1?'rgba(232,190,175,.9)':'rgba(190,232,242,.92)';
+        ctx.lineWidth=2.5-i*0.35;
+        ctx.beginPath();ctx.moveTo(sx,-16);
+        ctx.bezierCurveTo(sx+sway,2,sx-sway,16,sx+sway*0.6,30-i*3);
+        ctx.stroke();
+      }
+    }
+    // 足元の泡
+    for(let i=0;i<7;i++){
+      const ph=((timeMs/1500)+i/7)%1;
+      const bx=Math.sin(i*2.7+timeMs/520)*25,by=27-ph*58,br=1.7+(i%3)*0.9;
+      ctx.globalAlpha=Math.sin(ph*Math.PI)*0.72;
+      ctx.strokeStyle=i%4===3?'rgba(232,160,138,.92)':'rgba(220,245,250,.92)';ctx.lineWidth=1.25;
+      ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.9)';
+      ctx.beginPath();ctx.arc(bx-br*0.35,by-br*0.35,Math.max(0.45,br*0.24),0,7);ctx.fill();
+    }
+    // ハイビスカスの花びらが体の周りを漂う
+    for(let i=0;i<5;i++){
+      const ph=((timeMs/2600)+i/5)%1;
+      const bx=Math.cos(ph*Math.PI*2+i)*34,by=18-ph*66;
+      ctx.save();ctx.translate(bx,by);ctx.rotate(timeMs/420+i*1.9);
+      ctx.globalAlpha=Math.sin(ph*Math.PI)*0.9;ctx.fillStyle=i%2?'#ff5d8a':'#ff9ab8';
+      ctx.beginPath();ctx.ellipse(0,0,5.2,3.1,0,0,7);ctx.fill();ctx.restore();
+    }
+    ctx.restore();ctx.globalAlpha=1;
+  }
   if(charSkin.img){
     ctx.scale(f.face,1);
     // 接地影（足場の上面に置き、接地していることを見た目でも分かるようにする）
@@ -14357,8 +14889,11 @@ function drawHUD(){
     ctx.beginPath();ctx.arc(W/2+196-i*26,34,9,0,7);ctx.fill();
   }
   ctx.font='bold 30px sans-serif';ctx.fillStyle='#fff';
+  ctx.strokeStyle='rgba(8,45,66,.72)';ctx.lineWidth=5;ctx.lineJoin='round';
+  ctx.strokeText(p1.score+'  -  '+p2.score,W/2,46);
   ctx.fillText(p1.score+'  -  '+p2.score,W/2,46);
-  ctx.font='bold 13px sans-serif';ctx.fillStyle='#bcd2ff';
+  ctx.font='bold 13px sans-serif';ctx.fillStyle='#eaf6ff';ctx.lineWidth=4;
+  ctx.strokeText(p1.name,W/2-248,38);ctx.strokeText(p2.name,W/2+248,38);
   ctx.fillText(p1.name,W/2-248,38);ctx.fillText(p2.name,W/2+248,38);
   ctx.font='bold 12px sans-serif';ctx.fillStyle='#ffe9a8';
   if(mode==='online'){
@@ -15518,20 +16053,46 @@ function drawBulletShape(c,x,y,id,angle,t,r,color){
       c.beginPath();c.moveTo(r*0.06,-r*0.52);c.quadraticCurveTo(r*0.24,-r*0.66,r*0.42,-r*0.52);c.stroke();
       c.beginPath();c.arc(0,r*0.02,r*0.20,Math.PI*0.15,Math.PI*0.85);c.stroke();
       c.fillStyle='#b6ff00';c.beginPath();c.arc(0,r*0.62,r*0.20,0,7);c.fill();c.strokeStyle='#00e5ff';c.lineWidth=Math.max(1,r*0.12);c.beginPath();c.ellipse(0,r*0.08,r*0.98,r*1.08,0,0,7);c.stroke();break;
-    case 'bubble': { // 泡玉: 半透明の泡＋小さい泡＋珊瑚色の点
-      const bg2=c.createRadialGradient(-r*0.35,-r*0.4,r*0.1,0,0,r*1.08);
-      bg2.addColorStop(0,'rgba(255,255,255,.95)');
-      bg2.addColorStop(0.45,'rgba(190,228,242,.72)');
-      bg2.addColorStop(0.85,'rgba(120,175,205,.55)');
-      bg2.addColorStop(1,'rgba(90,140,180,.75)');
-      c.fillStyle=bg2;c.beginPath();c.arc(0,0,r*1.05,0,7);c.fill();
-      c.strokeStyle='rgba(70,120,155,.85)';c.lineWidth=Math.max(1,r*0.14);c.stroke();
-      c.fillStyle='rgba(255,255,255,.92)';
-      c.beginPath();c.ellipse(-r*0.38,-r*0.44,r*0.30,r*0.17,-0.6,0,7);c.fill();
-      c.fillStyle='rgba(255,255,255,.75)';
-      c.beginPath();c.arc(r*0.34,r*0.30,r*0.20,0,7);c.fill();
-      c.beginPath();c.arc(r*0.08,r*0.52,r*0.13,0,7);c.fill();
-      c.fillStyle='#e8a08a';c.beginPath();c.arc(-r*0.12,r*0.18,r*0.16,0,7);c.fill();
+    case 'bubble': { // 泡玉 HQ: 膜の屈折・虹色の縁・中のミニクラゲ・衛星泡
+      c.save();c.shadowColor='rgba(150,220,240,.85)';c.shadowBlur=r*0.85;
+      const bg2=c.createRadialGradient(-r*0.38,-r*0.44,r*0.08,0,0,r*1.12);
+      bg2.addColorStop(0,'rgba(255,255,255,.98)');
+      bg2.addColorStop(0.34,'rgba(220,245,250,.82)');
+      bg2.addColorStop(0.68,'rgba(150,205,232,.62)');
+      bg2.addColorStop(0.9,'rgba(90,160,200,.66)');
+      bg2.addColorStop(1,'rgba(55,115,155,.86)');
+      c.fillStyle=bg2;c.beginPath();c.arc(0,0,r*1.08,0,7);c.fill();
+      c.shadowBlur=0;
+      c.strokeStyle='rgba(235,250,252,.96)';c.lineWidth=Math.max(1.1,r*0.15);c.stroke();
+      // 虹色の縁（珊瑚と水色の弧だけ。色数を増やしすぎない）
+      c.lineCap='round';
+      c.strokeStyle='rgba(255,93,138,.95)';c.lineWidth=Math.max(1,r*0.13);
+      c.beginPath();c.arc(0,0,r*0.98,Math.PI*0.08,Math.PI*0.52);c.stroke();
+      c.strokeStyle='rgba(127,200,225,.95)';
+      c.beginPath();c.arc(0,0,r*0.98,Math.PI*1.05,Math.PI*1.55);c.stroke();
+      // 中のミニクラゲ
+      c.save();c.translate(r*0.05,r*0.10);c.rotate(Math.sin(spin)*0.14);c.lineCap='round';
+      c.fillStyle='rgba(240,250,252,.92)';c.beginPath();
+      c.moveTo(-r*0.46,r*0.10);
+      c.bezierCurveTo(-r*0.46,-r*0.34,-r*0.24,-r*0.52,0,-r*0.52);
+      c.bezierCurveTo(r*0.24,-r*0.52,r*0.46,-r*0.34,r*0.46,r*0.10);
+      c.quadraticCurveTo(r*0.23,r*0.22,0,r*0.10);
+      c.quadraticCurveTo(-r*0.23,r*0.22,-r*0.46,r*0.10);c.closePath();c.fill();
+      c.fillStyle='#ff5d8a';c.beginPath();c.ellipse(0,-r*0.20,r*0.17,r*0.105,0,0,7);c.fill();
+      c.fillStyle='#ffd23d';c.beginPath();c.arc(0,-r*0.20,r*0.07,0,7);c.fill();
+      c.strokeStyle='rgba(220,245,250,.95)';c.lineWidth=Math.max(0.9,r*0.11);
+      for(const off of [-0.27,0,0.27]){ c.beginPath();c.moveTo(off*r,r*0.14);
+        c.quadraticCurveTo((off+0.10)*r,r*0.38,off*r,r*0.62);c.stroke(); }
+      c.restore();
+      // 反射と衛星泡
+      c.fillStyle='rgba(255,255,255,.96)';
+      c.beginPath();c.ellipse(-r*0.42,-r*0.50,r*0.30,r*0.16,-0.6,0,7);c.fill();
+      c.fillStyle='rgba(255,255,255,.78)';
+      c.beginPath();c.arc(r*0.42,r*0.44,r*0.13,0,7);c.fill();
+      c.strokeStyle='rgba(220,245,250,.92)';c.lineWidth=Math.max(0.9,r*0.11);
+      c.beginPath();c.arc(r*0.88,r*0.62,r*0.30,0,7);c.stroke();
+      c.beginPath();c.arc(-r*0.82,r*0.58,r*0.20,0,7);c.stroke();
+      c.restore();
       break; }
     case 'aurora_post': circ(r,'#1d4e6e');c.rotate(spin*0.5);
       c.fillStyle='#7fb5ad';c.beginPath();c.ellipse(0,-r*0.35,r*0.85,r*0.34,-0.35,0,7);c.fill();
@@ -15595,6 +16156,43 @@ function drawPreviewChar(c,x,y,scale,combo){
   const previewAura=effectiveAuraForCombo(combo);
   if(previewAura!=='none'){ c.save();c.scale(0.62,0.62);drawAura(c,previewAura,performance.now()/1000);c.restore(); }
   const previewPose=idleAnimePose(performance.now()/1000);
+  if(cs.img==='img_jellyfish'){
+    // ロッカー／ロビーでも対戦中と同じクラゲの傘と泡を出す
+    c.save();c.lineCap='round';
+    const tt=performance.now()/1000,pulse=1+Math.sin(tt*2.3)*0.035;
+    const halo=c.createRadialGradient(0,-8,3,0,-4,58*pulse);
+    halo.addColorStop(0,'rgba(190,232,242,.36)');
+    halo.addColorStop(0.55,'rgba(120,195,225,.17)');
+    halo.addColorStop(1,'rgba(90,160,200,0)');
+    c.fillStyle=halo;c.beginPath();c.ellipse(0,-4,46*pulse,56*pulse,0,0,7);c.fill();
+    c.globalAlpha=0.54;c.strokeStyle='rgba(220,245,250,.92)';c.lineWidth=2.2;
+    c.beginPath();c.moveTo(-31,-18);
+    c.bezierCurveTo(-31,-43,-17,-55,0,-55);
+    c.bezierCurveTo(17,-55,31,-43,31,-18);
+    for(let k=4;k>=-4;k--)c.quadraticCurveTo(k*7.2-3.6,-12,(k-1)*7.2,-18);
+    c.stroke();
+    c.globalAlpha=0.36;c.strokeStyle='rgba(232,190,175,.92)';c.lineWidth=1.6;
+    c.beginPath();c.ellipse(0,-39,12,6.5,0,0,7);c.stroke();
+    for(const d of [-1,1])for(let i=0;i<3;i++){
+      const sx=d*(20+i*6),sway=Math.sin(tt*2.8+i*1.7+d)*3.2;
+      c.globalAlpha=0.36-i*0.06;c.strokeStyle=i===1?'rgba(232,190,175,.92)':'rgba(190,232,242,.94)';
+      c.lineWidth=2.5-i*0.35;c.beginPath();c.moveTo(sx,-16);
+      c.bezierCurveTo(sx+sway,2,sx-sway,16,sx+sway*0.6,30-i*3);c.stroke();
+    }
+    for(let i=0;i<7;i++){
+      const ph=((tt/1.5)+i/7)%1,bx=Math.sin(i*2.7+tt*1.9)*25,by=27-ph*58,br=1.7+(i%3)*0.9;
+      c.globalAlpha=Math.sin(ph*Math.PI)*0.74;
+      c.strokeStyle=i%4===3?'rgba(232,160,138,.94)':'rgba(220,245,250,.94)';c.lineWidth=1.25;
+      c.beginPath();c.arc(bx,by,br,0,7);c.stroke();
+    }
+    for(let i=0;i<5;i++){
+      const ph=((tt/2.6)+i/5)%1,bx=Math.cos(ph*Math.PI*2+i)*34,by=18-ph*66;
+      c.save();c.translate(bx,by);c.rotate(tt*2.4+i*1.9);
+      c.globalAlpha=Math.sin(ph*Math.PI)*0.9;c.fillStyle=i%2?'#ff5d8a':'#ff9ab8';
+      c.beginPath();c.ellipse(0,0,5.2,3.1,0,0,7);c.fill();c.restore();
+    }
+    c.restore();c.globalAlpha=1;
+  }
   if(cs.img){
     c.save();applyAnimePose(c,previewPose);
     if(!drawAnimeIllust(c,cs,1,previewPose,ANIME_PREVIEW_RECT,'body')){
@@ -15824,57 +16422,153 @@ function drawBgPreviewDecor(c,w,h,id,th){
       c.fillStyle='rgba(255,255,255,'+(0.35+R(i+500)*0.5)+')';
       c.beginPath();c.arc(R(i)*w,R(i+200)*h,1.1+R(i+400)*2,0,7);c.fill(); }
   }else if(id==='jellyfish'){
-    // 深海クラゲの海 プレビュー
-    for(let i=0;i<4;i++){ const x=w*(0.05+i*0.28);
-      const lg=c.createLinearGradient(x,0,x+w*0.16,h);
-      lg.addColorStop(0,'rgba(168,216,232,.22)');lg.addColorStop(1,'rgba(168,216,232,0)');
-      c.fillStyle=lg;c.beginPath();
-      c.moveTo(x,0);c.lineTo(x+w*0.09,0);c.lineTo(x+w*0.30,h);c.lineTo(x+w*0.12,h);c.closePath();c.fill(); }
-    function pjelly(x,y,r,alpha,col){
-      c.save();c.translate(x,y);c.globalAlpha=alpha;
-      const jg=c.createRadialGradient(-r*0.3,-r*0.4,2,0,0,r*1.15);
-      jg.addColorStop(0,'rgba(232,246,250,.95)');jg.addColorStop(0.55,col);jg.addColorStop(1,'rgba(90,140,180,.12)');
-      c.fillStyle=jg;c.beginPath();
-      c.moveTo(-r,0);c.quadraticCurveTo(-r,-r*0.95,0,-r*0.95);
-      c.quadraticCurveTo(r,-r*0.95,r,0);
-      for(let k=4;k>=-4;k--)c.quadraticCurveTo(k*r/4-r/8,r*0.16,(k-1)*r/4,0);
-      c.closePath();c.fill();
-      c.strokeStyle=col;c.lineCap='round';
-      for(let k=-3;k<=3;k++){ c.lineWidth=Math.max(1.2,r*0.05);
-        c.beginPath();c.moveTo(k*r/3.4,r*0.05);
-        c.bezierCurveTo(k*r/3.4+r*0.22,r*0.7,k*r/3.4-r*0.22,r*1.25,k*r/3.4+r*0.1,r*1.85);c.stroke(); }
-      c.fillStyle='rgba(255,255,255,.75)';
-      c.beginPath();c.ellipse(-r*0.38,-r*0.55,r*0.22,r*0.12,-0.5,0,7);c.fill();
-      c.restore(); }
+    // 夏の浅瀬クラゲ プレビュー（対戦背景と同じ層構成の縮小版）
     const u=Math.min(w,h);
-    pjelly(w*0.20,h*0.34,u*0.20,0.85,'rgba(168,216,232,.55)');
-    pjelly(w*0.82,h*0.28,u*0.15,0.75,'rgba(190,224,238,.5)');
-    pjelly(w*0.55,h*0.20,u*0.10,0.55,'rgba(232,190,175,.45)');
-    c.strokeStyle='rgba(205,238,248,.65)';c.lineWidth=1.4;
-    for(let i=0;i<42;i++){ const x=R(i+300)*w,y=R(i+500)*h,r=1.6+R(i+700)*5;
-      c.globalAlpha=0.35+R(i+900)*0.5;
+    const seaGlow=c.createRadialGradient(w*0.5,h*0.05,4,w*0.5,h*0.42,w*0.78);
+    seaGlow.addColorStop(0,'rgba(255,240,180,.55)');seaGlow.addColorStop(0.45,'rgba(170,235,240,.30)');
+    seaGlow.addColorStop(1,'rgba(30,140,175,0)');
+    c.fillStyle=seaGlow;c.fillRect(0,0,w,h);
+    const surf=c.createLinearGradient(0,0,0,h*0.24);
+    surf.addColorStop(0,'rgba(255,252,225,.8)');surf.addColorStop(1,'rgba(140,225,240,0)');
+    c.fillStyle=surf;c.fillRect(0,0,w,h*0.24);
+    c.save();c.lineCap='round';
+    for(let i=0;i<24;i++){
+      const x=R(i+51000)*w,y=4+R(i+51400)*h*0.15,len=w*(0.07+R(i+51800)*0.2);
+      c.globalAlpha=0.2+R(i+52200)*0.4;c.strokeStyle=i%5?'#ffffff':'#ffe9a8';
+      c.lineWidth=1.4+R(i+52600)*2;c.beginPath();c.moveTo(x,y);
+      c.quadraticCurveTo(x+len/2,y-4,x+len,y);c.stroke();
+    }
+    c.restore();
+    // 遠景の岩礁
+    for(const [base,amp,col,seed,al] of [[0.92,0.24,'#1b6f86',1.7,.55],[0.97,0.17,'#14586f',4.9,.78]]){
+      c.save();c.globalAlpha=al;c.fillStyle=col;c.beginPath();c.moveTo(0,h);
+      for(let x=0;x<=w;x+=w/14){
+        const y=h*base-Math.abs(Math.sin(x/w*5.2+seed))*h*amp-Math.sin(x/w*17+seed*2.3)*h*amp*0.2;
+        c.lineTo(x,y);
+      }
+      c.lineTo(w,h);c.closePath();c.fill();c.restore();
+    }
+    for(let i=0;i<4;i++){ const x=w*(0.02+i*0.27);
+      for(const [wdt,al] of [[0.13,.10],[0.08,.14],[0.04,.18]]){
+        const lg=c.createLinearGradient(x,0,x+w*0.18,h);
+        lg.addColorStop(0,'rgba(255,246,200,'+al+')');lg.addColorStop(1,'rgba(255,246,200,0)');
+        c.fillStyle=lg;c.beginPath();
+        c.moveTo(x,0);c.lineTo(x+w*wdt,0);c.lineTo(x+w*(wdt+0.16),h);c.lineTo(x+w*0.10,h);
+        c.closePath();c.fill();
+      }
+    }
+    function pjelly(x,y,r,alpha,col,core){
+      c.save();c.translate(x,y);c.globalAlpha=alpha;c.lineCap='round';
+      const halo=c.createRadialGradient(0,-r*0.2,2,0,-r*0.1,r*1.5);
+      halo.addColorStop(0,'rgba(190,232,242,.32)');halo.addColorStop(1,'rgba(190,232,242,0)');
+      c.fillStyle=halo;c.beginPath();c.ellipse(0,-r*0.1,r*1.42,r*1.22,0,0,7);c.fill();
+      c.strokeStyle='rgba(90,140,180,.55)';
+      for(let k=-4;k<=4;k++){ c.lineWidth=Math.max(1,r*0.028);
+        c.beginPath();c.moveTo(k*r/4.4,r*0.02);
+        c.bezierCurveTo(k*r/4.4+r*0.3,r*0.75,k*r/4.4-r*0.3,r*1.35,k*r/4.4+r*0.16,r*2.0);c.stroke(); }
+      const jg=c.createRadialGradient(-r*0.34,-r*0.46,2,0,-r*0.08,r*1.18);
+      jg.addColorStop(0,'rgba(248,253,255,.98)');jg.addColorStop(0.36,'rgba(205,238,248,.9)');
+      jg.addColorStop(0.7,col);jg.addColorStop(1,'rgba(70,125,165,.2)');
+      c.fillStyle=jg;c.beginPath();c.moveTo(-r,0);
+      c.bezierCurveTo(-r,-r*0.72,-r*0.55,-r*1.02,0,-r*1.02);
+      c.bezierCurveTo(r*0.55,-r*1.02,r,-r*0.72,r,0);
+      for(let k=5;k>=-5;k--)c.quadraticCurveTo(k*r/5.5-r/11,r*0.17,(k-1)*r/5.5,0);
+      c.closePath();c.fill();
+      c.save();c.clip();c.fillStyle=core;
+      for(let k=0;k<4;k++){ const a=k*Math.PI/2+0.45;
+        c.save();c.translate(Math.cos(a)*r*0.24,-r*0.38+Math.sin(a)*r*0.15);c.rotate(a);
+        c.globalAlpha=alpha*0.42;c.beginPath();c.ellipse(0,0,r*0.22,r*0.11,0,0,7);c.fill();c.restore(); }
+      c.globalAlpha=alpha*0.5;c.strokeStyle='rgba(255,255,255,.75)';
+      for(let k=-4;k<=4;k++){ c.lineWidth=Math.max(1,r*0.022);
+        c.beginPath();c.moveTo(0,-r*0.92);c.quadraticCurveTo(k*r*0.16,-r*0.48,k*r*0.235,-r*0.02);c.stroke(); }
+      c.restore();
+      c.globalAlpha=alpha*0.9;c.strokeStyle='rgba(232,248,252,.9)';c.lineWidth=Math.max(1.3,r*0.035);
+      c.beginPath();c.moveTo(-r,0);
+      for(let k=5;k>=-5;k--)c.quadraticCurveTo(k*r/5.5-r/11,r*0.17,(k-1)*r/5.5,0);
+      c.stroke();
+      c.globalAlpha=alpha*0.82;c.strokeStyle=col;
+      for(const off of [-0.18,0,0.18]){ c.lineWidth=Math.max(2,r*0.1);
+        c.beginPath();c.moveTo(off*r,r*0.04);
+        c.bezierCurveTo(off*r+r*0.2,r*0.42,off*r-r*0.2,r*0.78,off*r+r*0.08,r*1.16);c.stroke(); }
+      c.globalAlpha=alpha;c.strokeStyle='rgba(205,238,248,.88)';
+      for(let k=-3;k<=3;k++){ c.lineWidth=Math.max(1.4,r*0.042);
+        c.beginPath();c.moveTo(k*r/3.5,r*0.06);
+        c.bezierCurveTo(k*r/3.5+r*0.24,r*0.68,k*r/3.5-r*0.24,r*1.22,k*r/3.5+r*0.1,r*1.8);c.stroke(); }
+      c.fillStyle='rgba(255,255,255,.88)';
+      c.beginPath();c.ellipse(-r*0.4,-r*0.6,r*0.23,r*0.115,-0.52,0,7);c.fill();
+      c.restore(); }
+    pjelly(w*0.20,h*0.34,u*0.205,0.92,'rgba(120,220,235,.58)','rgba(255,130,150,.88)');
+    pjelly(w*0.82,h*0.28,u*0.155,0.84,'rgba(150,232,240,.55)','rgba(255,190,110,.86)');
+    pjelly(w*0.55,h*0.19,u*0.105,0.68,'rgba(255,190,170,.52)','rgba(255,225,150,.9)');
+    for(let i=0;i<70;i++){ const x=R(i+44000)*w,y=R(i+44400)*h;
+      c.globalAlpha=0.1+R(i+44800)*0.36;c.fillStyle=i%9?'#dff6fa':'#f0c8b8';
+      c.beginPath();c.arc(x,y,0.7+R(i+45200)*1.7,0,7);c.fill(); }
+    c.lineWidth=1.4;
+    for(let i=0;i<48;i++){ const x=R(i+300)*w,y=R(i+500)*h,r=1.6+R(i+700)*5.6;
+      c.globalAlpha=0.3+R(i+900)*0.55;c.strokeStyle='rgba(205,238,248,.85)';
       c.beginPath();c.arc(x,y,r,0,7);c.stroke();
-      c.fillStyle='rgba(255,255,255,.75)';
+      c.fillStyle='rgba(255,255,255,.8)';
       c.beginPath();c.arc(x-r*0.35,y-r*0.35,Math.max(0.6,r*0.22),0,7);c.fill(); }
     c.globalAlpha=1;
-    c.fillStyle='rgba(5,22,38,.94)';
-    c.beginPath();c.moveTo(0,h);c.quadraticCurveTo(w*0.3,h*0.88,w*0.55,h*0.94);
-    c.quadraticCurveTo(w*0.8,h*1.0,w,h*0.92);c.lineTo(w,h);c.closePath();c.fill();
-    function pcoral(x,y,sc,col){
-      c.save();c.translate(x,y);c.scale(sc,sc);c.strokeStyle=col;c.lineCap='round';
-      function branch(bx,by,ang,len,wid,depth){
+    const sand=c.createLinearGradient(0,h*0.82,0,h);
+    sand.addColorStop(0,'rgba(242,230,196,.98)');sand.addColorStop(0.55,'rgba(205,190,150,.98)');
+    sand.addColorStop(1,'rgba(96,138,132,1)');
+    c.fillStyle=sand;c.beginPath();c.moveTo(0,h*0.93);
+    c.quadraticCurveTo(w*0.3,h*0.85,w*0.55,h*0.92);
+    c.quadraticCurveTo(w*0.8,h*0.99,w,h*0.90);c.lineTo(w,h);c.lineTo(0,h);c.closePath();c.fill();
+    function pcoral(x,y,sc,col,hi){
+      c.save();c.translate(x,y);c.scale(sc,sc);c.lineCap='round';
+      function branch(bx,by,ang,len,wid,depth,pass){
         const ex=bx+Math.cos(ang)*len,ey=by+Math.sin(ang)*len;
-        c.lineWidth=wid;c.beginPath();c.moveTo(bx,by);
-        c.quadraticCurveTo(bx+Math.cos(ang+0.25)*len*0.55,by+Math.sin(ang+0.25)*len*0.55,ex,ey);c.stroke();
-        if(depth<=0){ c.fillStyle=col;c.beginPath();c.arc(ex,ey,wid*0.62,0,7);c.fill();return; }
-        branch(ex,ey,ang-0.55,len*0.72,wid*0.68,depth-1);
-        branch(ex,ey,ang+0.08,len*0.8,wid*0.72,depth-1);
-        branch(ex,ey,ang+0.6,len*0.66,wid*0.62,depth-1);
+        c.strokeStyle=pass===0?'rgba(70,35,38,.72)':col;c.lineWidth=wid+(pass===0?2:0);
+        c.beginPath();c.moveTo(bx+(pass===0?2.2:0),by+(pass===0?1.8:0));
+        c.quadraticCurveTo(bx+Math.cos(ang+0.24)*len*0.55,by+Math.sin(ang+0.24)*len*0.55,ex,ey);c.stroke();
+        if(depth<=0){ if(pass===1){ c.fillStyle=hi;c.beginPath();c.arc(ex,ey,wid*0.72,0,7);c.fill(); } return; }
+        branch(ex,ey,ang-0.52,len*0.74,wid*0.7,depth-1,pass);
+        branch(ex,ey,ang+0.06,len*0.82,wid*0.74,depth-1,pass);
+        branch(ex,ey,ang+0.58,len*0.68,wid*0.64,depth-1,pass);
       }
-      branch(0,0,-Math.PI/2,34,7,3);
+      branch(0,0,-Math.PI/2,38,8,3,0);branch(0,0,-Math.PI/2,38,8,3,1);
       c.restore(); }
-    pcoral(w*0.08,h*0.99,u/300,'rgba(216,138,114,.92)');
-    pcoral(w*0.92,h*0.99,u/330,'rgba(216,138,114,.92)');
+    function panemone(x,y,sc){
+      c.save();c.translate(x,y);c.scale(sc,sc);c.lineCap='round';
+      c.fillStyle='rgba(70,40,52,.9)';c.beginPath();c.ellipse(0,2,20,8,0,0,7);c.fill();
+      for(let i=0;i<22;i++){ const a=Math.PI*(0.08+0.84*(i/21)),len=18+((i*37)%11);
+        const ex=Math.cos(a)*len*1.25,ey=-Math.sin(a)*len;
+        c.strokeStyle='rgba(235,110,175,.95)';c.lineWidth=3.2;
+        c.beginPath();c.moveTo(Math.cos(a)*6,-2);c.quadraticCurveTo(Math.cos(a)*len*0.75,ey*0.55,ex,ey);c.stroke();
+        c.fillStyle='#ffe98a';c.beginPath();c.arc(ex,ey,2.3,0,7);c.fill(); }
+      c.restore(); }
+    function pweed(x,y,sc){
+      c.save();c.translate(x,y);c.scale(sc,sc);c.lineCap='round';c.strokeStyle='rgba(40,185,130,.9)';
+      for(let i=-2;i<=2;i++){ const hgt=58-Math.abs(i)*8;
+        c.lineWidth=5-Math.abs(i)*0.7;c.beginPath();c.moveTo(i*7,0);
+        c.bezierCurveTo(i*7+14,-hgt*0.35,i*7-13,-hgt*0.68,i*7+6,-hgt);c.stroke(); }
+      c.restore(); }
+    pcoral(w*0.075,h*0.995,u/255,'rgba(255,110,130,.97)','#ffd2c2');
+    pcoral(w*0.925,h*0.995,u/285,'rgba(255,130,100,.97)','#ffe0b8');
+    panemone(w*0.20,h*0.995,u/330);panemone(w*0.80,h*0.995,u/360);
+    pweed(w*0.015,h,u/320);pweed(w*0.985,h,u/320);
+    // 熱帯魚とハイビスカス（プレビューでも夏の色を出す）
+    function pfish(x,y,sc,col,stripe,dir){
+      c.save();c.translate(x,y);c.scale(dir*sc,sc);c.globalAlpha=0.92;c.fillStyle=col;
+      c.beginPath();c.moveTo(-16,0);c.quadraticCurveTo(-4,-9,10,-6);c.quadraticCurveTo(19,-2,19,0);
+      c.quadraticCurveTo(19,3,10,6);c.quadraticCurveTo(-4,9,-16,0);c.closePath();c.fill();
+      c.beginPath();c.moveTo(-15,0);c.lineTo(-24,-8);c.lineTo(-22,0);c.lineTo(-24,8);c.closePath();c.fill();
+      c.fillStyle=stripe;c.beginPath();c.ellipse(2,0,3.2,6.4,0.12,0,7);c.fill();
+      c.fillStyle='#10303e';c.beginPath();c.arc(14.5,-1.6,1.5,0,7);c.fill();c.restore(); }
+    pfish(w*0.16,h*0.58,u/300,'#ffd23d','#2b6fd6',1);
+    pfish(w*0.86,h*0.55,u/320,'#3fa9e0','#ffe98a',-1);
+    function phibiscus(x,y,sc,rot){
+      c.save();c.translate(x,y);c.rotate(rot);c.scale(sc,sc);c.globalAlpha=0.94;c.fillStyle='#ff5d8a';
+      for(let k=0;k<5;k++){ const a=k*Math.PI*2/5-Math.PI/2;
+        c.beginPath();c.ellipse(Math.cos(a)*7,Math.sin(a)*7,7.5,5.2,a,0,7);c.fill(); }
+      c.fillStyle='#ffd23d';c.beginPath();c.arc(0,0,3.2,0,7);c.fill();c.restore(); }
+    phibiscus(w*0.08,h*0.16,u/330,0.4);
+    phibiscus(w*0.93,h*0.13,u/360,-0.5);
+    const vig=c.createRadialGradient(w/2,h*0.45,u*0.3,w/2,h*0.5,w*0.8);
+    vig.addColorStop(0,'rgba(8,60,80,0)');vig.addColorStop(1,'rgba(8,60,80,.22)');
+    c.fillStyle=vig;c.fillRect(0,0,w,h);
   }else if(id==='sakura_tree'){
     // 満開の桜 v2 プレビュー（対戦背景と同じ景色を縮小版で）
     const P={shadow:'#6e4258',deep:'#96617c',mid:'#bf8aa5',light:'#dfb2c5',pale:'#f3dde6',bark:'#2a1d23'};
@@ -16022,8 +16716,18 @@ function drawLockerPreview(){
   gr.addColorStop(0,bgTh.sky[0]);gr.addColorStop(0.55,bgTh.sky[1]);gr.addColorStop(1,bgTh.sky[2]);
   c.fillStyle=gr;c.fillRect(0,0,W2,H2);
   drawBgPreviewDecor(c,W2,H2,combo0.bg||'fantasy',bgTh);
-  c.fillStyle='#3f6b45';roundRectOn(c,40,H2-52,W2-80,18,8);c.fill();
-  c.fillStyle='#5a4632';c.fillRect(52,H2-34,W2-104,34);
+  if(combo0.bg==='jellyfish'){
+    const pg=c.createLinearGradient(0,H2-52,0,H2-34);
+    pg.addColorStop(0,'#f0dfae');pg.addColorStop(0.45,'#7fc4b2');pg.addColorStop(1,'#1d7a8c');
+    c.fillStyle=pg;roundRectOn(c,40,H2-52,W2-80,18,8);c.fill();
+    const ug=c.createLinearGradient(0,H2-34,0,H2);
+    ug.addColorStop(0,'#1d7a8c');ug.addColorStop(1,'#0d4d66');
+    c.fillStyle=ug;c.fillRect(52,H2-34,W2-104,34);
+    c.fillStyle='rgba(255,252,235,.42)';roundRectOn(c,44,H2-50,W2-88,5,3);c.fill();
+  }else{
+    c.fillStyle='#3f6b45';roundRectOn(c,40,H2-52,W2-80,18,8);c.fill();
+    c.fillStyle='#5a4632';c.fillRect(52,H2-34,W2-104,34);
+  }
   const combo=lockerPreview||settings.skins;
   const hasAura=effectiveAuraForCombo(combo)!=='none';
   const charX=hasAura?165:(skinItem('char',combo.char).img?140:(skinItem('char',combo.char).anime?150:165));
@@ -16268,8 +16972,18 @@ function drawLobbyPreview(){
   drawBgPreviewDecor(c,W2,H2,combo.bg||'fantasy',bgTh);
   c.fillStyle='rgba(0,0,0,.38)';
   c.beginPath();c.ellipse(190,H2-46,105,13,0,0,7);c.fill();
-  c.fillStyle='#44543f';roundRectOn(c,40,H2-52,W2-80,18,4);c.fill();
-  c.fillStyle='#4a3a28';c.fillRect(52,H2-34,W2-104,34);
+  if(combo.bg==='jellyfish'){
+    const pg=c.createLinearGradient(0,H2-52,0,H2-34);
+    pg.addColorStop(0,'#f0dfae');pg.addColorStop(0.45,'#7fc4b2');pg.addColorStop(1,'#1d7a8c');
+    c.fillStyle=pg;roundRectOn(c,40,H2-52,W2-80,18,6);c.fill();
+    const ug=c.createLinearGradient(0,H2-34,0,H2);
+    ug.addColorStop(0,'#1d7a8c');ug.addColorStop(1,'#0d4d66');
+    c.fillStyle=ug;c.fillRect(52,H2-34,W2-104,34);
+    c.fillStyle='rgba(255,252,235,.42)';roundRectOn(c,44,H2-50,W2-88,5,3);c.fill();
+  }else{
+    c.fillStyle='#44543f';roundRectOn(c,40,H2-52,W2-80,18,4);c.fill();
+    c.fillStyle='#4a3a28';c.fillRect(52,H2-34,W2-104,34);
+  }
   const cs=skinItem('char',combo.char);
   const charX=cs.img?175:(cs.anime?185:200);
   const charY=H2-(cs.img?122:(cs.anime?165:172));
