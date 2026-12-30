@@ -949,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-summer-sound</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-pet-aura-bg</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -960,6 +960,7 @@
           <div id="lobbyBpLevel">バトルパス 未解放（準備中）</div>
           <div id="lobbyEquipList"></div>
           <button class="smallBtn" id="lobbyTournamentAuraBtn" style="margin-top:6px">大会オーラ：大会スキン装備で使える</button>
+          <button class="smallBtn" id="lobbyJellyfishAuraBtn" style="margin-top:6px">クラゲオーラ：クラゲ少女装備で使える</button>
           <div id="learnInfo">CPU学習 Lv1</div>
           <div id="lobbyAccountName" style="font-size:11px;color:#8df5ff;margin-top:3px"></div>
         </div>
@@ -1213,6 +1214,7 @@
         <button class="smallBtn lockerTab" data-cat="bullet">玉スキン</button>
         <button class="smallBtn lockerTab" data-cat="kill">キルモーション</button>
         <button class="smallBtn lockerTab" data-cat="bg">背景</button>
+        <button class="smallBtn lockerTab" data-cat="pet">ペット</button>
       </div>
       <div id="lockerMain">
         <div id="lockerPreviewBox">
@@ -1220,6 +1222,7 @@
           <div id="lockerPreviewName"></div>
           <button id="lockerActionBtn">装備する</button>
           <button class="smallBtn" id="tournamentAuraBtn" style="display:block;margin:6px auto 0">大会オーラ：大会スキン装備で使える</button>
+          <button class="smallBtn" id="jellyfishAuraBtn" style="display:block;margin:6px auto 0">クラゲオーラ：クラゲ少女装備で使える</button>
           <div id="lockerStatus"></div>
         </div>
         <div id="lockerGrid"></div>
@@ -1295,7 +1298,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-jellyfish-summer-sound';
+const BUILD_VERSION='v2026.12.30-jellyfish-pet-aura-bg';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -2490,6 +2493,12 @@ const I18N={
 '相手の勝ち':['OPPONENT WINS','상대의 승리','对手获胜'],'CPUの勝ち':['CPU WINS','CPU 승리','CPU获胜'],'引き分け':['DRAW','무승부','平局'],
 '訓練場':['Training','훈련장','训练场'],'カウンター練習装置':['Counter Trainer','카운터 연습 장치','反击练习装置'],
 '大会オーラ：大会スキン装備で使える':['Tournament Aura: equip a tournament skin','대회 오라: 대회 스킨 장착 시 사용 가능','大赛光环：装备大赛皮肤可用'],
+ 'クラゲオーラ：クラゲ少女装備で使える':['Jellyfish Aura: equip Jellyfish Girl','해파리 오라: 해파리 소녀 장착 시 사용 가능','水母光环：装备水母少女可用'],
+ 'クラゲオーラ：ON（外す）':['Jellyfish Aura: ON (remove)','해파리 오라: ON (끄기)','水母光环：开（关闭）'],
+ 'クラゲオーラ：OFF（付ける）':['Jellyfish Aura: OFF (enable)','해파리 오라: OFF (켜기)','水母光环：关（开启）'],
+ 'ペット':['Pet','펫','宠物'],'ペットなし':['No Pet','펫 없음','无宠物'],
+ 'ミニクラゲ':['Mini Jellyfish','미니 해파리','迷你水母'],'桜小鳥':['Sakura Bird','벚꽃 작은 새','樱花小鸟'],
+ '黒猫':['Black Cat','검은 고양이','黑猫'],'子狐':['Fox Cub','아기 여우','小狐狸'],
 'スタンダード':['Standard','스탠다드','标准'],'大会報酬':['Tournament Reward','대회 보상','大赛奖励'],'バトルパス報酬':['Battle Pass Reward','배틀 패스 보상','战斗通行证奖励'],
 '名前（3〜16文字）':['Name (3-16 chars)','이름 (3~16자)','名字（3-16字）'],
 'パスワード（6文字以上）':['Password (6+ chars)','비밀번호 (6자 이상)','密码（6字以上）'],
@@ -3070,6 +3079,8 @@ const I18N_PATTERNS=[
  [/^ログイン中: (.+)$/,['Logged in: $1','로그인 중: $1','登录中：$1']],
  [/^大会オーラ：ON（外す）$/,['Tournament Aura: ON (remove)','대회 오라: ON (끄기)','大赛光环：开（关闭）']],
  [/^大会オーラ：OFF（付ける）$/,['Tournament Aura: OFF (enable)','대회 오라: OFF (켜기)','大赛光环：关（开启）']],
+  [/^クラゲオーラ：ON（外す）$/ ,['Jellyfish Aura: ON (remove)','해파리 오라: ON (끄기)','水母光环：开（关闭）']],
+  [/^クラゲオーラ：OFF（付ける）$/ ,['Jellyfish Aura: OFF (enable)','해파리 오라: OFF (켜기)','水母光环：关（开启）']],
  [/^(.+)・所有済み$/,['$1 · Owned','$1 · 보유 중','$1・已拥有']],
  [/^(.+)・装備中$/,['$1 · Equipped','$1 · 장착 중','$1・已装备']],
  [/^コイン ([\d,]+)$/,['Coins $1','코인 $1','金币 $1']],
@@ -3466,7 +3477,14 @@ const BG_SKINS=[
 // オンライン同期のindex位置（a[3]/a[5]）互換のためだけに残し、表示・装備はしない。
 // 軌跡も2026-12-26 本人指示「軌跡いらない」でカテゴリ削除。MOTION_SKINS配列は
 // オンライン同期のindex位置（a[4]）互換のためだけに残し、表示・装備はしない。
-const SKIN_CATS={char:CHAR_SKINS,weapon:WEAPON_SKINS,trail:TRAIL_SKINS,bullet:BULLET_SKINS,kill:KILL_SKINS,bg:BG_SKINS};
+const PET_SKINS=[ // ペット（2026-12-30 本人指示「ペットも追加して」）。見た目だけ、判定・性能は不変
+ {id:'none',label:'ペットなし',price:0},
+ {id:'mini_jellyfish',label:'ミニクラゲ',price:null,reward:'テスター報酬'},
+ {id:'sakura_bird',label:'桜小鳥',price:150,rarity:'SR'},
+ {id:'black_cat',label:'黒猫',price:150,rarity:'SR'},
+ {id:'fox_cub',label:'子狐',price:220,rarity:'SSR'},
+];
+const SKIN_CATS={char:CHAR_SKINS,weapon:WEAPON_SKINS,trail:TRAIL_SKINS,bullet:BULLET_SKINS,kill:KILL_SKINS,bg:BG_SKINS,pet:PET_SKINS};
 // サイバージャケット＋設定画4体＋新キャラ4体（ルビー/レイ/ソラ/コン）の13コマを埋め込み。
 // 新キャラ4体は足アニメーションをコマごとに描き分け済み（2026-12-26 10:35 本人指示
 // 「足のアニメーション分けて描いて」）。待機はイラストそのまま、走り8コマと
@@ -4133,6 +4151,30 @@ function toggleTournamentAura(){
   if(typeof lobbyOpen!=='undefined'&&lobbyOpen)refreshLobby();
   playSfx('ui');
 }
+// クラゲ少女の周りの傘・触手・泡・花びら（クラゲオーラ）は外せる
+// （2026-12-30 本人指示「クラゲオーラなくせるようにして」）。既定はON、保存される。
+function jellyfishAuraOn(){ return settings.jellyfishAuraOn!==false; }
+function syncJellyfishAuraUi(){
+  const eligible=settings.skins&&settings.skins.char==='img_jellyfish';
+  for(const id of ['jellyfishAuraBtn','lobbyJellyfishAuraBtn']){
+    const b=document.getElementById(id);if(!b)continue;
+    b.disabled=!eligible;
+    b.textContent=eligible?('クラゲオーラ：'+(jellyfishAuraOn()?'ON（外す）':'OFF（付ける）')):'クラゲオーラ：クラゲ少女装備で使える';
+    b.style.opacity=eligible?'1':'.55';
+    b.style.borderColor=jellyfishAuraOn()&&eligible?'#7fe3f2':'rgba(255,255,255,.4)';
+    b.style.background=jellyfishAuraOn()&&eligible?'rgba(110,220,240,.26)':'rgba(255,255,255,.10)';
+  }
+}
+function toggleJellyfishAura(){
+  if(!settings.skins||settings.skins.char!=='img_jellyfish')return;
+  settings.jellyfishAuraOn=!jellyfishAuraOn();
+  storageSet(SETTINGS_KEY,settings);
+  if(typeof p1!=='undefined')applySkinsToFighter(p1,localSkinPayload());
+  syncJellyfishAuraUi();
+  if(typeof lockerOpen!=='undefined'&&lockerOpen)renderLocker();
+  if(typeof lobbyOpen!=='undefined'&&lobbyOpen)refreshLobby();
+  playSfx('ui');
+}
 // 専用銃声は全武器スキンにある（2026-12-26 作り直しで素材感・楽器を分けた）。
 function weaponSoundId(id){
   return skinItem('weapon',id).id;
@@ -4151,7 +4193,7 @@ function grantPreregSanta(){
 }
 // クラゲ少女一式はテスター報酬（2026-12-30 本人希望）。配布方法が決まるまで
 // 公開URLや通常操作で解放できる入口は作らず、付与はこの関数経由だけにする。
-const TESTER_JELLYFISH_ITEMS={char:'img_jellyfish',weapon:'jellyfish_coral',bullet:'bubble',trail:'jellyfish',kill:'jellyfish',bg:'jellyfish'};
+const TESTER_JELLYFISH_ITEMS={char:'img_jellyfish',weapon:'jellyfish_coral',bullet:'bubble',trail:'jellyfish',kill:'jellyfish',bg:'jellyfish',pet:'mini_jellyfish'};
 function grantTesterJellyfish(){
   let changed=false;
   for(const [cat,id] of Object.entries(TESTER_JELLYFISH_ITEMS))
@@ -4187,6 +4229,7 @@ function sanitizeSkins(){
   if(preregDone())for(const [cat,id] of Object.entries(PREREG_SANTA_ITEMS))
     if(!settings.ownedSkins[cat].includes(id))settings.ownedSkins[cat].push(id);
   settings.tournamentAuraOn=settings.tournamentAuraOn!==false;
+  settings.jellyfishAuraOn=settings.jellyfishAuraOn!==false;
  settings.skins.aura=effectiveAuraForCombo(settings.skins);settings.skins.foot='none';settings.skins.motion='none'; // 足元・軌跡は削除済み。オーラは大会スキン装備時だけ
   settings.coins=isFinite(settings.coins)?Math.max(0,Math.floor(settings.coins)):300;
 }
@@ -4220,7 +4263,7 @@ function accountBase(){
 function accountToken(){ try{ return localStorage.getItem(ACCOUNT_TOKEN_KEY)||''; }catch(e){ return ''; } }
 function accountSetStatus(msg){ const el=document.getElementById('accountStatus');if(el)el.textContent=msg||''; }
 function accountCollectSave(){
-  return {coins:settings.coins,ownedSkins:settings.ownedSkins,skins:settings.skins,tournamentAuraOn:tournamentAuraOn(),
+  return {coins:settings.coins,ownedSkins:settings.ownedSkins,skins:settings.skins,tournamentAuraOn:tournamentAuraOn(),jellyfishAuraOn:jellyfishAuraOn(),
     bpXp:settings.bpXp||0,playerXp:playerXpTotal(),bpClaimed:settings.bpClaimed,
     rating:loadRating()};
 }
@@ -4234,6 +4277,7 @@ function accountApplySave(save){
   }
   if(save.skins)Object.assign(settings.skins,save.skins);
  if(typeof save.tournamentAuraOn==='boolean')settings.tournamentAuraOn=save.tournamentAuraOn;
+  if(typeof save.jellyfishAuraOn==='boolean')settings.jellyfishAuraOn=save.jellyfishAuraOn;
   settings.bpXp=Math.max(settings.bpXp||0,save.bpXp||0);
   settings.playerXp=Math.max(playerXpTotal(),save.playerXp||0);
   if(save.bpClaimed){
@@ -4471,7 +4515,7 @@ window.__oneShotNoAdsResult=function(owned,error,priceLabel){
   syncRewardedButtons();
 };
 function coinsLabel(){ return coinsInfinite()?'コイン ∞':'コイン '+settings.coins; }
-function localSkinPayload(){ return {char:settings.skins.char,weapon:settings.skins.weapon,trail:settings.skins.trail,bullet:settings.skins.bullet||'standard',aura:effectiveAuraForCombo(settings.skins),motion:'none',foot:'none',kill:settings.skins.kill,bg:settings.skins.bg}; }
+function localSkinPayload(){ return {char:settings.skins.char,weapon:settings.skins.weapon,trail:settings.skins.trail,bullet:settings.skins.bullet||'standard',aura:effectiveAuraForCombo(settings.skins),motion:'none',foot:'none',kill:settings.skins.kill,bg:settings.skins.bg,pet:settings.skins.pet||'none',jellyfishAura:jellyfishAuraOn()}; }
 function applySkinsToFighter(f,skins){
   if(!f)return;
   const sk=skins||{};
@@ -4484,6 +4528,8 @@ function applySkinsToFighter(f,skins){
   f.skinFoot='none'; // 足元削除済み（相手の申告があっても表示しない）
   f.skinKill=skinItem('kill',sk.kill).id;
   f.skinBg=skinItem('bg',sk.bg).id;
+  f.skinPet=skinItem('pet',sk.pet).id;
+  f.jellyfishAura=sk.jellyfishAura!==false;
   f._grad=null;f._gradKey='';
 }
 function skinIdxArr(f){
@@ -4495,7 +4541,9 @@ function skinIdxArr(f){
           FOOT_SKINS.findIndex(v=>v.id===f.skinFoot),
           KILL_SKINS.findIndex(v=>v.id===f.skinKill),
           BG_SKINS.findIndex(v=>v.id===f.skinBg),
-          BULLET_SKINS.findIndex(v=>v.id===f.skinBullet)].map(v=>v<0?0:v); // 玉は末尾追加（旧版は無視）
+          BULLET_SKINS.findIndex(v=>v.id===f.skinBullet),
+          PET_SKINS.findIndex(v=>v.id===f.skinPet),
+          f.jellyfishAura===false?0:1].map(v=>v<0?0:v); // 玉・ペット・クラゲオーラは末尾追加（旧版は無視）
 }
 function applySkinIdxArr(f,a){
   if(!Array.isArray(a))return;
@@ -4507,7 +4555,9 @@ function applySkinIdxArr(f,a){
     foot:(FOOT_SKINS[a[5]]||FOOT_SKINS[0]).id,
     kill:(KILL_SKINS[a[6]]||KILL_SKINS[0]).id,
     bg:(BG_SKINS[a[7]]||BG_SKINS[0]).id,
-    bullet:(BULLET_SKINS[a[8]]||BULLET_SKINS[0]).id}); // 旧版はa[8]なし＝玉スタンダード
+    bullet:(BULLET_SKINS[a[8]]||BULLET_SKINS[0]).id,
+    pet:(PET_SKINS[a[9]]||PET_SKINS[0]).id,
+    jellyfishAura:a[10]!==0}); // 旧版はa[8]以降なし＝玉スタンダード・ペットなし・クラゲオーラON
 }
 // 試合開始時のスキン割り当て。自キャラだけ保存済みスキン、相手・CPUは
 // スタンダードから始めて、オンラインでは相手の申告（hello/ready/スナップ
@@ -4516,9 +4566,10 @@ function randomSkinPayload(){
   const out={};
   for(const cat of Object.keys(SKIN_CATS)){
     if(cat==='bg')continue; // 背景は画面全体なのでランダムにしない
-    const list=SKIN_CATS[cat];
+    const list=cat==='pet'?SKIN_CATS.pet.filter(v=>!v.reward):SKIN_CATS[cat]; // テスター限定ペットはCPUに出さない
     out[cat]=list[Math.floor(Math.random()*list.length)].id;
   }
+  out.jellyfishAura=true;
   return out;
 }
 function applyMatchSkins(localFighter,randomCpu){
@@ -7131,7 +7182,7 @@ let fightAge=0; // fight開始からの経過秒
 const WIN_SCORE=5;
 
 function makeFighter(x,color,dark,name,isCPU){
-  return {x,y:405,prevX:x,prevY:405,w:38,h:57,vx:0,vy:0,face:isCPU?-1:1,color,dark,name,isCPU,skinChar:'standard',skinWeapon:'standard',skinTrail:'standard',skinBullet:'standard',skinAura:'none',skinMotion:'none',skinFoot:'none',skinKill:'none',skinBg:'fantasy',motionHist:[],
+  return {x,y:405,prevX:x,prevY:405,w:38,h:57,vx:0,vy:0,face:isCPU?-1:1,color,dark,name,isCPU,skinChar:'standard',skinWeapon:'standard',skinTrail:'standard',skinBullet:'standard',skinAura:'none',skinMotion:'none',skinFoot:'none',skinKill:'none',skinBg:'fantasy',skinPet:'none',jellyfishAura:true,motionHist:[],
     params:Object.assign({},DEFAULT_GENOME),
     score:0,alive:true,ground:false,jumps:0,coyote:0,jumpBuf:0,
     dashCd:0,dashT:0,shootCd:0,counterCd:0,counterT:0,counterFxT:0,counterBufT:0,counterCount:0,slideT:0,wallDir:0,respawn:0,
@@ -12190,6 +12241,90 @@ function drawBgSkinDecor(g,id){
     coral(-28,626,1.7,'rgba(230,100,120,.9)','#ffc8b8',6);
     coral(1272,628,1.55,'rgba(230,110,110,.9)','#ffc8b8',7);
     g.restore();
+    // --- めっちゃ綺麗な景色の仕上げ（2026-12-30 本人指示） ---
+    // 太陽の道（水面から砂へ落ちる金のきらめきの帯）
+    const sunPath=g.createLinearGradient(430,BG_Y,810,620);
+    sunPath.addColorStop(0,'rgba(255,246,200,.34)');
+    sunPath.addColorStop(0.55,'rgba(255,236,170,.16)');
+    sunPath.addColorStop(1,'rgba(255,236,170,0)');
+    g.fillStyle=sunPath;g.beginPath();
+    g.moveTo(500,BG_Y);g.lineTo(740,BG_Y);g.lineTo(900,620);g.lineTo(340,620);g.closePath();g.fill();
+    g.save();g.lineCap='round';
+    for(let i=0;i<90;i++){
+      const yy=BG_Y+16+R(i+61000)*560;
+      const spread=90+(yy-BG_Y)*0.34;
+      const x=620+(R(i+61400)-0.5)*spread*2;
+      const len=14+R(i+61800)*(30+(yy-BG_Y)*0.10);
+      g.globalAlpha=0.10+R(i+62200)*0.34;g.strokeStyle=i%6?'#ffffff':'#ffe9a8';
+      g.lineWidth=1.3+R(i+62600)*2.0;
+      g.beginPath();g.moveTo(x-len/2,yy);
+      g.quadraticCurveTo(x,yy-3-R(i+63000)*5,x+len/2,yy);g.stroke();
+    }
+    g.restore();
+    // 虹の屈折（水面近くの淡い弧。中央の戦闘域は薄く）
+    g.save();g.lineCap='round';
+    const rainbowCols=['rgba(255,130,150,','rgba(255,190,110,','rgba(255,240,160,','rgba(150,235,190,','rgba(130,210,245,','rgba(190,170,245,'];
+    rainbowCols.forEach((col,i)=>{
+      g.globalAlpha=0.13;g.strokeStyle=col+'1)';g.lineWidth=13;
+      g.beginPath();g.arc(620,690,640-i*14,Math.PI*1.16,Math.PI*1.84);g.stroke();
+    });
+    g.restore();
+    // 砂のコースティクス網（光の網目）
+    g.save();g.lineCap='round';
+    for(let i=0;i<120;i++){
+      const x=BG_X+R(i+71000)*BG_W,y=520+R(i+71400)*88;
+      const r=12+R(i+71800)*30;
+      g.globalAlpha=0.07+R(i+72200)*0.16;g.strokeStyle=i%5?'#ffffff':'#ffe9a8';g.lineWidth=1.5;
+      g.beginPath();g.ellipse(x,y,r,r*0.30,(R(i+72600)-0.5)*0.5,Math.PI*0.08,Math.PI*0.92);g.stroke();
+      g.beginPath();g.ellipse(x+r*0.4,y+4,r*0.62,r*0.20,0.2,Math.PI*1.05,Math.PI*1.8);g.stroke();
+    }
+    g.restore();
+    // ヒトデと貝殻（砂の上）
+    function starfish(x,y,r,col,rot){
+      g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=col;
+      g.beginPath();
+      for(let k=0;k<10;k++){ const a=k*Math.PI/5-Math.PI/2,rr=k%2?r*0.46:r;
+        const px=Math.cos(a)*rr,py=Math.sin(a)*rr*0.72;
+        k===0?g.moveTo(px,py):g.lineTo(px,py); }
+      g.closePath();g.fill();
+      g.fillStyle='rgba(255,255,255,.75)';
+      for(let k=0;k<5;k++){ const a=k*Math.PI*2/5-Math.PI/2;
+        g.beginPath();g.arc(Math.cos(a)*r*0.52,Math.sin(a)*r*0.38,1.5,0,7);g.fill(); }
+      g.restore(); }
+    starfish(210,586,17,'rgba(255,150,90,.95)',0.4);
+    starfish(1032,592,14,'rgba(255,120,150,.92)',-0.3);
+    starfish(720,600,11,'rgba(255,190,110,.9)',0.9);
+    for(const [x,y,r] of [[330,596,10],[905,586,12],[500,604,8]]){
+      g.save();g.translate(x,y);
+      g.fillStyle='rgba(255,240,228,.95)';
+      g.beginPath();g.moveTo(0,4);
+      for(let k=0;k<=6;k++){ const a=Math.PI*(k/6);
+        g.lineTo(Math.cos(a)*r,-Math.sin(a)*r*0.78+4); }
+      g.closePath();g.fill();
+      g.strokeStyle='rgba(220,150,140,.8)';g.lineWidth=1.3;
+      for(let k=1;k<6;k++){ const a=Math.PI*(k/6);
+        g.beginPath();g.moveTo(0,4);g.lineTo(Math.cos(a)*r,-Math.sin(a)*r*0.78+4);g.stroke(); }
+      g.restore(); }
+    // 遠くのウミガメ（霧に沈むシルエット。景色の奥行き）
+    (function turtle(x,y,sc,alpha,dir){
+      g.save();g.translate(x,y);g.scale(dir*sc,sc);g.globalAlpha=alpha;g.fillStyle='#14586f';
+      g.beginPath();g.ellipse(0,0,54,20,-0.08,0,7);g.fill(); // 甲羅
+      g.beginPath();g.ellipse(0,-7,42,15,-0.08,Math.PI,0);g.fill();
+      g.beginPath();g.arc(58,-4,10,0,7);g.fill(); // 頭
+      for(const [fx,fy,rot] of [[34,14,0.7],[-36,14,-0.7],[28,-14,-0.5],[-30,-13,0.5]]){
+        g.save();g.translate(fx,fy);g.rotate(rot);
+        g.beginPath();g.ellipse(10,0,20,6.5,0,0,7);g.fill();g.restore(); }
+      g.globalAlpha=alpha*0.5;g.strokeStyle='rgba(190,240,240,.8)';g.lineWidth=2;
+      g.beginPath();g.ellipse(0,-8,42,14,-0.08,Math.PI*1.05,Math.PI*1.72);g.stroke();
+      g.restore(); })(872,196,1.05,0.30,-1);
+    (function turtle2(x,y,sc,alpha,dir){
+      g.save();g.translate(x,y);g.scale(dir*sc,sc);g.globalAlpha=alpha;g.fillStyle='#1b6f86';
+      g.beginPath();g.ellipse(0,0,54,20,-0.08,0,7);g.fill();
+      g.beginPath();g.arc(58,-4,10,0,7);g.fill();
+      for(const [fx,fy,rot] of [[34,14,0.7],[-36,14,-0.7]]){
+        g.save();g.translate(fx,fy);g.rotate(rot);
+        g.beginPath();g.ellipse(10,0,20,6.5,0,0,7);g.fill();g.restore(); }
+      g.restore(); })(300,150,0.62,0.22,1);
     // 周辺減光（中央へ視線を戻す）
     const vig=g.createRadialGradient(620,300,280,620,320,920);
     vig.addColorStop(0,'rgba(8,60,80,0)');vig.addColorStop(1,'rgba(8,60,80,.24)');
@@ -12781,6 +12916,41 @@ function drawBG(){
         ctx.restore();
       }
     }
+    // ゆっくり漂う小さいクラゲ（前景。中央では薄くして戦闘を邪魔しない）
+    for(let i=0;i<7;i++){
+      const ph=((t*0.020*(1+(i%3)*0.24))+(i*0.171))%1;
+      const x=-70+ph*(WORLD_W+140)+Math.sin(t*0.7+i*2.3)*16;
+      const y=120+((i*83)%330)+Math.sin(t*0.9+i*1.9)*14;
+      const r=11+(i%3)*5;
+      const edge=Math.min(1,Math.min(x+70,WORLD_W+70-x)/220);
+      ctx.save();ctx.translate(x,y);ctx.globalAlpha=0.30*Math.max(0.25,edge);ctx.lineCap='round';
+      ctx.strokeStyle='rgba(205,238,248,.9)';
+      for(let k=-3;k<=3;k++){ ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(k*r/3.4,r*0.12);
+        ctx.bezierCurveTo(k*r/3.4+Math.sin(t*2.6+k+i)*3,r*0.8,k*r/3.4-Math.sin(t*2.6+k+i)*3,r*1.35,k*r/3.4,r*1.9);ctx.stroke(); }
+      const jg=ctx.createRadialGradient(-r*0.3,-r*0.45,1,0,0,r*1.15);
+      jg.addColorStop(0,'rgba(255,255,255,.95)');jg.addColorStop(0.55,'rgba(190,238,248,.78)');
+      jg.addColorStop(1,'rgba(120,205,235,.30)');
+      ctx.fillStyle=jg;ctx.beginPath();ctx.moveTo(-r,0);
+      ctx.bezierCurveTo(-r,-r*0.75,-r*0.5,-r*1.05,0,-r*1.05);
+      ctx.bezierCurveTo(r*0.5,-r*1.05,r,-r*0.75,r,0);
+      for(let k=4;k>=-4;k--)ctx.quadraticCurveTo(k*r/4.4-r/8.8,r*0.20,(k-1)*r/4.4,0);
+      ctx.closePath();ctx.fill();
+      ctx.fillStyle='rgba(255,150,170,.55)';
+      ctx.beginPath();ctx.ellipse(0,-r*0.42,r*0.30,r*0.17,0,0,7);ctx.fill();
+      ctx.restore();
+    }
+    // 砂の上を流れるコースティクスの光
+    ctx.save();ctx.lineCap='round';
+    for(let i=0;i<34;i++){
+      const ph=((t*0.055)+(i*0.137))%1;
+      const x=((i*211)%(WORLD_W+160))-80+Math.sin(t*1.3+i*2.7)*12;
+      const y=522+((i*47)%78);
+      const r=16+(i%4)*8;
+      ctx.globalAlpha=0.16*Math.sin(ph*Math.PI);ctx.strokeStyle=i%5?'#ffffff':'#ffe9a8';ctx.lineWidth=1.7;
+      ctx.beginPath();ctx.ellipse(x,y,r,r*0.28,0,Math.PI*0.08,Math.PI*0.92);ctx.stroke();
+    }
+    ctx.restore();
     ctx.globalAlpha=1;
   }
   // 舞う光の粒
@@ -14435,6 +14605,174 @@ function drawFootEffect(c,id,tSec){
   c.globalAlpha=1;
   c.restore();
 }
+// ペット（見た目だけ。判定なし・弾にも当たらない）。原点がペット中心、face方向を向く。
+function drawPet(c,petId,t,face){
+  const id=petId||'none'; if(id==='none')return;
+  const T=t||0, dir=face<0?-1:1;
+  c.save();c.scale(dir,1);c.lineCap='round';c.lineJoin='round';
+  const bob=Math.sin(T*3.1)*1.6;
+  c.translate(0,bob);
+  if(id==='mini_jellyfish'){
+    // 触手（奥→手前）
+    for(const [n,col,wid,amp] of [[7,'rgba(110,170,210,.55)',1.7,3.2],[5,'rgba(205,238,248,.92)',2.3,4.2]]){
+      c.strokeStyle=col;
+      for(let k=0;k<n;k++){ const sx=(k-(n-1)/2)*3.4,sw=Math.sin(T*3.4+k*1.35)*amp;
+        c.lineWidth=wid;c.beginPath();c.moveTo(sx,4);
+        c.bezierCurveTo(sx+sw,11,sx-sw,17,sx+sw*0.55,24-Math.abs(k-(n-1)/2)*1.6);c.stroke(); }
+    }
+    // 口腕リボン
+    c.strokeStyle='rgba(255,150,170,.88)';c.lineWidth=3.4;
+    for(const off of [-3.5,0,3.5]){ const sw=Math.sin(T*2.9+off)*2.6;
+      c.beginPath();c.moveTo(off,4);c.bezierCurveTo(off+sw,10,off-sw,15,off+sw*0.5,20);c.stroke(); }
+    // 傘
+    const pulse=1+Math.sin(T*3.6)*0.045;
+    c.save();c.scale(pulse,2-pulse>1.06?0.96:1/Math.sqrt(pulse));
+    const jg=c.createRadialGradient(-5,-9,2,0,-2,20);
+    jg.addColorStop(0,'rgba(255,255,255,.98)');jg.addColorStop(0.38,'rgba(205,240,250,.92)');
+    jg.addColorStop(0.72,'rgba(130,220,238,.72)');jg.addColorStop(1,'rgba(80,160,205,.34)');
+    c.fillStyle=jg;c.beginPath();c.moveTo(-15,4);
+    c.bezierCurveTo(-15,-8,-8,-16,0,-16);c.bezierCurveTo(8,-16,15,-8,15,4);
+    for(let k=4;k>=-4;k--)c.quadraticCurveTo(k*3.4-1.7,7.4,(k-1)*3.4,4);
+    c.closePath();c.fill();
+    c.save();c.clip();
+    c.fillStyle='rgba(255,130,160,.55)';
+    for(let k=0;k<4;k++){ const a=k*Math.PI/2+0.5;
+      c.save();c.translate(Math.cos(a)*4.2,-6+Math.sin(a)*2.6);c.rotate(a);
+      c.beginPath();c.ellipse(0,0,4.2,2.1,0,0,7);c.fill();c.restore(); }
+    c.strokeStyle='rgba(255,255,255,.72)';c.lineWidth=1.1;
+    for(let k=-3;k<=3;k++){ c.beginPath();c.moveTo(0,-15);
+      c.quadraticCurveTo(k*2.2,-8,k*3.6,3);c.stroke(); }
+    c.restore();
+    c.strokeStyle='rgba(235,250,253,.95)';c.lineWidth=1.7;
+    c.beginPath();c.moveTo(-15,4);
+    for(let k=4;k>=-4;k--)c.quadraticCurveTo(k*3.4-1.7,7.4,(k-1)*3.4,4);
+    c.stroke();
+    c.fillStyle='rgba(255,255,255,.92)';
+    c.beginPath();c.ellipse(-6.2,-10,3.8,1.9,-0.5,0,7);c.fill();
+    c.restore();
+    // 顔
+    c.fillStyle='#17324a';
+    c.beginPath();c.arc(4.6,-2.2,1.65,0,7);c.fill();
+    c.beginPath();c.arc(-2.8,-2.2,1.35,0,7);c.fill();
+    c.fillStyle='#fff';
+    c.beginPath();c.arc(5.1,-2.8,0.55,0,7);c.fill();
+    c.beginPath();c.arc(-2.4,-2.7,0.45,0,7);c.fill();
+    c.strokeStyle='#17324a';c.lineWidth=1.25;
+    c.beginPath();c.arc(1.2,0.4,2.1,0.25,Math.PI-0.7);c.stroke();
+    c.fillStyle='rgba(255,130,165,.62)';
+    c.beginPath();c.ellipse(8.4,0.6,2.6,1.5,0,0,7);c.fill();
+    c.beginPath();c.ellipse(-6.2,0.6,2.2,1.3,0,0,7);c.fill();
+    // ハイビスカス
+    c.save();c.translate(10.5,-12.5);c.rotate(0.45+Math.sin(T*2.2)*0.12);
+    c.fillStyle='#ff5d8a';
+    for(let k=0;k<5;k++){ const a=k*Math.PI*2/5-Math.PI/2;
+      c.beginPath();c.ellipse(Math.cos(a)*3.1,Math.sin(a)*3.1,3.4,2.3,a,0,7);c.fill(); }
+    c.fillStyle='#ffd23d';c.beginPath();c.arc(0,0,1.45,0,7);c.fill();c.restore();
+    // 泡
+    for(let i=0;i<4;i++){ const ph=((T*0.42)+i/4)%1;
+      c.globalAlpha=Math.sin(ph*Math.PI)*0.8;c.strokeStyle='rgba(220,246,252,.95)';c.lineWidth=1.15;
+      c.beginPath();c.arc(-13+i*3.5+Math.sin(T*2.4+i*2)*2,16-ph*34,1.5+(i%2)*0.9,0,7);c.stroke(); }
+    c.globalAlpha=1;
+  }else if(id==='sakura_bird'){
+    const flap=Math.sin(T*11)*0.75;
+    // 尾羽
+    c.fillStyle='#d96f96';
+    for(const a of [-0.42,-0.14,0.14]){ c.save();c.translate(-10,3);c.rotate(a+Math.sin(T*5)*0.06);
+      c.beginPath();c.ellipse(-7,0,8,2.7,0,0,7);c.fill();c.restore(); }
+    // 体
+    const bg=c.createRadialGradient(-3,-6,2,0,0,17);
+    bg.addColorStop(0,'#fff0f5');bg.addColorStop(0.55,'#f7bfd2');bg.addColorStop(1,'#df8fb0');
+    c.fillStyle=bg;c.beginPath();c.ellipse(0,0,13.5,10.5,-0.12,0,7);c.fill();
+    c.fillStyle='rgba(255,255,255,.88)';c.beginPath();c.ellipse(3.5,3.6,7.5,5.6,-0.2,0,7);c.fill();
+    // 翼（羽ばたき）
+    c.save();c.translate(-2,-1);c.rotate(-0.55-flap);
+    c.fillStyle='#e58cae';c.beginPath();c.ellipse(-6,2,9,4.2,0.45,0,7);c.fill();
+    c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(-7,0.4,6,2.2,0.45,0,7);c.fill();c.restore();
+    // 頭の羽と顔
+    c.strokeStyle='#d96f96';c.lineWidth=2.2;
+    for(const a of [-0.5,-0.12,0.28]){ c.beginPath();c.moveTo(5,-9);
+      c.quadraticCurveTo(5+Math.sin(a)*6,-15,8+Math.sin(a)*8,-17+Math.abs(a)*4);c.stroke(); }
+    c.fillStyle='#17324a';c.beginPath();c.arc(7.6,-3.4,1.75,0,7);c.fill();
+    c.fillStyle='#fff';c.beginPath();c.arc(8.2,-4,0.58,0,7);c.fill();
+    c.fillStyle='#f2a541';c.beginPath();c.moveTo(11.8,-3.2);c.lineTo(17.5,-1.3);c.lineTo(11.6,0.6);c.closePath();c.fill();
+    c.fillStyle='rgba(255,120,160,.58)';c.beginPath();c.ellipse(9.8,0.6,2.7,1.5,0,0,7);c.fill();
+    // 花びら
+    for(let i=0;i<3;i++){ const ph=((T*0.36)+i/3)%1;
+      c.save();c.translate(-14+ph*24,12-ph*22);c.rotate(T*2.4+i*2.1);
+      c.globalAlpha=Math.sin(ph*Math.PI)*0.85;c.fillStyle=i%2?'#f3b8cf':'#f9dce8';
+      c.beginPath();c.ellipse(0,0,3.6,2.1,0,0,7);c.fill();c.restore(); }
+    c.globalAlpha=1;
+  }else if(id==='black_cat'){
+    const wag=Math.sin(T*4.2)*0.28;
+    // しっぽ
+    c.strokeStyle='#23202b';c.lineWidth=4.6;
+    c.beginPath();c.moveTo(-10,5);c.bezierCurveTo(-19,2,-20,-8,-14+Math.sin(T*4.2)*3,-14);c.stroke();
+    c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1.4;
+    c.beginPath();c.moveTo(-11,3);c.bezierCurveTo(-18,0,-19,-7,-14+Math.sin(T*4.2)*3,-12);c.stroke();
+    // 体と足
+    const cg=c.createRadialGradient(-3,-6,2,0,0,17);
+    cg.addColorStop(0,'#4a4458');cg.addColorStop(0.6,'#2c2838');cg.addColorStop(1,'#17141f');
+    c.fillStyle=cg;c.beginPath();c.ellipse(-1,1,12.5,9.5,-0.08,0,7);c.fill();
+    c.fillStyle='#23202b';
+    for(const dx of [-7,4]){ c.beginPath();c.ellipse(dx,10+Math.sin(T*6+dx)*1.2,4.6,2.7,0,0,7);c.fill(); }
+    // 頭・耳
+    c.fillStyle=cg;c.beginPath();c.arc(7,-5,9.2,0,7);c.fill();
+    for(const [ex,rot] of [[1.5,-0.32],[11.5,0.30]]){
+      c.save();c.translate(ex,-12);c.rotate(rot);
+      c.fillStyle='#23202b';c.beginPath();c.moveTo(-4,3);c.lineTo(0,-6);c.lineTo(4.4,3);c.closePath();c.fill();
+      c.fillStyle='#e58cae';c.beginPath();c.moveTo(-2.1,1.8);c.lineTo(0,-3.4);c.lineTo(2.3,1.8);c.closePath();c.fill();c.restore(); }
+    // 顔
+    c.fillStyle='#ffd23d';
+    c.beginPath();c.ellipse(10.6,-6,2.0,2.7,0,0,7);c.fill();
+    c.beginPath();c.ellipse(4.2,-6,1.7,2.4,0,0,7);c.fill();
+    c.fillStyle='#17141f';
+    c.beginPath();c.ellipse(10.9,-6,0.75,2.0,0,0,7);c.fill();
+    c.beginPath();c.ellipse(4.5,-6,0.65,1.8,0,0,7);c.fill();
+    c.fillStyle='#e58cae';c.beginPath();c.ellipse(8.2,-1.6,1.35,0.95,0,0,7);c.fill();
+    c.strokeStyle='rgba(255,255,255,.72)';c.lineWidth=1.05;
+    for(const dy of [-1.6,0.4]){ c.beginPath();c.moveTo(11,dy);c.lineTo(17,dy-0.8);c.stroke();
+      c.beginPath();c.moveTo(3.6,dy);c.lineTo(-2.4,dy-0.6);c.stroke(); }
+    // 首輪と鈴
+    c.strokeStyle='#c73e2e';c.lineWidth=3;c.beginPath();c.arc(6.4,-1.4,7.4,0.35,Math.PI-0.55);c.stroke();
+    c.fillStyle='#ffd23d';c.beginPath();c.arc(7.6,5.4+Math.sin(T*6)*0.7,2.7,0,7);c.fill();
+    c.fillStyle='#8a5d08';c.beginPath();c.arc(7.6,6.2+Math.sin(T*6)*0.7,0.8,0,7);c.fill();
+  }else if(id==='fox_cub'){
+    const wag=Math.sin(T*3.8)*0.18;
+    // 大きなしっぽ
+    c.save();c.translate(-10,3);c.rotate(-0.35+wag);
+    const tg=c.createLinearGradient(-18,0,4,0);
+    tg.addColorStop(0,'#fff3e2');tg.addColorStop(0.38,'#f2a65a');tg.addColorStop(1,'#d96f32');
+    c.fillStyle=tg;c.beginPath();c.ellipse(-8,0,13,6.4,0.25,0,7);c.fill();c.restore();
+    // 体と足
+    const fg=c.createRadialGradient(-3,-6,2,0,0,17);
+    fg.addColorStop(0,'#ffc98a');fg.addColorStop(0.58,'#ef9250');fg.addColorStop(1,'#c95f2e');
+    c.fillStyle=fg;c.beginPath();c.ellipse(-1,1,12.5,9.3,-0.06,0,7);c.fill();
+    c.fillStyle='#fff3e2';c.beginPath();c.ellipse(3.8,4.2,7.2,5.2,-0.15,0,7);c.fill();
+    c.fillStyle='#8a4a2a';
+    for(const dx of [-7,4]){ c.beginPath();c.ellipse(dx,10+Math.sin(T*6+dx)*1.2,4.4,2.6,0,0,7);c.fill(); }
+    // 頭・耳
+    c.fillStyle=fg;c.beginPath();c.arc(7,-5,9.4,0,7);c.fill();
+    for(const [ex,rot] of [[1.2,-0.34],[11.8,0.32]]){
+      c.save();c.translate(ex,-12.4);c.rotate(rot);
+      c.fillStyle='#d96f32';c.beginPath();c.moveTo(-4.2,3);c.lineTo(0,-7);c.lineTo(4.6,3);c.closePath();c.fill();
+      c.fillStyle='#5e3423';c.beginPath();c.moveTo(-2,1.6);c.lineTo(0,-4.6);c.lineTo(2.2,1.6);c.closePath();c.fill();c.restore(); }
+    c.fillStyle='#fff3e2';
+    c.beginPath();c.ellipse(10.8,-1.2,5.4,4.1,-0.12,0,7);c.fill();
+    c.fillStyle='#2b1c16';c.beginPath();c.ellipse(15.2,-2.4,1.7,1.25,0,0,7);c.fill();
+    c.fillStyle='#2b1c16';
+    c.beginPath();c.arc(9.8,-6.4,1.65,0,7);c.fill();
+    c.beginPath();c.arc(3.8,-6.4,1.4,0,7);c.fill();
+    c.fillStyle='#fff';
+    c.beginPath();c.arc(10.3,-7,0.55,0,7);c.fill();
+    c.beginPath();c.arc(4.2,-6.9,0.45,0,7);c.fill();
+    c.fillStyle='rgba(255,130,120,.55)';c.beginPath();c.ellipse(7.2,-2.2,2.5,1.4,0,0,7);c.fill();
+    // 葉っぱ
+    c.save();c.translate(3,-15.5);c.rotate(-0.5+Math.sin(T*2.6)*0.14);
+    c.fillStyle='#4fae62';c.beginPath();c.ellipse(0,0,5.2,2.5,0.5,0,7);c.fill();
+    c.strokeStyle='#2e6b3e';c.lineWidth=1.1;c.beginPath();c.moveTo(-4,1.6);c.lineTo(4,-1.6);c.stroke();c.restore();
+  }
+  c.restore();
+}
 function drawFighter(f){
   if(!f.alive)return;
   const cx=f.x+f.w/2, cy=f.y+f.h/2;
@@ -14477,6 +14815,11 @@ function drawFighter(f){
     }
     ctx.restore();ctx.globalAlpha=1;
   }
+  // ペットは体の後ろ上をふわふわ付いてくる（判定なし）。速度で少し遅れて見せる
+  if(f.skinPet&&f.skinPet!=='none'){
+    const petX=cx-f.face*44-f.vx*0.045, petY=cy-38+Math.sin(timeMs/330+(f.face>0?0:2.1))*4-f.vy*0.028;
+    ctx.save();ctx.translate(petX,petY);drawPet(ctx,f.skinPet,timeMs/1000,f.face);ctx.restore();
+  }
   ctx.save();ctx.translate(cx,cy);
   if(mode==='spectate'&&streamMode){ ctx.translate(0,-5);ctx.scale(1.20,1.20); } // 配信用だけ大きく（判定不変）
   if(f.skinAura&&f.skinAura!=='none'){ ctx.save();ctx.scale(0.82,0.82);drawAura(ctx,f.skinAura,timeMs/1000);ctx.restore(); } // 大会オーラ（体の後ろ）
@@ -14493,7 +14836,7 @@ function drawFighter(f){
   const charSkin=skinItem('char',f.skinChar);
   const bodyColor=charSkin.color||f.color, bodyDark=charSkin.dark||f.dark;
   const pose=animePose(f); // キャラと武器で同じ動きを共有して手元からずれないようにする
-  if(charSkin.img==='img_jellyfish'){
+  if(charSkin.img==='img_jellyfish'&&f.jellyfishAura!==false){
     // クラゲ少女 HQ: 体の後ろに半透明の傘・触手・泡を置き、暗い背景でも輪郭が読めるようにする
     ctx.save();ctx.lineCap='round';
     const pulse=1+Math.sin(timeMs/430)*0.035;
@@ -15819,6 +16162,8 @@ document.getElementById('lockerActionBtn').addEventListener('pointerdown',e=>{
 });
 document.getElementById('tournamentAuraBtn').addEventListener('pointerdown',e=>{ e.preventDefault();toggleTournamentAura(); });
 document.getElementById('lobbyTournamentAuraBtn').addEventListener('pointerdown',e=>{ e.preventDefault();toggleTournamentAura(); });
+document.getElementById('jellyfishAuraBtn').addEventListener('pointerdown',e=>{ e.preventDefault();toggleJellyfishAura(); });
+document.getElementById('lobbyJellyfishAuraBtn').addEventListener('pointerdown',e=>{ e.preventDefault();toggleJellyfishAura(); });
 bindTitleTap('settingsCloseBtn',()=>closeSettings());
 bindTitleTap('lobbyLangBtn',()=>openSettings());
 document.getElementById('bgmVolumeRange').addEventListener('input',e=>setVolume('bgm',Number(e.target.value)));
@@ -15934,7 +16279,7 @@ const SET_PACKS=[
  {id:'wa',label:'和風一式',price:1000,items:{char:'img_kon',weapon:'kon_wa_pistol',bullet:'sakura',trail:'sakura',kill:'sakura',bg:'sakura_tree'}},
  {id:'newyear',label:'Happy New Year一式',price:1000,items:{char:'newyear',weapon:'newyear_hagoita',bullet:'daruma',trail:'newyear',kill:'newyear',bg:'newyear'}},
  {id:'aurora_post',label:'オーロラ郵便一式',price:null,notForSale:true,badge:'バトルパス限定',items:{char:'img_aurora',weapon:'aurora_post',bullet:'aurora_post',trail:'aurora_post',kill:'aurora_post',bg:'aurora_post'}},
- {id:'jellyfish',label:'クラゲ少女一式',price:null,notForSale:true,badge:'テスター限定',items:{char:'img_jellyfish',weapon:'jellyfish_coral',bullet:'bubble',trail:'jellyfish',kill:'jellyfish',bg:'jellyfish'}},
+ {id:'jellyfish',label:'クラゲ少女一式',price:null,notForSale:true,badge:'テスター限定',items:{char:'img_jellyfish',weapon:'jellyfish_coral',bullet:'bubble',trail:'jellyfish',kill:'jellyfish',bg:'jellyfish',pet:'mini_jellyfish'}},
 ];
 let lockerSelectedPack=null;
 function setPackById(id){ return SET_PACKS.find(p=>p.id===id)||SET_PACKS[0]; }
@@ -16224,7 +16569,7 @@ function drawPreviewChar(c,x,y,scale,combo){
   const previewAura=effectiveAuraForCombo(combo);
   if(previewAura!=='none'){ c.save();c.scale(0.62,0.62);drawAura(c,previewAura,performance.now()/1000);c.restore(); }
   const previewPose=idleAnimePose(performance.now()/1000);
-  if(cs.img==='img_jellyfish'){
+  if(cs.img==='img_jellyfish'&&(combo.jellyfishAura!==undefined?combo.jellyfishAura!==false:jellyfishAuraOn())){
     // ロッカー／ロビーでも対戦中と同じクラゲの傘と泡を出す
     c.save();c.lineCap='round';
     const tt=performance.now()/1000,pulse=1+Math.sin(tt*2.3)*0.035;
@@ -16300,6 +16645,10 @@ function drawPreviewChar(c,x,y,scale,combo){
   }
   if(!cs.img&&!combo.hideWeapon){
     drawHeldWeaponWithHand(c,cs,ws,cs.dark||'#0d6e96',previewPose,cs.anime?9:8,cs.anime?3:0,1.12,cs.color,cs.dark);
+  }
+  if(combo.pet&&combo.pet!=='none'&&!combo.hidePet){
+    c.save();c.translate(-40,-42+Math.sin(performance.now()/330)*2.2);
+    drawPet(c,combo.pet,performance.now()/1000,1);c.restore();
   }
   c.restore();
 }
@@ -16634,6 +16983,37 @@ function drawBgPreviewDecor(c,w,h,id,th){
       c.fillStyle='#ffd23d';c.beginPath();c.arc(0,0,3.2,0,7);c.fill();c.restore(); }
     phibiscus(w*0.08,h*0.16,u/330,0.4);
     phibiscus(w*0.93,h*0.13,u/360,-0.5);
+    // 太陽の道と虹の屈折、砂のコースティクス、遠くのウミガメ（対戦背景と同じ景色）
+    const sunPath=c.createLinearGradient(w*0.36,0,w*0.64,h);
+    sunPath.addColorStop(0,'rgba(255,246,200,.34)');sunPath.addColorStop(1,'rgba(255,236,170,0)');
+    c.fillStyle=sunPath;c.beginPath();
+    c.moveTo(w*0.42,0);c.lineTo(w*0.58,0);c.lineTo(w*0.72,h);c.lineTo(w*0.28,h);c.closePath();c.fill();
+    c.save();c.lineCap='round';
+    for(let i=0;i<42;i++){
+      const yy=R(i+61000)*h,spread=w*(0.10+yy/h*0.22);
+      const x=w*0.5+(R(i+61400)-0.5)*spread*2,len=w*(0.03+R(i+61800)*0.07);
+      c.globalAlpha=0.12+R(i+62200)*0.32;c.strokeStyle=i%6?'#ffffff':'#ffe9a8';c.lineWidth=1.4;
+      c.beginPath();c.moveTo(x-len/2,yy);c.quadraticCurveTo(x,yy-3,x+len/2,yy);c.stroke();
+    }
+    const rainbowCols=['rgba(255,130,150,','rgba(255,190,110,','rgba(255,240,160,','rgba(150,235,190,','rgba(130,210,245,','rgba(190,170,245,'];
+    rainbowCols.forEach((col,i)=>{
+      c.globalAlpha=0.13;c.strokeStyle=col+'1)';c.lineWidth=Math.max(3,u*0.035);
+      c.beginPath();c.arc(w*0.5,h*1.12,w*0.52-i*u*0.035,Math.PI*1.16,Math.PI*1.84);c.stroke();
+    });
+    for(let i=0;i<52;i++){
+      const x=R(i+71000)*w,y=h*0.84+R(i+71400)*h*0.14,r=w*(0.03+R(i+71800)*0.06);
+      c.globalAlpha=0.08+R(i+72200)*0.16;c.strokeStyle=i%5?'#ffffff':'#ffe9a8';c.lineWidth=1.3;
+      c.beginPath();c.ellipse(x,y,r,r*0.30,0,Math.PI*0.08,Math.PI*0.92);c.stroke();
+    }
+    c.restore();
+    (function pturtle(x,y,sc,alpha,dir){
+      c.save();c.translate(x,y);c.scale(dir*sc,sc);c.globalAlpha=alpha;c.fillStyle='#14586f';
+      c.beginPath();c.ellipse(0,0,54,20,-0.08,0,7);c.fill();
+      c.beginPath();c.arc(58,-4,10,0,7);c.fill();
+      for(const [fx,fy,rot] of [[34,14,0.7],[-36,14,-0.7],[28,-14,-0.5],[-30,-13,0.5]]){
+        c.save();c.translate(fx,fy);c.rotate(rot);
+        c.beginPath();c.ellipse(10,0,20,6.5,0,0,7);c.fill();c.restore(); }
+      c.restore(); })(w*0.70,h*0.32,u/430,0.30,-1);
     const vig=c.createRadialGradient(w/2,h*0.45,u*0.3,w/2,h*0.5,w*0.8);
     vig.addColorStop(0,'rgba(8,60,80,0)');vig.addColorStop(1,'rgba(8,60,80,.22)');
     c.fillStyle=vig;c.fillRect(0,0,w,h);
@@ -16850,7 +17230,7 @@ function drawLockerPreview(){
   }
   const coinsEl=document.getElementById('lockerCoins');
   if(coinsEl)coinsEl.textContent=coinsLabel();
-  syncTournamentAuraUi();
+  syncTournamentAuraUi();syncJellyfishAuraUi();
 }
 function drawSkinCard(cv2,cat,item){
   const c=setupPreviewCanvas(cv2,176,112);
@@ -16891,6 +17271,14 @@ function drawSkinCard(cv2,cat,item){
         face:1,slide:false,crouch:false,age01:1-t});}
     drawMotionTrailShape(c,item.id,mpts,{x:126,y:footY},'#7d9db5',1.15);
     drawPreviewChar(c,132,112/2+4,1.0,combo);
+  }else if(cat==='pet'){
+    if(item.id==='none'){
+      c.fillStyle='rgba(255,255,255,.72)';c.font='bold 17px sans-serif';c.textAlign='center';
+      c.fillText('ペットなし',88,60);
+    }else{
+      drawPreviewChar(c,52,72,0.82,Object.assign({},combo,{hidePet:true}));
+      c.save();c.translate(122,50);c.scale(1.55,1.55);drawPet(c,item.id,performance.now()/1000,1);c.restore();
+    }
   }else if(cat==='bullet'){
     drawTrailShape(c,18,112/2+16,176-40,112/2-14,combo.trail||'standard',2,'#7d9db5',7);
     drawBulletShape(c,176-30,112/2-16,item.id,-0.17,2,15,'#7d9db5');
@@ -17088,7 +17476,7 @@ function refreshLobby(){
   if(bpSub)bpSub.textContent=bpUnlocked()?('バトルパスLv'+bpLevel()+'／最大'+BP_MAX_LEVEL+'・一式「オーロラ郵便」'):'未解放（準備中）';
   const coinsEl=document.getElementById('lobbyCoins');
   if(coinsEl)coinsEl.textContent=coinsLabel();
-  const rows=[['キャラ','char'],['武器','weapon'],['玉','bullet'],['弾道','trail'],['キル','kill'],['背景','bg']];
+  const rows=[['キャラ','char'],['武器','weapon'],['玉','bullet'],['弾道','trail'],['キル','kill'],['背景','bg'],['ペット','pet']];
   const list=document.getElementById('lobbyEquipList');
   if(list)list.innerHTML=rows.map(([label,cat])=>{
     const item=skinItem(cat,settings.skins[cat]);
@@ -17101,7 +17489,7 @@ function refreshLobby(){
     nameEl.textContent=cs.label+' ＋ '+ws.label;
   }
   syncCpuLevelUi();
-  syncTournamentAuraUi();
+  syncTournamentAuraUi();syncJellyfishAuraUi();
   drawLobbyPreview();
 }
 // 初回フロー（2026-12-27 本人指示「アカウンとなしでもできるようにしよう」「未ログインのみゲストにして」）
@@ -17288,7 +17676,7 @@ window.OneHitArena={
     dopaModeState:()=>({on:!!settings.dopaMode,flashMul:fxVal(1,0.52),shakeMul:fxVal(1,0.52),zoomMul:fxVal(0.05,0.026),ringAlpha:fxVal(0.95,0.60),lineCount:fxVal(28,16)}),
     devMode:()=>accountDev,accountState:()=>({name:accountName,dev:accountDev}),onboardingState:()=>({active:onboardingActive,step:onboardingStep,preregDone:onboardingPreregDone(),stream:onboardingIsStream()}),bpUnlocked:()=>bpUnlocked(),
     testerState:()=>({jellyfishOwned:Object.entries(TESTER_JELLYFISH_ITEMS).every(([cat,id])=>settings.ownedSkins[cat].includes(id))}),preregState:()=>({done:preregDone(),santaOwned:Object.entries(PREREG_SANTA_ITEMS).every(([cat,id])=>settings.ownedSkins[cat].includes(id))}),
-    skinState:()=>({coins:settings.coins,coinsInfinite:coinsInfinite(),devMode:accountDev,noAds:settings.noAds,rewardedBusy,matchRewardClaimed,skins:Object.assign({},settings.skins),owned:JSON.parse(JSON.stringify(settings.ownedSkins)),lockerOpen,lockerTab,p1:{char:p1.skinChar,weapon:p1.skinWeapon,trail:p1.skinTrail,bullet:p1.skinBullet,aura:p1.skinAura,motion:p1.skinMotion,foot:p1.skinFoot,kill:p1.skinKill,bg:p1.skinBg},p2:{char:p2.skinChar,weapon:p2.skinWeapon,trail:p2.skinTrail,bullet:p2.skinBullet,aura:p2.skinAura,motion:p2.skinMotion,foot:p2.skinFoot,kill:p2.skinKill,bg:p2.skinBg}}),
+    skinState:()=>({coins:settings.coins,coinsInfinite:coinsInfinite(),devMode:accountDev,noAds:settings.noAds,rewardedBusy,matchRewardClaimed,skins:Object.assign({},settings.skins),owned:JSON.parse(JSON.stringify(settings.ownedSkins)),lockerOpen,lockerTab,jellyfishAuraOn:jellyfishAuraOn(),p1:{char:p1.skinChar,weapon:p1.skinWeapon,trail:p1.skinTrail,bullet:p1.skinBullet,aura:p1.skinAura,motion:p1.skinMotion,foot:p1.skinFoot,kill:p1.skinKill,bg:p1.skinBg,pet:p1.skinPet,jellyfishAura:p1.jellyfishAura},p2:{char:p2.skinChar,weapon:p2.skinWeapon,trail:p2.skinTrail,bullet:p2.skinBullet,aura:p2.skinAura,motion:p2.skinMotion,foot:p2.skinFoot,kill:p2.skinKill,bg:p2.skinBg,pet:p2.skinPet,jellyfishAura:p2.jellyfishAura}}),
     practiceDelayState:()=>({delayMs:settings.practiceDelayMs,options:PRACTICE_DELAY_OPTIONS.slice(),queue:practiceDelayQueue.length,clock:+practiceDelayClock.toFixed(3),delayedInput:Object.assign({},practiceDelayedInput)}),
     stickSensitivityState:()=>({value:settings.stickSensitivity,factor:+stickSensFactor().toFixed(3),
       deadzone:STICK_DEADZONE,aimThreshold:+aimStickThreshold().toFixed(3),
