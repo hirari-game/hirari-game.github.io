@@ -949,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-summer</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-summer-sound</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1295,7 +1295,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-jellyfish-summer';
+const BUILD_VERSION='v2026.12.30-jellyfish-summer-sound';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -5993,6 +5993,62 @@ function sfxShrimpCrackle(delay,dur,vol){ // テッポウエビのパチパチ: 
   src.connect(fl);fl.connect(g);g.connect(sfxOut());
   src.start(t0);src.stop(t0+d+0.3);
 }
+function sfxCicada(delay,vol,dur){ // 蝉しぐれ: 高い帯域のノイズを速く脈打たせ、ゆっくりうねらせる
+  if(!audioCtx)return; const t0=audioCtx.currentTime+(delay||0),d=dur||3.3;
+  for(const [fc,amHz,g] of [[4200,55,0.50],[5100,73,0.42],[6300,91,0.34],[7600,118,0.22]]){
+    const src=audioCtx.createBufferSource();src.buffer=getNoiseBuffer();src.loop=true;
+    src.playbackRate.value=1.4+Math.random()*0.6;
+    const fl=audioCtx.createBiquadFilter();fl.type='bandpass';fl.frequency.value=fc;fl.Q.value=2.2;
+    const am=audioCtx.createGain(); am.gain.value=0.55;
+    const lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();
+    lfo.type='sine';lfo.frequency.value=amHz;lg.gain.value=0.45;
+    lfo.connect(lg);lg.connect(am.gain);
+    const env=audioCtx.createGain();
+    env.gain.setValueAtTime(0.0001,t0);
+    env.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol*g),t0+d*0.35);
+    env.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+    src.connect(fl);fl.connect(am);am.connect(env);env.connect(sfxOut());
+    src.start(t0);src.stop(t0+d+0.05);lfo.start(t0);lfo.stop(t0+d+0.05);
+  }
+}
+function sfxFurin(delay,vol){ // 風鈴: 五音階のガラスのチリン＋短冊のはためき
+  const fq=[1567.98,1760.00,1975.53,2349.32,2637.02][Math.floor(Math.random()*5)];
+  sfxGlass(fq,delay||0,vol,1.1);
+  for(let i=0;i<3;i++)sfxNoise(0.02,vol*0.10,'bandpass',2600,1800,(delay||0)+0.05+i*0.09+Math.random()*0.05);
+}
+function sfxRamune(delay,vol){ // ラムネ: ビー玉のコロン＋炭酸のシュワッ
+  sfxTone('sine',2900,2700,0.07,vol*0.55,delay||0);
+  sfxTone('sine',4300,3900,0.05,vol*0.32,delay||0);
+  sfxNoise(0.50,vol*0.85,'highpass',4500,7000,(delay||0)+0.01);
+  for(let i=0;i<10;i++)sfxPop(1400+Math.random()*1800,2600+Math.random()*2200,(delay||0)+0.03+i*0.035+Math.random()*0.02,vol*0.10);
+}
+function sfxUkulele(freqs,delay,vol){ // ウクレレ: ナイロン弦を順に弾く明るいストラム
+  freqs.forEach((fq,i)=>{
+    const at=(delay||0)+i*0.016;
+    sfxTone('triangle',fq,fq*0.998,0.55,vol,at);
+    sfxTone('sine',fq*2,fq*2,0.30,vol*0.42,at);
+    sfxTone('sine',fq*3,fq*3,0.16,vol*0.16,at);
+    sfxNoise(0.012,vol*0.20,'bandpass',3200,2400,at); // ピック
+  });
+}
+function sfxTaiko(delay,vol,fq){ // 祭り太鼓: 膜のドン＋皮のスラップ
+  const f=fq||82;
+  sfxTone('sine',f*1.7,f,0.55,vol,delay||0);
+  sfxTone('sine',f*3.4,f*1.98,0.22,vol*0.42,delay||0);
+  sfxNoise(0.05,vol*0.30,'bandpass',1500,900,delay||0);
+}
+function sfxHanabi(delay,vol){ // 遠くの花火: 低いドーン＋火花のパチパチ雨
+  sfxSub(120,48,0.70,vol,delay||0);
+  sfxNoise(0.55,vol*0.45,'lowpass',480,220,delay||0);
+  let at=(delay||0)+0.18;
+  while(at<(delay||0)+1.15){ at+=0.015+Math.random()*0.07;
+    sfxNoise(0.012,vol*(0.15+Math.random()*0.45),'highpass',4200,6000,at); }
+}
+function sfxGull(delay,vol){ // 遠くのカモメ: 下がる鳴き声
+  sfxTone('sine',1450,880,0.55,vol,delay||0);
+  sfxTone('sine',2900,1760,0.50,vol*0.40,delay||0);
+  sfxTone('sine',4350,2640,0.42,vol*0.14,delay||0);
+}
 function sfxTheremin(f0,f1,delay,vol,dur){ // テルミン／宇宙のうなり: 滑るサイン＋ビブラート
   if(!audioCtx)return; const t0=audioCtx.currentTime+(delay||0),d=dur||0.7;
   const o=audioCtx.createOscillator(),g=audioCtx.createGain();
@@ -6324,7 +6380,7 @@ function playSfx(name,opt){
         // 合成フォールバックはxmas係数3.27→1.80、実楽器サンプルは下のバスゲインで同じ0.55倍。
         // 旋律（We Wish You a Merry Christmasの自前編曲）と他のキル音は変えない。
         const KILL_NORM={none:2.94,explosion:1.91,confetti:3.21,heart:3.94,sakura:2.30,lightning:2.30,
-          rainbow:3.99,galaxy:2.01,void:2.08,divine:1.60,xmas:1.80,aurora_post:2.05,newyear:2.90,jellyfish:2.10};
+          rainbow:3.99,galaxy:2.01,void:2.08,divine:1.60,xmas:1.80,aurora_post:2.05,newyear:2.90,jellyfish:1.85};
         if(killBus){ try{ const kb=killBus,t=audioCtx.currentTime;
           kb.gain.cancelScheduledValues(t);
           kb.gain.setValueAtTime(Math.max(0.0001,kb.gain.value),t);
@@ -6466,7 +6522,7 @@ function playSfx(name,opt){
           sfxShoko(0.46,0.058); sfxShoko(1.34,0.048); sfxShoko(1.92,0.066);
           sfxHyoshigi(2.08,0.095);
           sfxSub(146.83,36.71,0.55,0.105,1.78);
-        }else if(kid==='jellyfish'){ // 泡バースト: サンゴ礁（波・エビのパチパチ・サンゴのザクザク・泡の流れ）の中で鳴るスティールパン
+        }else if(kid==='jellyfish'){ // 夏泡バースト: サンゴ礁のスティールパン＋夏感満載（蝉・風鈴・ラムネ・ウクレレ・祭り太鼓・花火・カモメ）
           sfxKillCore({crack:2600,body:196,weight:0.9,grit:0.3,mat:'soft'});
           // サンゴ礁のベッド: 波のうねり2つ＋テッポウエビのパチパチ＋サンゴをかじるザクザク
           sfxReefWave(0.00,0.075,2.9); sfxReefWave(1.55,0.045,1.55);
@@ -6495,6 +6551,18 @@ function playSfx(name,opt){
             sfxPop(f0,f0*(1.7+Math.random()*0.6),at,0.016+Math.random()*0.020);
           }
           sfxPop(1250,2600,1.435,0.050);
+          // 夏感満載: 蝉しぐれ＋風鈴のそよ風＋ラムネ＋ウクレレ＋祭り太鼓＋遠くの花火とカモメ
+          sfxCicada(0.05,0.030,3.3);
+          [0.30,1.05,1.85,2.55].forEach(gt=>{ const n=1+Math.floor(Math.random()*2);
+            for(let i=0;i<n;i++)sfxFurin(gt+Math.random()*0.38,0.045+Math.random()*0.030); });
+          sfxRamune(0.012,0.055); // キルの瞬間＝ラムネを開ける
+          sfxUkulele([523.25,659.25,783.99,1046.50],0.255,0.040);
+          sfxUkulele([587.33,739.99,880.00,1174.66],0.765,0.036);
+          sfxUkulele([523.25,659.25,783.99,1046.50,1318.51],1.415,0.046);
+          sfxTaiko(0.00,0.085,82); sfxTaiko(0.79,0.058,98);
+          sfxTaiko(1.43,0.105,82); sfxTaiko(1.58,0.052,110);
+          sfxGull(1.95,0.016);
+          sfxHanabi(2.05,0.060); // 余韻は遠くの花火
         }else if(kid==='divine'){ // 神罰 LEGEND: 鐘ボンク＋弦楽/金管3打＋合唱（Roblox編・特別枠で少し長め）
           sfxKillCore({crack:2200,body:123,weight:1.2,grit:0.45,mat:'holy'});
           sfxBonk(0.01,0.13,262);
