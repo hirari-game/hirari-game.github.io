@@ -949,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-hand-fix2</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-hand-fix3</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1297,7 +1297,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-jellyfish-hand-fix2';
+const BUILD_VERSION='v2026.12.30-jellyfish-hand-fix3';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -4075,8 +4075,13 @@ function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   c.save();c.shadowColor='rgba(8,6,20,.40)';
   c.shadowBlur=3*(r.size/74);c.shadowOffsetX=1.1*(r.size/74);c.shadowOffsetY=1.8*(r.size/74);
   // 手位置データは指先基準のため、グリップ中心を拳中心（左へ0.038・上へ0.008）へ合わせる
+  // クラゲ少女は両腕が水平に伸びた絵で、ライフルのストック後半が袖と
+  // 同じ紺色で腕に埋まって見えた（2026-12-30 本人指摘「銃が腕にうまってる」）。
+  // 銃全体を前へ出し少し上げ、ストック後端を肩ではなく袖口付近に置く。
+  const jellyFwd=charSkin.img==='img_jellyfish'?r.size*0.088:0;
+  const jellyUp=charSkin.img==='img_jellyfish'?-r.size*0.034:0;
   drawAnimatedWeapon(c,weaponSkin,charSkin.dark||'#0d6e96',p,
-    hand.x-r.size*0.038-grip[0]*wsc+((charSkin.img==='img_silver'?4:(charSkin.img==='img_magical'||charSkin.img==='img_aurora')?2:0)*(r.size/74)),hand.y-r.size*0.008-grip[1]*wsc,scaleMul); // 拳が体に近い2体だけ銃身後端が顔に被らないよう前へ
+    hand.x-r.size*0.038-grip[0]*wsc+jellyFwd+((charSkin.img==='img_silver'?4:(charSkin.img==='img_magical'||charSkin.img==='img_aurora')?2:0)*(r.size/74)),hand.y-r.size*0.008-grip[1]*wsc+jellyUp,scaleMul); // 拳が体に近い2体だけ銃身後端が顔に被らないよう前へ
   c.restore();
   // 手のパーツだけを分けて武器の前面に出す（拳がグリップを握る形）
   drawAnimeIllust(c,charSkin,0,p,r,'hand');
