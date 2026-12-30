@@ -949,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-hand-fix3</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-trigger-hand</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1297,7 +1297,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-jellyfish-hand-fix3';
+const BUILD_VERSION='v2026.12.30-jellyfish-trigger-hand';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -4049,7 +4049,7 @@ function weaponGripPoint(skin){
     const g={star_ribbon:[-3.8,10.2],moon_witch:[0.6,8.4],melody_mic:[2,8.4],
       hero_star:[-1.4,12],sailor_star:[2,8.4],miko_bell:[2,8.4],cat_paw:[3.4,9],
       ninja_scroll:[2,9],ruby_flint:[-0.3, 8.5],rei_revolver:[0.5, 7.8],
-      sora_raygun:[3.0, 12.2],kon_wa_pistol:[0.1, 8.0],xmas_snowman:[6.4,5.1] /*トリガーの位置（絵の約34%・51%）に手を合わせる。本人指示2026-12-30。旧[0,8.2]は緑マフラー上部基準で手がトリガーから外れていた*/,aurora_post:[0,8.3],newyear_hagoita:[-0.3,7.8],jellyfish_coral:[6,10.6]}; // クラゲ: トリガーではなくグリップハンドル（絵の約36%・86%）を下の拳で握る。トリガー基準だと拳がレシーバー側面に浮いて見えた
+      sora_raygun:[3.0, 12.2],kon_wa_pistol:[0.1, 8.0],xmas_snowman:[6.4,5.1] /*トリガーの位置（絵の約34%・51%）に手を合わせる。本人指示2026-12-30。旧[0,8.2]は緑マフラー上部基準で手がトリガーから外れていた*/,aurora_post:[0,8.3],newyear_hagoita:[-0.3,7.8],jellyfish_coral:[6.3,8.3]}; // クラゲ: トリガー中心（絵の約36.4%・71.5%）を下の拳の中心に合わせる（2026-12-30 本人指示「トリガーをてにあわせて」）
     return g[skin.img]||[0,10];
   }
   return [5.5,7.6]; // 描画武器グリップ矩形(2,3,7,9.5)の中心
@@ -4075,13 +4075,10 @@ function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   c.save();c.shadowColor='rgba(8,6,20,.40)';
   c.shadowBlur=3*(r.size/74);c.shadowOffsetX=1.1*(r.size/74);c.shadowOffsetY=1.8*(r.size/74);
   // 手位置データは指先基準のため、グリップ中心を拳中心（左へ0.038・上へ0.008）へ合わせる
-  // クラゲ少女は両腕が水平に伸びた絵で、ライフルのストック後半が袖と
-  // 同じ紺色で腕に埋まって見えた（2026-12-30 本人指摘「銃が腕にうまってる」）。
-  // 銃全体を前へ出し少し上げ、ストック後端を肩ではなく袖口付近に置く。
-  const jellyFwd=charSkin.img==='img_jellyfish'?r.size*0.088:0;
-  const jellyUp=charSkin.img==='img_jellyfish'?-r.size*0.034:0;
+  // クラゲ少女はトリガー中心を拳中心へ合わせるため、銃全体を前・上へずらす補正は入れない
+  // （2026-12-30 本人指示「トリガーをてにあわせて」）。
   drawAnimatedWeapon(c,weaponSkin,charSkin.dark||'#0d6e96',p,
-    hand.x-r.size*0.038-grip[0]*wsc+jellyFwd+((charSkin.img==='img_silver'?4:(charSkin.img==='img_magical'||charSkin.img==='img_aurora')?2:0)*(r.size/74)),hand.y-r.size*0.008-grip[1]*wsc+jellyUp,scaleMul); // 拳が体に近い2体だけ銃身後端が顔に被らないよう前へ
+    hand.x-r.size*0.038-grip[0]*wsc+((charSkin.img==='img_silver'?4:(charSkin.img==='img_magical'||charSkin.img==='img_aurora')?2:0)*(r.size/74)),hand.y-r.size*0.008-grip[1]*wsc,scaleMul); // 拳が体に近い2体だけ銃身後端が顔に被らないよう前へ
   c.restore();
   // 手のパーツだけを分けて武器の前面に出す（拳がグリップを握る形）
   drawAnimeIllust(c,charSkin,0,p,r,'hand');
