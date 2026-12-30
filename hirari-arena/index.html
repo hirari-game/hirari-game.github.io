@@ -945,7 +945,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-portrait-lobby</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-happy-new-year</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1291,7 +1291,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-portrait-lobby';
+const BUILD_VERSION='v2026.12.30-happy-new-year';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -2682,6 +2682,13 @@ const I18N={
 "魔法少女一式":["Magical Girl Set", "마법소녀 풀세트", "魔法少女整套"],
 "和風一式":["Japanese Set", "일본풍 풀세트", "日式整套"],
 "オーロラ郵便一式":["Aurora Post Set", "오로라 우편 풀세트", "极光邮局整套"],
+"Happy New Year一式":["Happy New Year Set", "Happy New Year 풀세트", "Happy New Year整套"],
+"晴れ着少女・ハッピーニューイヤー":["Haregi Girl · Happy New Year", "하레기 소녀·해피 뉴 이어", "盛装少女·新年快乐"],
+"羽子板ブラスター":["Hagoita Blaster", "하고이타 블래스터", "羽毛板枪"],
+"だるま玉":["Daruma Bullet", "다루마 탄환", "达摩子弹"],
+"初日の出の軌跡":["First Sunrise Trail", "첫 일출 궤적", "初日轨迹"],
+"初日の出フィニッシュ":["First Sunrise Finish", "첫 일출 피니시", "初日终结"],
+"初日の出と門松":["First Sunrise & Kadomatsu", "첫 일출과 가도마쓰", "初日与门松"],
 "オーロラ郵便":["Aurora Post", "오로라 우편", "极光邮局"],
 "バトルパス限定":["Battle Pass Exclusive", "배틀 패스 한정", "战斗通行证限定"],
 "バトルパス限定（所有済み）":["Battle Pass Exclusive (Owned)", "배틀 패스 한정 (보유 중)", "战斗通行证限定（已拥有）"],
@@ -3285,6 +3292,8 @@ const CHAR_SKINS=[
  {id:'img_aurora',label:'ルミナ・オーロラ郵便（イラスト）',price:null,reward:'バトルパス報酬',color:'#1d4e6e',dark:'#12314a',accent:'#7fb5ad',pattern:'none',hat:'none',anime:1,img:'img_aurora'},
  // 大会報酬「一発の王冠」金色版（2026-12-27 本人指示。13コマ、末尾追加で既存index不変）
  {id:'img_crown',label:'一発の王冠（イラスト）',price:null,reward:'大会報酬',color:'#191919',dark:'#0d0d0f',accent:'#b9974f',pattern:'none',hat:'none',anime:1,img:'img_crown'},
+ // Happy New Year一式キャラ（2026-12-30 本人指示「happy new year スキん作って」）。振袖の晴れ着少女、末尾追加でindex不変
+ {id:'newyear',label:'晴れ着少女・ハッピーニューイヤー',price:400,rarity:'SSR',color:'#a63a32',dark:'#6e2a2e',accent:'#b98a44',pattern:'none',hat:'none',anime:1,hair:'hime',hairColor:'#3a2a26',hairDark:'#211815',hairLight:'#7a5a4a',eye:'#8a3b2e',outfit:'newyear'},
 ];
 const WEAPON_SKINS=[
  {id:'standard',label:'スタンダード',price:0,body:'#2b3550',tip:'#ffd166',grip:null,shape:'normal'},
@@ -3317,6 +3326,7 @@ const WEAPON_SKINS=[
  {id:'kon_wa_pistol',label:'コンの和風ピストル',price:320,rarity:'SSR',body:'#6b4a2f',tip:'#c23b3b',grip:'#3a281a',shape:'img',img:'kon_wa_pistol'},
  {id:'xmas_snowman',label:'雪だるまブラスター',price:320,rarity:'SSR',body:'#a31621',tip:'#f3ead8',grip:'#2e5d3a',shape:'img',img:'xmas_snowman'},
  {id:'aurora_post',label:'オーロラ郵便ブラスター',price:null,reward:'バトルパス報酬',body:'#1d4e6e',tip:'#7fb5ad',grip:'#6b4a2f',shape:'img',img:'aurora_post'},
+ {id:'newyear_hagoita',label:'羽子板ブラスター',price:320,rarity:'SSR',body:'#8a5a3a',tip:'#c73e2e',grip:'#5e3a1a',shape:'newyear'},
 ];
 const TRAIL_SKINS=[
  {id:'standard',label:'スタンダード',price:0},
@@ -3336,6 +3346,7 @@ const TRAIL_SKINS=[
  {id:'aurora_post',label:'オーロラの手紙',price:null,reward:'バトルパス報酬'},
  // チャンピオン弾道(2026-12-27 本人指示「チャンピオンの弾道スキンつくって こうごうしいやつ」)。末尾追加でindex不変
  {id:'champion',label:'チャンピオンの弾道',price:null,reward:'大会報酬'},
+ {id:'newyear',label:'初日の出の軌跡',price:120,rarity:'SSR'},
 ];
 const AURA_SKINS=[
  {id:'none',label:'なし',price:0},
@@ -3384,6 +3395,7 @@ const KILL_SKINS=[
  // クリスマスキルモーション(2026-12-26 本人指示)。末尾追加でindex不変
  {id:'xmas',label:'聖夜のプレゼント',price:260,rarity:'SSR'},
  {id:'aurora_post',label:'オーロラ配達フィニッシュ',price:null,reward:'バトルパス報酬'},
+ {id:'newyear',label:'初日の出フィニッシュ',price:260,rarity:'SSR'},
 ];
 
 const BULLET_SKINS=[ // 玉スキン（2026-12-26 本人指示「玉のスキンも作って」）。弾道とは別、音なし、判定不変
@@ -3400,6 +3412,7 @@ const BULLET_SKINS=[ // 玉スキン（2026-12-26 本人指示「玉のスキン
  {id:'galaxy',label:'銀河玉',price:90,rarity:'SSR'},
  {id:'champion',label:'チャンピオン玉',price:null,reward:'大会報酬'},
  {id:'aurora_post',label:'オーロラ玉',price:null,reward:'バトルパス報酬'},
+ {id:'daruma',label:'だるま玉',price:90,rarity:'SSR'},
 ];
 const BG_SKINS=[
  {id:'fantasy',label:'幻想夜空',price:0},
@@ -3414,6 +3427,7 @@ const BG_SKINS=[
  {id:'christmas',label:'クリスマスツリーの夜',price:120,rarity:'SR'},
  // 満開の桜(2026-12-29 本人指示「桜の背景げーむについかして」)。末尾追加でindex不変
  {id:'sakura_tree',label:'満開の桜',price:120,rarity:'SR'},
+ {id:'newyear',label:'初日の出と門松',price:120,rarity:'SR'},
 ];
 // オーラ・足元は2026-12-26 本人指示でカテゴリ削除。AURA_SKINS/FOOT_SKINS配列は
 // オンライン同期のindex位置（a[3]/a[5]）互換のためだけに残し、表示・装備はしない。
@@ -5823,7 +5837,7 @@ function playSfx(name,opt){
         const WEAPON_GAIN={standard:3.96,candy:1.81,neon:2.52,gold:1.73,ice:1.80,katana:1.66,mic:2.58,
           void:1.05,dragon:1.26,wand:1.65,beam:3.07,cb01:1.06,star_ribbon:2.50,moon_witch:0.55,
           melody_mic:2.56,hero_star:0.85,sailor_star:0.68,miko_bell:2.04,cat_paw:3.40,ninja_scroll:1.42,
-          ruby_flint:0.87,rei_revolver:1.31,sora_raygun:2.00,kon_wa_pistol:1.91,xmas_snowman:2.24,trophy:3.40,aurora_post:1.35};
+          ruby_flint:0.87,rei_revolver:1.31,sora_raygun:2.00,kon_wa_pistol:1.91,xmas_snowman:2.24,trophy:3.40,aurora_post:1.35,newyear_hagoita:1.80};
         if(weaponSampleBuf[wid]){ // 実楽器サンプル版（SSR・LEGENDのみ）。音量は効果音音量に追従し、連射でも割れない上限付き
           const wGain=audioCtx.createGain();
           wGain.gain.value=Math.min(sfxVolumeMul()*gunVolumeMul(),1.20)*0.53*k; // 銃声音量スライダー反映、効果音音量と合わせても合計1.20で頭打ち
@@ -5836,7 +5850,7 @@ function playSfx(name,opt){
         }
         loadWeaponSamples(); // 未読込なら従来合成で鳴らし、次回からサンプル
         // SSR・LEGEND以外は全部スタンダードと同じ音（2026-12-26 本人指示「SSR以外はスタンダードとおなじおとにして」）
-        const synthWid=(WEAPON_SAMPLE_B64[wid]||wid==='aurora_post')?wid:'standard'; // オーロラ郵便は合成専用音
+        const synthWid=(WEAPON_SAMPLE_B64[wid]||wid==='aurora_post'||wid==='newyear_hagoita')?wid:'standard'; // オーロラ郵便・羽子板は合成専用音
         const wBus=audioCtx.createGain(); wBus.gain.value=(WEAPON_GAIN[synthWid]||1)*0.85*Math.min(gunVolumeMul(),sfxVolumeMul()>0?1.20/sfxVolumeMul():1.5); // 銃声音量反映（マスター側の効果音音量と合わせて合計1.20で頭打ち）・武器音は少し小さく
         wBus.connect(audioMaster); sfxBus=wBus;
         const bang=(v,lo,at)=>{ // 発砲の芯（武器ごとに重さ・鋭さを変える）
@@ -5937,6 +5951,10 @@ function playSfx(name,opt){
             sfxNoise(0.16,0.085*k,'lowpass',1800*pk,300,0); bang(0.115*k,340,0.02);
             sfxSleighBell(0.02,0.080*k);
             sfxSeq([1319,1047,1568,1175],0.04,0.07,(fq,at,v,d)=>sfxGlass(fq*pk,at,v,d),0.060*k,0.7); break; // 鈴に合わせた波型
+          case 'newyear_hagoita': // 羽子板: 板の木打撃＋琴＋鈴
+            sfxWoodblock(760*pk,0,0.095*k); bang(0.125*k,300,0.02);
+            sfxKoto(740*pk,0.05,0.085*k,0.75); sfxKoto(988*pk,0.13,0.070*k,0.7);
+            sfxSleighBell(0.10,0.050*k); break;
           case 'trophy': // トロフィーキャノン: ピストルの音（2026-12-27本人指示「銃の音 ぴすとりにかえて」）乾いた破裂＋スライドの金属クリック2回。楽器モチーフなし
             bang(0.175*k,200);
             sfxNoise(0.03,0.050*k,'highpass',2600*pk,1400*pk,0.07); sfxCowbell(0.07,0.020*k);
@@ -6048,7 +6066,7 @@ function playSfx(name,opt){
         // 合成フォールバックはxmas係数3.27→1.80、実楽器サンプルは下のバスゲインで同じ0.55倍。
         // 旋律（We Wish You a Merry Christmasの自前編曲）と他のキル音は変えない。
         const KILL_NORM={none:2.94,explosion:1.91,confetti:3.21,heart:3.94,sakura:2.30,lightning:2.30,
-          rainbow:3.99,galaxy:2.01,void:2.08,divine:1.60,xmas:1.80,aurora_post:2.05};
+          rainbow:3.99,galaxy:2.01,void:2.08,divine:1.60,xmas:1.80,aurora_post:2.05,newyear:2.05};
         if(killBus){ try{ const kb=killBus,t=audioCtx.currentTime;
           kb.gain.cancelScheduledValues(t);
           kb.gain.setValueAtTime(Math.max(0.0001,kb.gain.value),t);
@@ -6166,6 +6184,14 @@ function playSfx(name,opt){
           sfxSeq([659,880,988,1319,1568,1976],0.08,0.09,(fq,at,v,d)=>sfxHarp(fq,at,v,d),0.085,0.8);
           sfxBell(2093,0.52,0.055,0.8); sfxBell(1568,0.66,0.045,0.8);
           sfxSparkle(0.55,0.035,4,1760,0.06);
+        }else if(kid==='newyear'){ // 初日の出 SSR: 和太鼓の決め＋琴の上昇＋鈴（桜吹雪と旋律を分ける）
+          sfxKillCore({crack:2600,body:147,weight:1.1,grit:0.45,mat:'wood'});
+          sfxDrum(82,0.01,0.170,0.75); sfxDrum(98,0.24,0.150,0.65); sfxDrum(82,0.48,0.190,0.85);
+          [[587,0.03],[740,0.14],[880,0.25],[1175,0.38]].forEach(([fq,at],i)=>
+            sfxKoto(fq,at,i===3?0.150:0.120,i===3?1.0:0.85));
+          sfxShinobue(1175,0.38,0.034,0.55);
+          sfxSleighBell(0.48,0.055);
+          sfxSub(150,38,0.40,0.135,0.48);
         }else if(kid==='divine'){ // 神罰 LEGEND: 鐘ボンク＋弦楽/金管3打＋合唱（Roblox編・特別枠で少し長め）
           sfxKillCore({crack:2200,body:123,weight:1.2,grit:0.45,mat:'holy'});
           sfxBonk(0.01,0.13,262);
@@ -6214,6 +6240,7 @@ function playSfx(name,opt){
           img_xmas:[120,'lowpass',700,0.11,'sleigh',0,0.95],  // 雪ブーツ＋鈴
           img_aurora:[140,'bandpass',1050,0.09,'wood',640,1.0], // 郵便ブーツ＋革の鞄の音
           img_crown:[135,'bandpass',900,0.09,'wood',560,1.0], // 黒い革靴＋ロングコート
+          newyear:[130,'bandpass',820,0.10,'sleigh',0,0.85],  // 草履のぺた＋かんざしの鈴
         };
         const fp=FOOT[opt&&opt.char]||FOOT.standard;
         const land=!!(opt&&opt.land);
@@ -8925,7 +8952,7 @@ function spawnKillFx(scorer,victim){
   if(id==='none')return;
   playSfx('killMotion',{kill:id}); // キルモーションごとの専用音
   killFx.push({x:victim.x+victim.w/2,y:victim.y+victim.h/2,id,t:0,
-    life:id==='confetti'||id==='sakura'||id==='xmas'||id==='aurora_post'?1.35:1.15,
+    life:id==='confetti'||id==='sakura'||id==='xmas'||id==='aurora_post'||id==='newyear'?1.35:1.15,
     color:skinItem('char',scorer.skinChar).color||scorer.color,
     seed:Math.random()*1000});
   if(killFx.length>4)killFx.splice(0,killFx.length-4);
@@ -9216,6 +9243,65 @@ function drawKillFxShape(c,id,x,y,p,seed,baseColor,scale){
     c.fillStyle='#c96f5a';c.beginPath();c.arc(0,by+36*pop,3*pop,0,7);c.fill();
     c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=2;
     roundRectOn(c,-bw/2,by,bw,bh,7*pop);c.stroke();
+  }else if(id==='newyear'){
+    // 初日の出: 朱の太陽が昇り、門松と梅・紙吹雪（朱・金茶・生成り・松）が舞う
+    c.globalAlpha=fade*0.9;c.strokeStyle='#f2ead9';c.lineWidth=4;
+    c.beginPath();c.ellipse(0,32,24+ease*104,(24+ease*104)*0.3,0,0,7);c.stroke();
+    // 昇る太陽（マットな朱の丸＋金茶の光条、発光なし）
+    const sunY=26-118*ease, sunR=30*(0.55+ease*0.45);
+    c.save();c.translate(0,sunY);c.rotate(p*0.6);
+    c.globalAlpha=fade;c.strokeStyle='#b98a44';c.lineWidth=4;c.lineCap='round';
+    for(let k=0;k<12;k++){const a=k*Math.PI/6;
+      c.beginPath();c.moveTo(Math.cos(a)*(sunR+5),Math.sin(a)*(sunR+5));
+      c.lineTo(Math.cos(a)*(sunR+16),Math.sin(a)*(sunR+16));c.stroke();}
+    c.restore();
+    c.globalAlpha=fade;c.fillStyle='#c73e2e';
+    c.beginPath();c.arc(0,sunY,sunR,0,7);c.fill();
+    c.fillStyle='rgba(242,234,217,.28)';
+    c.beginPath();c.arc(-sunR*0.32,sunY-sunR*0.34,sunR*0.34,0,7);c.fill();
+    // 富士の影（太陽の手前）
+    c.globalAlpha=fade*0.92;c.fillStyle='#22314f';
+    c.beginPath();c.moveTo(-118,34);c.quadraticCurveTo(-52,-16,-24,-30);
+    c.lineTo(24,-30);c.quadraticCurveTo(52,-16,118,34);c.closePath();c.fill();
+    c.fillStyle='#f2ead9';
+    c.beginPath();c.moveTo(-24,-30);c.lineTo(24,-30);c.lineTo(15,-17);
+    c.quadraticCurveTo(7,-22,0,-17);c.quadraticCurveTo(-8,-22,-15,-17);c.closePath();c.fill();
+    // 舞う梅と紙吹雪
+    const cols=['#c73e2e','#b98a44','#f2ead9','#3f5d45'];
+    for(let i=0;i<44;i++){
+      const a=R(i)*Math.PI*2, sp=36+R(i+60)*185;
+      const px=Math.cos(a)*sp*ease+Math.sin(p*7+i*1.7)*13*p;
+      const py=4+Math.sin(a)*sp*0.55*ease-140*p+175*p*p;
+      c.globalAlpha=fade;
+      if(i%3===0){ // 梅
+        c.save();c.translate(px,py);c.rotate(R(i+120)*6+p*5);
+        c.fillStyle='#f2ead9';
+        for(let k=0;k<5;k++){const aa=k*Math.PI*2/5-Math.PI/2;
+          c.beginPath();c.ellipse(Math.cos(aa)*3.4,Math.sin(aa)*3.4,2.8,2.8,0,0,7);c.fill();}
+        c.fillStyle='#b98a44';c.beginPath();c.arc(0,0,1.7,0,7);c.fill();c.restore();
+      }else{
+        c.save();c.translate(px,py);c.rotate(R(i+140)*6+p*(4+R(i+210)*7));
+        c.fillStyle=cols[i%4];c.fillRect(-5,-2.6,10,5.2);c.restore();
+      }
+    }
+    // 門松（両側に立つ）
+    for(const d of [-1,1]){
+      const kx=d*86, pop=0.6+ease*0.4;
+      c.globalAlpha=fade;
+      c.fillStyle='#8a5a3a';roundRectOn(c,kx-17*pop,34-30*pop,34*pop,30*pop,3);c.fill();
+      c.strokeStyle='#c73e2e';c.lineWidth=3*pop;
+      c.beginPath();c.moveTo(kx-17*pop,34-22*pop);c.lineTo(kx+17*pop,34-22*pop);c.stroke();
+      for(const [dx,hh] of [[-9,52],[0,66],[9,46]]){
+        c.fillStyle='#3f5d45';
+        c.fillRect(kx+(dx-4.5)*pop,34-(30+hh)*pop,9*pop,hh*pop);
+        c.fillStyle='#5d7d5a';
+        c.beginPath();c.ellipse(kx+dx*pop,34-(30+hh)*pop,4.5*pop,3*pop,0,0,7);c.fill();
+        c.strokeStyle='rgba(20,34,24,.6)';c.lineWidth=1.6*pop;
+        c.beginPath();c.moveTo(kx+(dx-4.5)*pop,34-(30+hh*0.55)*pop);
+        c.lineTo(kx+(dx+4.5)*pop,34-(30+hh*0.55)*pop);c.stroke();
+      }
+      c.fillStyle='#c73e2e';c.beginPath();c.arc(kx,34-40*pop,4.6*pop,0,7);c.fill(); // 南天の実
+    }
   }else if(id==='divine'){
     // 神罰: 金の光柱＋後光＋降りる天使の輪
     const hgt=340*ease;
@@ -10688,6 +10774,8 @@ const BG_SKIN_THEMES={
             nebula:['rgba(127,181,173,','rgba(90,140,190,','rgba(168,216,200,'],moon:'#f3ead8',islandFar:'rgba(36,70,96,.55)',islandNear:'rgba(14,36,58,.88)',cloud:'rgba(150,190,190,'},
   christmas:{sky:['#0a1430','#16264e','#27406e'],aurora:['rgba(255,210,130,','rgba(255,150,140,','rgba(140,230,190,'],
             nebula:['rgba(255,190,120,','rgba(220,110,120,','rgba(110,200,170,'],moon:'#fff3d0',islandFar:'rgba(34,70,72,.55)',islandNear:'rgba(12,38,44,.88)',cloud:'rgba(205,225,245,'},
+  newyear:{sky:['#1a2340','#3a3458','#8a5a52'],aurora:['rgba(199,62,46,','rgba(242,234,217,','rgba(185,138,68,'],
+            nebula:['rgba(199,120,90,','rgba(242,220,190,','rgba(120,140,180,'],moon:'#f6ecd8',islandFar:'rgba(52,58,92,.55)',islandNear:'rgba(24,30,54,.88)',cloud:'rgba(230,205,190,'},
   sakura_tree:{sky:['#17122e','#352349','#7c4a5e'],aurora:['rgba(232,170,195,','rgba(244,205,220,','rgba(205,150,185,'],
             nebula:['rgba(220,150,190,','rgba(240,190,215,','rgba(190,140,200,'],moon:'#f6e7ee',islandFar:'rgba(74,51,88,.55)',islandNear:'rgba(44,30,51,.88)',cloud:'rgba(232,180,205,'},
 };
@@ -10936,6 +11024,87 @@ function drawBgSkinDecor(g,id){
       for(let k=0;k<3;k++){ const a=k*Math.PI/3+R(i+7600);
         g.beginPath();g.moveTo(x-Math.cos(a)*r,y-Math.sin(a)*r);
         g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.stroke(); }
+    }
+  }else if(id==='newyear'){
+    // 初日の出と門松: 朱の太陽＋富士＋両端の門松＋梅の枝＋雪の地面。中央は戦闘が見えるよう空ける
+    // 初日の出（マットな朱の丸、発光は控えめな暈だけ）
+    const sunX=WORLD_W/2, sunY=330;
+    const halo=g.createRadialGradient(sunX,sunY,20,sunX,sunY,300);
+    halo.addColorStop(0,'rgba(230,170,120,.38)');halo.addColorStop(1,'rgba(230,170,120,0)');
+    g.fillStyle=halo;g.beginPath();g.arc(sunX,sunY,300,0,7);g.fill();
+    g.fillStyle='#c73e2e';g.beginPath();g.arc(sunX,sunY,104,0,7);g.fill();
+    g.fillStyle='rgba(242,234,217,.16)';
+    g.beginPath();g.arc(sunX-34,sunY-38,42,0,7);g.fill();
+    // 富士の影と雪冠
+    g.fillStyle='rgba(34,49,79,.94)';
+    g.beginPath();g.moveTo(90,580);g.quadraticCurveTo(360,430,500,392);
+    g.lineTo(740,392);g.quadraticCurveTo(880,430,1150,580);g.closePath();g.fill();
+    g.fillStyle='#f2ead9';
+    g.beginPath();g.moveTo(500,392);g.lineTo(740,392);g.lineTo(700,430);
+    g.quadraticCurveTo(660,414,620,432);g.quadraticCurveTo(580,414,540,430);g.closePath();g.fill();
+    // 雪の地面
+    for(const [hx,hy,hr] of [[120,612,320],[520,632,360],[920,620,340],[1180,606,300]]){
+      g.fillStyle='rgba(238,232,220,.92)';
+      g.beginPath();g.ellipse(hx,hy,hr,hr*0.26,0,Math.PI,0);g.fill();
+    }
+    // 門松（両端）
+    function kadomatsu(cx,baseY,s){
+      g.fillStyle='#8a5a3a';roundRectOn(g,cx-52*s,baseY-64*s,104*s,64*s,6*s);g.fill();
+      g.strokeStyle='rgba(40,24,16,.55)';g.lineWidth=2.4*s;
+      roundRectOn(g,cx-52*s,baseY-64*s,104*s,64*s,6*s);g.stroke();
+      g.strokeStyle='#c73e2e';g.lineWidth=7*s;g.lineCap='round';
+      g.beginPath();g.moveTo(cx-52*s,baseY-44*s);g.lineTo(cx+52*s,baseY-44*s);g.stroke();
+      for(const [dx,hh] of [[-30,150],[0,196],[30,132]]){
+        g.fillStyle='#3f5d45';g.fillRect(cx+(dx-13)*s,baseY-(64+hh)*s,26*s,hh*s);
+        g.fillStyle='#5d7d5a';
+        g.beginPath();g.ellipse(cx+dx*s,baseY-(64+hh)*s,13*s,8*s,0,0,7);g.fill();
+        g.strokeStyle='rgba(20,34,24,.65)';g.lineWidth=4*s;
+        for(const f of [0.34,0.62]){
+          g.beginPath();g.moveTo(cx+(dx-13)*s,baseY-(64+hh*f)*s);
+          g.lineTo(cx+(dx+13)*s,baseY-(64+hh*f)*s);g.stroke();
+        }
+        // 松葉の束
+        g.strokeStyle='#3f5d45';g.lineWidth=3.4*s;
+        for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*0.34;
+          g.beginPath();g.moveTo(cx+dx*s,baseY-(58+hh)*s);
+          g.lineTo(cx+dx*s+Math.cos(a)*46*s,baseY-(58+hh)*s+Math.sin(a)*46*s);g.stroke();}
+      }
+      // 南天の実と梅
+      g.fillStyle='#c73e2e';
+      for(let i=0;i<9;i++){g.beginPath();
+        g.arc(cx+(R(21000+i)-0.5)*86*s,baseY-(70+R(21100+i)*40)*s,5.4*s,0,7);g.fill();}
+      g.fillStyle='#f2ead9';
+      for(const [ux,uy] of [[-38,86],[40,74]]){
+        for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;
+          g.beginPath();g.ellipse(cx+ux*s+Math.cos(a)*7*s,baseY-uy*s+Math.sin(a)*7*s,5.6*s,5.6*s,0,0,7);g.fill();}
+        g.fillStyle='#b98a44';g.beginPath();g.arc(cx+ux*s,baseY-uy*s,3.4*s,0,7);g.fill();
+        g.fillStyle='#f2ead9';
+      }
+    }
+    kadomatsu(150,580,1.05);
+    kadomatsu(1090,580,0.95);
+    // 梅の枝（上部両端から）
+    for(const d of [-1,1]){
+      const bx=d<0?BG_X+30:BG_X+BG_W-30, dir=d<0?1:-1;
+      g.strokeStyle='rgba(42,29,35,.95)';g.lineCap='round';
+      g.lineWidth=13;g.beginPath();g.moveTo(bx,BG_Y+96);
+      g.quadraticCurveTo(bx+dir*150,BG_Y+150,bx+dir*290,BG_Y+128);g.stroke();
+      g.lineWidth=7;g.beginPath();g.moveTo(bx+dir*130,BG_Y+142);
+      g.quadraticCurveTo(bx+dir*210,BG_Y+196,bx+dir*300,BG_Y+208);g.stroke();
+      for(let i=0;i<26;i++){
+        const t=R(22000+i+(d<0?0:500));
+        const x=bx+dir*(30+t*280), y=BG_Y+104+R(22400+i+(d<0?0:500))*104;
+        g.fillStyle=i%4?'#f2ead9':'#d98ca6';
+        for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;
+          g.beginPath();g.ellipse(x+Math.cos(a)*5,y+Math.sin(a)*5,4.2,4.2,0,0,7);g.fill();}
+        g.fillStyle='#b98a44';g.beginPath();g.arc(x,y,2.4,0,7);g.fill();
+      }
+    }
+    // 降る雪（少しだけ）
+    for(let i=0;i<90;i++){
+      const x=BG_X+R(i+23000)*BG_W, y=BG_Y+40+R(i+23400)*(BG_H-80);
+      g.fillStyle='rgba(255,255,255,'+(0.30+R(i+23800)*0.5)+')';
+      g.beginPath();g.arc(x,y,1.3+R(i+24200)*2.6,0,7);g.fill();
     }
   }else if(id==='sakura_tree'){
     // 満開の桜 v2（2026-12-29 本人評価「流石に適当すぎ」への作り直し）
@@ -11293,7 +11462,7 @@ function renderBGCache(bgId){
   const horizon=g.createRadialGradient(WORLD_W/2,CAMERA_BASE_BOTTOM+60,60,WORLD_W/2,CAMERA_BASE_BOTTOM+60,760);
   horizon.addColorStop(0,th.aurora[1]+'0.20)');horizon.addColorStop(1,th.aurora[1]+'0)');
   g.fillStyle=horizon;g.fillRect(BG_X,BG_Y,BG_W,BG_H);
-  if(_bgId!=='sakura_tree'){
+  if(_bgId!=='sakura_tree'&&_bgId!=='newyear'){
   // 星雲（ぼんやりした色の雲）
   for(let i=0;i<7;i++){
     const x=80+R(i)*1080,y=BG_Y+70+R(i+20)*330,r=150+R(i+40)*230;
@@ -11447,8 +11616,9 @@ function drawBG(){
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();
   }
   const _sakuraBg=effectiveBgSkin()==='sakura_tree';
+  const _plainBg=_sakuraBg||effectiveBgSkin()==='newyear'; // 汎用演出（流れ星・光の粒）を出さない背景
   // 流れ星（約7秒に1回、0.9秒だけ。桜背景では出さない）
-  const cycle=_sakuraBg?99:t%7;
+  const cycle=_plainBg?99:t%7;
   if(cycle<0.9){
     const p=cycle/0.9, sx=180+p*760, sy=36+p*190;
     const lg=ctx.createLinearGradient(sx-130,sy-33,sx,sy);
@@ -11478,7 +11648,7 @@ function drawBG(){
     ctx.globalAlpha=1;
   }
   // 舞う光の粒
-  for(const f of _sakuraBg?[]:fireflies){
+  for(const f of _plainBg?[]:fireflies){
     const y=f.y-((t*14*f.sp+f.ph*40)%460);
     const yy=y<70?y+460:y;
     const x=f.x+Math.sin(t*f.sp+f.ph)*26;
@@ -12027,6 +12197,7 @@ function drawAnimeCharacter(c,skin,anim,legSwing,sliding,airPose){
   const shoeColor=
     outfit==='sailor'?'#6b3a24':
     outfit==='miko'?'#c92f3d':
+    outfit==='newyear'?'#8a2f2a':
     outfit==='dress'?'#c93d7d':
     outfit==='idol'?'#ff5f9e':'#252038';
   if(sliding){
@@ -12077,6 +12248,7 @@ function drawAnimeCharacter(c,skin,anim,legSwing,sliding,airPose){
     const skirtColor=
       outfit==='sailor'?'#263d78':
       outfit==='miko'?'#d92f45':
+      outfit==='newyear'?'#6e2a2e':
       outfit==='maid'?'#20202f':
       outfit==='witch'?'#4b278f':
       outfit==='idol'?'#1599c9':'#ff5f9e';
@@ -12132,6 +12304,30 @@ function drawAnimeCharacter(c,skin,anim,legSwing,sliding,airPose){
     c.strokeStyle='#d92f45';c.lineWidth=3;
     c.beginPath();c.moveTo(-6,-4);c.lineTo(1,3);c.lineTo(9,-4);c.stroke();
     bow(1,3.5,.75,'#d92f45');
+  }else if(outfit==='newyear'){
+    // 晴れ着: 生成りの襟元（着物の合わせ）＋松色の帯＋金茶の帯締め＋梅の紋
+    c.beginPath();c.moveTo(-8,-5);c.lineTo(1,3);c.lineTo(10,-5);c.lineTo(7,-7);c.lineTo(1,-1);c.lineTo(-5,-7);c.closePath();
+    fillStroke('#f2ead9','rgba(0,0,0,.18)',1.1);
+    c.strokeStyle='#8a2f2a';c.lineWidth=1.6;
+    c.beginPath();c.moveTo(-6,-6);c.lineTo(1,1.4);c.lineTo(8,-6);c.stroke();
+    c.fillStyle='#3f5d45';c.fillRect(-13,5.5,26,5);            // 帯
+    c.fillStyle='#b98a44';c.fillRect(-13,7.4,26,1.6);          // 帯締め（差し色）
+    ellipse(1,8.2,2.6,2.2,'#c73e2e');                          // 帯留め
+    // 梅の小紋（生成りの五弁、控えめに散らす）
+    c.fillStyle='rgba(242,234,217,.85)';
+    for(const [ux,uy] of [[-8,13],[6,14],[-2,-2]]){
+      for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;
+        c.beginPath();c.ellipse(ux+Math.cos(a)*1.7,uy+Math.sin(a)*1.7,1.35,1.35,0,0,7);c.fill();}
+      c.fillStyle='#b98a44';c.beginPath();c.arc(ux,uy,0.9,0,7);c.fill();
+      c.fillStyle='rgba(242,234,217,.85)';
+    }
+    // 振袖（後ろ袖は体の左下へ垂らす）
+    c.beginPath();c.moveTo(-11,0);c.quadraticCurveTo(-19,3,-18,14);
+    c.quadraticCurveTo(-13,16,-9,13);c.quadraticCurveTo(-8,6,-8,1);c.closePath();
+    fillStroke('#8a2f2a','rgba(0,0,0,.25)',1.2);
+    c.fillStyle='rgba(242,234,217,.85)';
+    for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;
+      c.beginPath();c.ellipse(-13.5+Math.cos(a)*1.6,10+Math.sin(a)*1.6,1.25,1.25,0,0,7);c.fill();}
   }
 
   // ---- 顔（肌色の楕円＋瞳だけの小さい目）----
@@ -12286,6 +12482,18 @@ function drawAnimeCharacter(c,skin,anim,legSwing,sliding,airPose){
     c.strokeStyle='#d92f45';c.lineWidth=3.8;
     c.beginPath();c.moveTo(-13,-16);
     c.quadraticCurveTo(-23,-11+sway,-24,-3+sway);c.stroke();
+  }else if(outfit==='newyear'){
+    // かんざし（金茶の軸＋朱の梅＋下がりの小玉）
+    c.strokeStyle='#b98a44';c.lineWidth=1.8;c.lineCap='round';
+    c.beginPath();c.moveTo(6,-23);c.lineTo(17,-27);c.stroke();
+    c.fillStyle='#c73e2e';
+    for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;
+      c.beginPath();c.ellipse(13.5+Math.cos(a)*2.3,-24.5+Math.sin(a)*2.3,1.9,1.9,0,0,7);c.fill();}
+    c.fillStyle='#f2ead9';c.beginPath();c.arc(13.5,-24.5,1.2,0,7);c.fill();
+    c.strokeStyle='#b98a44';c.lineWidth=1.1;
+    c.beginPath();c.moveTo(15,-22);c.lineTo(15,-15);c.stroke();
+    for(const yy of [-19.5,-16]){c.fillStyle='#c73e2e';c.beginPath();c.arc(15,yy,1.5,0,7);c.fill();}
+    bow(-12,-19,.7,'#3f5d45');
   }else if(outfit==='sailor'){
     ellipse(13,-18,3,3,'#e33b4e');
     c.fillStyle='#ffffff';c.beginPath();c.arc(12,-19,1,0,7);c.fill();
@@ -12454,6 +12662,49 @@ function drawWeaponShape(c,skin,gripColor){
     }
     c.globalAlpha=1;c.restore();return;
   }
+  if(w.shape==='newyear'){
+    // 羽子板ブラスター: 木の羽子板に朱の面＋だるま絵、銃口は板の先の金茶の筒
+    const outline='rgba(40,24,16,.65)';
+    c.fillStyle='#5e3a1a';roundRectOn(c,1,3,7,11,2.4);c.fill();       // 柄（握り）
+    c.strokeStyle=outline;c.lineWidth=1.2;roundRectOn(c,1,3,7,11,2.4);c.stroke();
+    c.strokeStyle='rgba(242,234,217,.35)';c.lineWidth=1.1;
+    for(const gy of [6,9,12]){c.beginPath();c.moveTo(1.8,gy);c.lineTo(7.2,gy);c.stroke();}
+    // 板（羽子板の面）
+    c.beginPath();
+    c.moveTo(4,-5);c.quadraticCurveTo(4,-10,11,-10.5);c.lineTo(27,-9);
+    c.quadraticCurveTo(33,-8,33,-1);c.quadraticCurveTo(33,6,27,7);
+    c.lineTo(11,8);c.quadraticCurveTo(4,7.5,4,2);c.closePath();
+    c.fillStyle='#8a5a3a';c.fill();c.strokeStyle=outline;c.lineWidth=1.4;c.stroke();
+    c.beginPath();
+    c.moveTo(7,-4);c.quadraticCurveTo(7,-7.6,12,-8);c.lineTo(26,-6.8);
+    c.quadraticCurveTo(30.5,-6.2,30.5,-1);c.quadraticCurveTo(30.5,4,26,4.8);
+    c.lineTo(12,5.6);c.quadraticCurveTo(7,5.2,7,1);c.closePath();
+    c.fillStyle='#a63a32';c.fill();
+    // だるま絵（生成りの顔・黒目）
+    c.fillStyle='#f2ead9';c.beginPath();c.ellipse(17,-1.2,5.6,4.6,0,0,7);c.fill();
+    c.fillStyle='#2b2118';
+    c.beginPath();c.arc(15,-2.2,1.15,0,7);c.fill();
+    c.beginPath();c.arc(19.2,-2.2,1.15,0,7);c.fill();
+    c.strokeStyle='#2b2118';c.lineWidth=1.2;c.lineCap='round';
+    c.beginPath();c.moveTo(13.4,-4.4);c.quadraticCurveTo(15,-5.4,16.4,-4.4);c.stroke();
+    c.beginPath();c.moveTo(17.8,-4.4);c.quadraticCurveTo(19.2,-5.4,20.6,-4.4);c.stroke();
+    c.beginPath();c.arc(17,0.6,1.7,Math.PI*0.15,Math.PI*0.85);c.stroke();
+    // 梅の小紋
+    c.fillStyle='rgba(242,234,217,.9)';
+    for(const [ux,uy] of [[9.5,3.4],[26.5,-4.6]]){
+      for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;
+        c.beginPath();c.ellipse(ux+Math.cos(a)*1.5,uy+Math.sin(a)*1.5,1.2,1.2,0,0,7);c.fill();}}
+    // 銃口の筒（金茶）と羽根（はね）の飾り
+    c.fillStyle='#b98a44';roundRectOn(c,31,-3.4,7,4.6,1.6);c.fill();
+    c.strokeStyle=outline;c.lineWidth=1.1;roundRectOn(c,31,-3.4,7,4.6,1.6);c.stroke();
+    c.fillStyle='#2b2118';c.beginPath();c.ellipse(37.6,-1.1,1.3,1.9,0,0,7);c.fill();
+    c.strokeStyle='#f2ead9';c.lineWidth=1.6;
+    for(const d of [-1,1]){c.beginPath();c.moveTo(24,-8.6);
+      c.quadraticCurveTo(27,-13,30.5,-13.5+d*1.5);c.stroke();
+      c.fillStyle=d<0?'#3f5d45':'#c73e2e';
+      c.beginPath();c.ellipse(30.8,-13.4+d*1.6,2.6,1.5,-0.5,0,7);c.fill();}
+    c.restore();return;
+  }
   const len=w.shape==='katana'||w.shape==='beam'?34:(w.shape==='long'||w.shape==='trophy'?31:(w.shape==='void'||w.shape==='dragon'||w.shape==='wand'?28:24));
   if(w.shape==='neon'){c.shadowColor='#8df5ff';c.shadowBlur=10;}
   if(w.shape==='void'){c.shadowColor='#c77dff';c.shadowBlur=10;}
@@ -12537,6 +12788,7 @@ function trailColorAt(id,t){
   if(id==='ribbon')return t<0.5?'#ff7ac8':'#ffe259';
   if(id==='xmas')return ['#e33b3b','#2e9d5b','#ffd23d'][Math.floor(t*3)%3]; // 赤・緑・金の縞
   if(id==='aurora_post')return ['#7fb5ad','#a8d8c8','#f3ead8'][Math.floor(t*3)%3]; // オーロラ郵便: ティール・淡緑・生成り
+  if(id==='newyear')return ['#c73e2e','#b98a44','#f2ead9'][Math.floor(t*3)%3]; // 初日の出: 朱・金茶・生成りの縞
   if(id==='champion')return t<0.45?'#b9974f':t<0.8?'#ffd23d':'#fff3b0'; // チャンピオン: アンティークゴールド→金→白金
   return null;
 }
@@ -12683,7 +12935,7 @@ function drawTrailShape(c,x1,y1,x2,y2,skinId,seed,baseColor,width){
     for(let i=0;i<n;i++){
       const t0=i/n,t1=(i+1)/n,tm=(t0+t1)/2;
       c.globalAlpha=0.15+0.85*tm;
-      c.lineWidth=Math.max(0.7,width*(id==='xmas'?0.16:0.34)*(0.25+0.85*tm)); // 聖夜は色の縞を見せるため芯を細く
+      c.lineWidth=Math.max(0.7,width*((id==='xmas'||id==='newyear')?0.16:0.34)*(0.25+0.85*tm)); // 聖夜・初日の出は色の縞を見せるため芯を細く
       c.beginPath();c.moveTo(x1+dx*t0,y1+dy*t0);c.lineTo(x1+dx*t1,y1+dy*t1);c.stroke();
     }
     c.globalAlpha=1;
@@ -12724,6 +12976,21 @@ function drawTrailShape(c,x1,y1,x2,y2,skinId,seed,baseColor,width){
               c.lineTo(bx+Math.cos(a-2.5)*2.2*d,by+Math.sin(a-2.5)*2.2*d);c.stroke();}}
           c.restore();
         }else{ c.fillStyle='#ffd23d';drawStarOn(c,px,py,3.9); }
+      }else if(id==='newyear'){
+        if(i%2===0){ // 梅の花（生成りの五弁）
+          c.save();c.translate(px,py);c.rotate(seed+i*0.9);
+          c.fillStyle='#f2ead9';
+          for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;
+            c.beginPath();c.ellipse(Math.cos(a)*2.6,Math.sin(a)*2.6,2.1,2.1,0,0,7);c.fill();}
+          c.fillStyle='#b98a44';c.beginPath();c.arc(0,0,1.3,0,7);c.fill();c.restore();
+        }else{ // 小さな太陽（朱の丸＋金茶の光条）
+          c.save();c.translate(px,py);c.rotate(seed+i);
+          c.strokeStyle='#b98a44';c.lineWidth=1.6;c.lineCap='round';
+          for(let k=0;k<8;k++){const a=k*Math.PI/4;
+            c.beginPath();c.moveTo(Math.cos(a)*3.4,Math.sin(a)*3.4);
+            c.lineTo(Math.cos(a)*5.2,Math.sin(a)*5.2);c.stroke();}
+          c.fillStyle='#c73e2e';c.beginPath();c.arc(0,0,3.1,0,7);c.fill();c.restore();
+        }
       }else if(id==='aurora_post'){
         if(i%2===0){ // 小さな手紙
           c.save();c.translate(px,py);c.rotate(Math.sin(seed+i*1.7)*0.5);
@@ -14372,6 +14639,7 @@ const SET_PACKS=[
  {id:'abyss',label:'深淵一式',price:1000,items:{char:'img_witch',weapon:'moon_witch',bullet:'galaxy',trail:'galaxy',kill:'void',bg:'ocean'}},
  {id:'magical',label:'魔法少女一式',price:1000,items:{char:'img_magical',weapon:'wand',bullet:'heart',trail:'heart',kill:'heart',bg:'sakura'}},
  {id:'wa',label:'和風一式',price:1000,items:{char:'img_kon',weapon:'kon_wa_pistol',bullet:'sakura',trail:'sakura',kill:'sakura',bg:'sakura_tree'}},
+ {id:'newyear',label:'Happy New Year一式',price:1000,items:{char:'newyear',weapon:'newyear_hagoita',bullet:'daruma',trail:'newyear',kill:'newyear',bg:'newyear'}},
  {id:'aurora_post',label:'オーロラ郵便一式',price:null,notForSale:true,badge:'バトルパス限定',items:{char:'img_aurora',weapon:'aurora_post',bullet:'aurora_post',trail:'aurora_post',kill:'aurora_post',bg:'aurora_post'}},
 ];
 let lockerSelectedPack=null;
@@ -14546,6 +14814,19 @@ function drawBulletShape(c,x,y,id,angle,t,r,color){
       c.fillStyle='#ffd23d';c.fillRect(-r*0.95,-r*0.95,r*1.9,r*0.34);
       c.strokeStyle='#ffd23d';c.lineWidth=r*0.2;
       c.beginPath();c.arc(-r*0.34,-r*1.08,r*0.3,0,7);c.arc(r*0.34,-r*1.08,r*0.3,0,7);c.stroke();break;
+    case 'daruma': c.rotate(Math.sin(spin)*0.16);
+      c.fillStyle='#b03a30';c.beginPath();c.ellipse(0,r*0.08,r*0.92,r*1.02,0,0,7);c.fill();
+      c.strokeStyle=outline;c.lineWidth=Math.max(1,r*0.15);
+      c.beginPath();c.ellipse(0,r*0.08,r*0.92,r*1.02,0,0,7);c.stroke();
+      c.fillStyle='#f2ead9';c.beginPath();c.ellipse(0,-r*0.18,r*0.58,r*0.52,0,0,7);c.fill();
+      c.fillStyle='#2b2118';
+      c.beginPath();c.arc(-r*0.24,-r*0.30,r*0.13,0,7);c.fill();
+      c.beginPath();c.arc(r*0.24,-r*0.30,r*0.13,0,7);c.fill();
+      c.strokeStyle='#2b2118';c.lineWidth=Math.max(1,r*0.13);c.lineCap='round';
+      c.beginPath();c.moveTo(-r*0.42,-r*0.52);c.quadraticCurveTo(-r*0.24,-r*0.66,-r*0.06,-r*0.52);c.stroke();
+      c.beginPath();c.moveTo(r*0.06,-r*0.52);c.quadraticCurveTo(r*0.24,-r*0.66,r*0.42,-r*0.52);c.stroke();
+      c.beginPath();c.arc(0,r*0.02,r*0.20,Math.PI*0.15,Math.PI*0.85);c.stroke();
+      c.fillStyle='#b98a44';c.beginPath();c.arc(0,r*0.62,r*0.20,0,7);c.fill();break;
     case 'aurora_post': circ(r,'#1d4e6e');c.rotate(spin*0.5);
       c.fillStyle='#7fb5ad';c.beginPath();c.ellipse(0,-r*0.35,r*0.85,r*0.34,-0.35,0,7);c.fill();
       c.fillStyle='#a8d8c8';c.beginPath();c.ellipse(0,r*0.05,r*0.8,r*0.3,-0.35,0,7);c.fill();
@@ -14654,7 +14935,7 @@ function drawPreviewChar(c,x,y,scale,combo){
 function drawBgPreviewDecor(c,w,h,id,th){
   const R=(n)=>bgRand(991,n);
   c.save();
-  if(id!=='sakura_tree'){
+  if(id!=='sakura_tree'&&id!=='newyear'){
   // 星雲＋月
   for(let i=0;i<4;i++){ const x=R(i)*w,y=R(i+20)*h*0.7,r=w*0.22;
     const ng=c.createRadialGradient(x,y,4,x,y,r);
@@ -14775,6 +15056,36 @@ function drawBgPreviewDecor(c,w,h,id,th){
     for(let i=0;i<60;i++){
       c.fillStyle='rgba(255,255,255,'+(0.4+R(i+500)*0.55)+')';
       c.beginPath();c.arc(R(i)*w,R(i+200)*h,1.2+R(i+400)*2.2,0,7);c.fill(); }
+  }else if(id==='newyear'){
+    // 初日の出と門松 プレビュー
+    const sunX=w*0.5,sunY=h*0.52,sunR=Math.min(w,h)*0.20;
+    const halo=c.createRadialGradient(sunX,sunY,4,sunX,sunY,sunR*2.6);
+    halo.addColorStop(0,'rgba(230,170,120,.40)');halo.addColorStop(1,'rgba(230,170,120,0)');
+    c.fillStyle=halo;c.beginPath();c.arc(sunX,sunY,sunR*2.6,0,7);c.fill();
+    c.fillStyle='#c73e2e';c.beginPath();c.arc(sunX,sunY,sunR,0,7);c.fill();
+    c.fillStyle='rgba(34,49,79,.95)';
+    c.beginPath();c.moveTo(w*0.04,h);c.quadraticCurveTo(w*0.32,h*0.72,w*0.42,h*0.66);
+    c.lineTo(w*0.58,h*0.66);c.quadraticCurveTo(w*0.68,h*0.72,w*0.96,h);c.closePath();c.fill();
+    c.fillStyle='#f2ead9';
+    c.beginPath();c.moveTo(w*0.42,h*0.66);c.lineTo(w*0.58,h*0.66);c.lineTo(w*0.545,h*0.72);
+    c.quadraticCurveTo(w*0.5,h*0.69,w*0.455,h*0.72);c.closePath();c.fill();
+    for(const fx of [0.13,0.87]){
+      const cx=fx*w,baseY=h*0.99,s=Math.min(w,h)/300;
+      c.fillStyle='#8a5a3a';c.fillRect(cx-26*s,baseY-32*s,52*s,32*s);
+      c.strokeStyle='#c73e2e';c.lineWidth=4*s;c.lineCap='round';
+      c.beginPath();c.moveTo(cx-26*s,baseY-22*s);c.lineTo(cx+26*s,baseY-22*s);c.stroke();
+      for(const [dx,hh] of [[-15,74],[0,98],[15,66]]){
+        c.fillStyle='#3f5d45';c.fillRect(cx+(dx-6.5)*s,baseY-(32+hh)*s,13*s,hh*s);
+        c.fillStyle='#5d7d5a';
+        c.beginPath();c.ellipse(cx+dx*s,baseY-(32+hh)*s,6.5*s,4*s,0,0,7);c.fill();
+      }
+      c.fillStyle='#c73e2e';
+      for(let i=0;i<6;i++){c.beginPath();
+        c.arc(cx+(R(21000+i)-0.5)*44*s,baseY-(38+R(21100+i)*22)*s,3*s,0,7);c.fill();}
+    }
+    for(let i=0;i<40;i++){
+      c.fillStyle='rgba(255,255,255,'+(0.35+R(i+500)*0.5)+')';
+      c.beginPath();c.arc(R(i)*w,R(i+200)*h,1.1+R(i+400)*2,0,7);c.fill(); }
   }else if(id==='sakura_tree'){
     // 満開の桜 v2 プレビュー（対戦背景と同じ景色を縮小版で）
     const P={shadow:'#6e4258',deep:'#96617c',mid:'#bf8aa5',light:'#dfb2c5',pale:'#f3dde6',bark:'#2a1d23'};
