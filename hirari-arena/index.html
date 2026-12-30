@@ -949,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-trigger-hand</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-jellyfish-arm-front</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1297,7 +1297,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-jellyfish-trigger-hand';
+const BUILD_VERSION='v2026.12.30-jellyfish-arm-front';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -3835,7 +3835,7 @@ const ANIME_ARM_DATA={
  img_aurora:{sx:0.560,top:-0.040,bottom:0.045},
  img_crown:{sx:0.520,top:-0.040,bottom:0.045},
  img_newyear:{sx:0.520,top:-0.055,bottom:0.065},
- img_jellyfish:{sx:0.545,top:-0.045,bottom:0.050},
+ img_jellyfish:{sx:0.545,top:-0.020,bottom:0.050}, // 下側の近い腕だけを切り分ける。上の腕は体レイヤーで銃の後ろに残す
 };
 function animeArmPolygon(skin,rect,pose,bodyCut){
   const r=rect||ANIME_HITBOX_RECT;
@@ -4067,7 +4067,9 @@ function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   if(charSkin.img!=='img_jellyfish')drawAnimeIllust(c,charSkin,0,p,r,'far');
   // 手前の腕・手は武器より先に描く（2026-12-26 本人報告「武器の見た目が消えてる」対策。
   // 腕レイヤーが武器を覆って消えたように見える組み合わせをなくす）
-  drawAnimeIllust(c,charSkin,0,p,r,'near');
+  // クラゲ少女は近い側の下腕を武器の後で描く。先に描くと紺の袖と銃の後部が重なって
+  // 腕が埋もれて見える（2026-12-30 本人指摘「腕が埋もれてる」）。上の腕は銃の後ろのまま。
+  if(charSkin.img!=='img_jellyfish')drawAnimeIllust(c,charSkin,0,p,r,'near');
   // 武器本体。武器ごとのグリップ中心が拳の中心に来るよう置く
   // （旧配置は全武器でグリップが拳の左上へずれ、銃が顔の高さに浮いていた）。
   const wsc=weaponScaleFor(weaponSkin)*(scaleMul||1);
@@ -4080,6 +4082,7 @@ function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   drawAnimatedWeapon(c,weaponSkin,charSkin.dark||'#0d6e96',p,
     hand.x-r.size*0.038-grip[0]*wsc+((charSkin.img==='img_silver'?4:(charSkin.img==='img_magical'||charSkin.img==='img_aurora')?2:0)*(r.size/74)),hand.y-r.size*0.008-grip[1]*wsc,scaleMul); // 拳が体に近い2体だけ銃身後端が顔に被らないよう前へ
   c.restore();
+  if(charSkin.img==='img_jellyfish')drawAnimeIllust(c,charSkin,0,p,r,'near');
   // 手のパーツだけを分けて武器の前面に出す（拳がグリップを握る形）
   drawAnimeIllust(c,charSkin,0,p,r,'hand');
   // 顔は武器より前に出して常に見えるようにする
