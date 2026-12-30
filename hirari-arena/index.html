@@ -839,6 +839,64 @@
     #lobbyModes #trainCountRow .smallBtn{min-height:20px;font-size:10px;padding:1px 7px;}
     #lobbyFoot .smallBtn{min-height:24px;font-size:11px;padding:2px 10px;}
   }
+
+  /* 縦持ちスマホ（2026-12-30 本人実機「全画面にしないとこうなります」）
+     ゲーム全体は90度回転して横画面になるが、CSSの max-height は
+     縦画面の高さで判定されるため、回転後の低いロビーに小さい画面向け
+     調整が当たらず、文字とボタンが重なっていた。fit() が付ける
+     body.portraitRotated で、回転後の実寸に合わせた詰めた配置にする。 */
+  #rotateGuide{display:none;}
+  body.portraitRotated:not(.isFullscreen):not(.streamPreset) #wrap:has(#lobbyPanel:not(.hidden)) #rotateGuide{
+    position:fixed;z-index:60;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);display:flex;align-items:center;gap:10px;
+    width:max-content;max-width:calc(100vw - 16px);padding:8px 8px 8px 14px;
+    color:var(--wa-paper);background:rgba(13,20,36,.94);border:1px solid var(--wa-gold);
+    border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.5);
+    font-size:13px;font-weight:bold;line-height:1.35;text-align:left;}
+  #rotateGuideText{white-space:normal;}
+  #rotateGuideBtn{flex:0 0 auto;min-height:44px;padding:10px 16px;border:none;border-radius:8px;
+    background:var(--wa-vermilion);color:var(--wa-paper);font-size:15px;font-weight:900;cursor:pointer;}
+  #rotateGuideBtn:active{filter:brightness(.88);}
+  body.portraitRotated #lobbyPanel{gap:3px;padding:6px 10px;overflow:hidden;}
+  body.portraitRotated #lobbyHead{gap:8px;align-items:flex-start;}
+  body.portraitRotated #lobbyHead h2{padding:4px 9px 5px;border-radius:8px;}
+  body.portraitRotated #lobbyHead h2 .logoTitle{font-size:17px;white-space:nowrap;}
+  body.portraitRotated #lobbyTagline{font-size:10px;margin-top:1px;white-space:nowrap;}
+  body.portraitRotated #lobbyTagline .tagJp{display:none;}
+  body.portraitRotated #lobbyTagline b{margin-right:0;}
+  body.portraitRotated #lobbyHead .lobbyMeta{gap:4px;max-width:58%;}
+  body.portraitRotated #lobbyPanel .lobbyPill{font-size:10px;padding:2px 8px;min-height:22px;}
+  body.portraitRotated #lobbyMain{grid-template-columns:20% 33% 1fr;gap:9px;align-items:stretch;min-height:0;}
+  body.portraitRotated .lobbyCard{padding:7px 9px;overflow:hidden;}
+  body.portraitRotated #lobbyProfileName{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  body.portraitRotated #lobbyLevel,body.portraitRotated #lobbyRank{font-size:11px;line-height:1.35;white-space:normal;}
+  body.portraitRotated #lobbyEquipList,body.portraitRotated #lobbyPanel #learnInfo,
+  body.portraitRotated #lobbyPanel #lobbyTournamentAuraBtn,body.portraitRotated #lobbyAccountName{display:none;}
+  body.portraitRotated #lobbyCenter{gap:2px;}
+  body.portraitRotated #lobbyPreview{width:min(100%,196px);}
+  body.portraitRotated #lobbyCharName{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  body.portraitRotated #lobbyModes{gap:3px;align-content:start;overflow:hidden;padding-right:0;}
+  body.portraitRotated #lobbyCpuBtn{min-height:39px;padding:4px 12px;font-size:17px;}
+  body.portraitRotated #lobbyCpuBtn small{font-size:9px;margin-top:0;}
+  body.portraitRotated #lobbyDiffRow{gap:4px;}
+  body.portraitRotated #lobbyDiffRow .diffBtn{min-height:22px;padding:2px;}
+  body.portraitRotated #lobbyDiffRow .diffBtn b{font-size:11px;}
+  body.portraitRotated #lobbyDiffDesc{font-size:9px;min-height:1.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  body.portraitRotated #lobbyQuickBtn,body.portraitRotated #lobbyRankedBtn{min-height:31px;font-size:13px;padding:3px 10px;}
+  body.portraitRotated #lobbyLockerBtn,body.portraitRotated #lobbySetPackBtn{min-height:27px;font-size:12px;padding:2px 9px;}
+  body.portraitRotated #lobbyRoomBtn,body.portraitRotated #lobbyPracticeBtn,
+  body.portraitRotated #lobbySpectateBtn,body.portraitRotated #lobbyBattlePassBtn{min-height:23px;font-size:11px;padding:2px 8px;}
+  body.portraitRotated .lobbyModeBtn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  body.portraitRotated #lobbyModes #trainCountRow{gap:4px;justify-content:flex-end;}
+  body.portraitRotated #lobbyModes #trainCountRow .smallBtn{min-height:20px;font-size:10px;padding:1px 7px;}
+  body.portraitRotated #lobbyModes #trainStatus{display:none;}
+  body.portraitRotated #lobbyFoot{gap:4px;justify-content:center;flex-wrap:nowrap;}
+  body.portraitRotated #lobbyFoot .smallBtn{min-height:24px;font-size:11px;padding:2px 10px;white-space:nowrap;}
+  /* 全画面ボタンはロビー（z-index:15）の下に隠れていたため前面へ。
+     縦持ちでは下の案内バーのボタンが主役で、こちらは対戦中用に残す。 */
+  #fullscreenBtn{z-index:26;min-height:38px;padding:8px 16px;}
+  /* ロビーでは右上の事前登録人数と重なるため左下へ置く（縦持ち回転時は見た目左上） */
+  #game:has(>#lobbyPanel:not(.hidden)) #fullscreenBtn{left:10px;right:auto;top:auto;bottom:6px;}
 </style>
 </head>
 <body>
@@ -887,7 +945,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-lobby-clean</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-portrait-lobby</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1229,10 +1287,11 @@
       </div>
     </div>
   </div>
+  <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-lobby-clean';
+const BUILD_VERSION='v2026.12.30-portrait-lobby';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -1357,6 +1416,7 @@ function fit(){
   cv.style.width=(W*s)+'px'; cv.style.height=(H*s)+'px';
   gameEl.style.width=(W*s)+'px'; gameEl.style.height=(H*s)+'px';
   gameEl.style.transform='translate(-50%,-50%)'+(rotated?' rotate(90deg)':'');
+  document.body.classList.toggle('portraitRotated',rotated);
 }
 addEventListener('resize',()=>{ fit(); if(typeof applyLayout==='function')applyLayout(layoutEditing?layoutDraft:settings.layout); });
 addEventListener('orientationchange',()=>setTimeout(()=>{ fit(); if(typeof applyLayout==='function')applyLayout(layoutEditing?layoutDraft:settings.layout); },60));
@@ -1373,6 +1433,7 @@ function isFullscreen(){ return !!(document.fullscreenElement||document.webkitFu
 function syncFullscreenBtn(){
   // 全画面になったら右上のボタンは消す（全画面でない時だけ表示）
   const fs=isFullscreen()||isStandalone();
+  document.body.classList.toggle('isFullscreen',fs);
   fullscreenBtn.classList.toggle('hidden',fs);
   fullscreenBtn.textContent='全画面';
   // 訓練場の練習装置／人工遅延は画面真ん中の行に固定（全画面でも動かさない）
@@ -1405,6 +1466,7 @@ async function toggleFullscreen(){
   setTimeout(()=>{ fit(); if(typeof applyLayout==='function')applyLayout(layoutEditing?layoutDraft:settings.layout); },60);
 }
 fullscreenBtn.addEventListener('click',toggleFullscreen);
+document.getElementById('rotateGuideBtn').addEventListener('click',toggleFullscreen);
 for(const ev of ['fullscreenchange','webkitfullscreenchange'])
   document.addEventListener(ev,()=>{
     syncFullscreenBtn();
@@ -2329,7 +2391,7 @@ const I18N={
 'BGM・マップ':['BGM / Map','BGM·맵','BGM·地图'],'学習リセット':['Reset Learning','학습 초기화','重置学习'],
 'ボタン配置':['Button Layout','버튼 배치','按钮布局'],'キー設定':['Key Settings','키 설정','按键设置'],
 'キー設定（PC）':['Key Settings (PC)','키 설정 (PC)','按键设置（PC）'],'マップ':['Map','맵','地图'],
-'閉じる':['Close','닫기','关闭'],'画面':['Display','화면','画面'],'全画面':['Fullscreen','전체 화면','全屏'],'音量':['Volume','음량','音量'],
+'閉じる':['Close','닫기','关闭'],'画面':['Display','화면','画面'],'全画面':['Fullscreen','전체 화면','全屏'],'スマホを横向きにすると大きく遊べるよ':['Turn your phone sideways for a bigger view','휴대폰을 가로로 돌리면 더 크게 플레이할 수 있어요','横置手机可以玩得更大'],'全画面で横向き':['Fullscreen landscape','전체 화면 가로','全屏横置'],'音量':['Volume','음량','音量'],
 '撃つ':['Shoot','쏘기','射击'],'ジャンプ':['Jump','점프','跳跃'],'ダッシュ':['Dash','대시','冲刺'],'カウンター':['Counter','카운터','反击'],
 'HIRARI ロビー':['HIRARI Lobby','HIRARI 로비','HIRARI 大厅'],'デモ版':['Demo','데모판','演示版'],
 'アカウント登録（任意）':['Create Account (optional)','계정 등록 (선택)','注册账号（可选）'],
