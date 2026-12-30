@@ -949,7 +949,7 @@
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-lobby-version</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.30-snowman-grip</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1295,7 +1295,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.30-lobby-version';
+const BUILD_VERSION='v2026.12.30-snowman-grip';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -3976,7 +3976,7 @@ function weaponGripPoint(skin){
     const g={star_ribbon:[-3.8,10.2],moon_witch:[0.6,8.4],melody_mic:[2,8.4],
       hero_star:[-1.4,12],sailor_star:[2,8.4],miko_bell:[2,8.4],cat_paw:[3.4,9],
       ninja_scroll:[2,9],ruby_flint:[-0.3, 8.5],rei_revolver:[0.5, 7.8],
-      sora_raygun:[3.0, 12.2],kon_wa_pistol:[0.1, 8.0],xmas_snowman:[-1.5,13.9] /*緑マフラーの握り中心。旧[2,13.8]はトリガー寄りにずれていた*/,aurora_post:[0,8.3],newyear_hagoita:[-0.3,7.8]};
+      sora_raygun:[3.0, 12.2],kon_wa_pistol:[0.1, 8.0],xmas_snowman:[0,8.2] /*緑マフラー上部の握り中心（絵の約21%・59%）。旧[-1.5,13.9]はマフラー下部基準で武器が顔の高さに浮き、手がマフラーから外れていた*/,aurora_post:[0,8.3],newyear_hagoita:[-0.3,7.8]};
     return g[skin.img]||[0,10];
   }
   return [5.5,7.6]; // 描画武器グリップ矩形(2,3,7,9.5)の中心
