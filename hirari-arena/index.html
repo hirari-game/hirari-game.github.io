@@ -1558,6 +1558,14 @@ body.portraitRotated .bpCell{min-height:27px;padding:2px 8px;font-size:11px}
 body.portraitRotated .bpClaim{padding:3px 9px;font-size:10px}
 body.portraitRotated #bpNote{padding:5px 12px 7px;font-size:10px}
 #settingsPanel{inset:0;transform:none;width:100%;height:100%;max-height:100%;box-sizing:border-box;padding:clamp(9px,1.7cqw,22px);text-align:left;background:#161819;box-shadow:none}
+/* 通信診断（開発者用）＋切断時の自動復帰バナー */
+#netDiagGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 12px;font-size:clamp(10px,1.35cqw,14px);line-height:1.5}
+#netDiagGrid .ndRow{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #33383a;padding:1px 0;min-width:0}
+#netDiagGrid .ndK{color:#aeb8ba;white-space:nowrap}
+#netDiagGrid .ndV{color:#f0eade;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+#netDiagNote{font-size:clamp(9px,1.2cqw,12px);color:#8d979a;margin-top:5px;line-height:1.45}
+#netResumeBanner{position:absolute;z-index:30;left:50%;top:12%;transform:translateX(-50%);max-width:92%;padding:10px 18px;text-align:center;color:#f0eade;background:rgba(18,20,22,.92);border:1px solid #8a5a4d;border-radius:4px;font:700 clamp(12px,1.9cqw,19px) system-ui,sans-serif;line-height:1.45;pointer-events:none}
+#netResumeBanner small{display:block;font-size:.72em;font-weight:600;color:#c8b9a8;margin-top:2px}
 #settingsPanel:not(.hidden){display:flex;flex-direction:column;gap:7px}
 #settingsPanel{overflow:hidden}
 .hirariPanelHead{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #484b4c;padding-bottom:6px;flex:none}
@@ -1980,7 +1988,7 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-cpu-lobby-fix</span><span id="lobbyNewsText">CPU戦の表示を整理しました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-net-diag-reconnect</span><span id="lobbyNewsText">通信診断と自動再接続を追加しました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -2072,6 +2080,7 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
         ・詳しくは<a href="terms.html" target="_blank" rel="noopener" style="color:#8df5ff">利用規約</a>と<a href="privacy.html" target="_blank" rel="noopener" style="color:#8df5ff">プライバシーポリシー</a>を見てね。
       </div>
     </div>
+    <div id="netResumeBanner" class="hidden" role="status" aria-live="polite"></div>
     <div id="settingsPanel" class="hidden">
       <div class="hirariPanelHead"><h2>設定</h2><button class="smallBtn" id="settingsCloseBtn" style="font-size:13px;padding:7px 26px">閉じる</button></div>
       <div id="settingsBody">
@@ -2167,6 +2176,26 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
 <div>      <h3>画面</h3>
       <div class="btnRow" id="settingsDisplayRow">
         <button class="smallBtn" id="settingsFullscreenBtn" aria-label="全画面表示の切り替え">全画面</button>
+      </div>
+</div>
+<div>      <h3>通信診断（開発者用）</h3>
+      <div class="btnRow">
+        <button class="smallBtn" id="netDiagToggle" aria-expanded="false">通信診断を表示</button>
+      </div>
+      <div id="netDiagBox" class="hidden">
+        <div id="netDiagGrid">
+          <div class="ndRow"><span class="ndK">判定方式</span><span class="ndV" id="ndAuth">—</span></div>
+          <div class="ndRow"><span class="ndK">通信経路</span><span class="ndV" id="ndTransport">—</span></div>
+          <div class="ndRow"><span class="ndK">サーバーPing</span><span class="ndV" id="ndServerPing">—</span></div>
+          <div class="ndRow"><span class="ndK">P2P状態</span><span class="ndV" id="ndP2pState">—</span></div>
+          <div class="ndRow"><span class="ndK">P2P Ping</span><span class="ndV" id="ndP2pPing">—</span></div>
+          <div class="ndRow"><span class="ndK">ジッター</span><span class="ndV" id="ndJitter">—</span></div>
+          <div class="ndRow"><span class="ndK">入力応答時間</span><span class="ndV" id="ndInputAck">—</span></div>
+          <div class="ndRow"><span class="ndK">FPS</span><span class="ndV" id="ndFps">—</span></div>
+          <div class="ndRow"><span class="ndK">再接続回数</span><span class="ndV" id="ndReconnects">0回</span></div>
+          <div class="ndRow"><span class="ndK">位置補正回数</span><span class="ndV" id="ndCorrections">0回</span></div>
+        </div>
+        <div id="netDiagNote">現在の通信方式をそのまま表示します（直接接続は無理に有効化しません）。IPアドレスは表示・保存しません。入力応答時間は入力送信からサーバー／ホストの確認（ack）が返るまでの時間です。</div>
       </div>
 </div>
 <div>      <h3>規約</h3>
@@ -2325,12 +2354,12 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2027.01.01-cpu-lobby-fix"></script>
-<script src="anime-atlas-hq.js?v=v2027.01.01-cpu-lobby-fix"></script>
-<script src="anime-idle-hq.js?v=v2027.01.01-cpu-lobby-fix"></script>
+<script src="anime-atlas.js?v=v2027.01.01-net-diag-reconnect"></script>
+<script src="anime-atlas-hq.js?v=v2027.01.01-net-diag-reconnect"></script>
+<script src="anime-idle-hq.js?v=v2027.01.01-net-diag-reconnect"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.01-cpu-lobby-fix';
+const BUILD_VERSION='v2027.01.01-net-diag-reconnect';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -6428,6 +6457,7 @@ function openSettings(){
   applyVolumeSetting();applyStickSensitivitySetting();applyCamFollowSetting();applyPracticeDelaySetting();applyDopaModeSetting();applySoundSetting();applyAttackModeSetting();
   applyJumpButtonSetting();applyBgmLoopSetting();syncMapSelect();syncBgmSelect();
   document.getElementById('settingsPanel').classList.remove('hidden');
+  if(typeof renderNetDiag==='function')renderNetDiag();
   playSfx('ui');
 }
 function closeSettings(){
@@ -9287,7 +9317,204 @@ const online={role:null,peer:null,conn:null,pc:null,dc:null,ws:null,queueWs:null
   jitter:0,prevRttSample:0,lastSnapAt:0,snapGapCount:0,snapBurstCount:0,snapCount:0,hostOppOff:{x:0,y:0},
   joinTimer:0,iceTimer:0,joinAttempt:0,reconnects:0,
   inputQueue:[],ackSeq:0,ackState:null,inputHistory:[],oppManeuver:0,oppPrevVel:null,epoch:0,selfOff:{x:0,y:0},
-  rtcState:null,rtcTimer:0,rtcCapTimer:0,peerCap:false,rtcIceQueue:[],rtcStartedAt:0,connectMs:0,serverAuth:false};
+  rtcState:null,rtcTimer:0,rtcCapTimer:0,peerCap:false,rtcIceQueue:[],rtcStartedAt:0,connectMs:0,serverAuth:false,
+  paused:false,intentionalLeave:false,resume:null,resumeSync:false,resumeUsedMs:0,resumeCountMatch:0};
+// 通信診断（開発者用）: 表示だけ。IPアドレスは取得・表示・保存しない。
+const netDiag={fps:0,lastFrameAt:0,serverRtt:null,p2pRtt:null,serverPingT0:0,p2pPingT0:0,
+  inputAckMs:null,inputSentAt:new Map(),lastAckSeqSeen:0,corrections:0,lastCorrectionAt:0,
+  reconnectAttempts:0,reconnectSuccess:0,lastPingSentAt:0,unstableShown:false};
+function netDiagNoteCorrection(mag){
+  const now=performance.now();
+  if(mag>1.5&&now-netDiag.lastCorrectionAt>200){ netDiag.corrections++;netDiag.lastCorrectionAt=now; }
+}
+function netDiagNoteInputSent(seq){
+  if(!seq)return;
+  netDiag.inputSentAt.set(seq,performance.now());
+  if(netDiag.inputSentAt.size>300){
+    const first=netDiag.inputSentAt.keys().next().value;
+    netDiag.inputSentAt.delete(first);
+  }
+}
+function netDiagNoteAck(ackSeq){
+  if(!ackSeq||ackSeq<=netDiag.lastAckSeqSeen)return;
+  netDiag.lastAckSeqSeen=ackSeq;
+  const sentAt=netDiag.inputSentAt.get(ackSeq);
+  if(sentAt){
+    const ms=performance.now()-sentAt;
+    if(ms>0&&ms<3000)
+      netDiag.inputAckMs=netDiag.inputAckMs===null?ms:netDiag.inputAckMs*0.8+ms*0.2;
+  }
+  for(const k of [...netDiag.inputSentAt.keys()])if(k<=ackSeq)netDiag.inputSentAt.delete(k);
+}
+function netDiagTransportText(){
+  if(online.transport==='server')return 'WebSocket（サーバー）';
+  if(online.transport==='bot')return 'WebSocket（日本サーバーボット）';
+  if(online.transport==='relay')return 'WebSocket（サーバー中継）';
+  if(online.transport==='direct')return 'WebRTC DataChannel（直接接続）';
+  if(online.transport==='p2p')return 'WebRTC（PeerJS）';
+  if(online.ws&&online.ws.readyState===1)return 'WebSocket（サーバー）';
+  if(online.conn&&online.conn.open)return 'WebRTC（PeerJS）';
+  return '未接続';
+}
+function netDiagP2pStateText(){
+  if(online.dc&&online.dc.readyState==='open')return '直接接続中';
+  if(online.rtcState==='negotiating')return '交渉中';
+  if(online.rtcState==='cap-wait')return '相手の対応待ち';
+  if(online.conn&&online.conn.open)return 'P2P接続中';
+  if(online.pc)return '状態: '+online.pc.connectionState;
+  if(online.serverAuth)return '未交渉（サーバー判定）';
+  return '未交渉';
+}
+function renderNetDiag(){
+  const box=document.getElementById('netDiagBox');
+  if(!box||box.classList.contains('hidden'))return;
+  const set=(id,v)=>{ const e=document.getElementById(id);if(e)e.textContent=v; };
+  const ms=v=>(v===null||v===undefined||!isFinite(v))?'—':Math.round(v)+'ms';
+  set('ndAuth',online.serverAuth?'SERVER AUTH':
+    (mode==='online'?(online.role==='host'?'HOST AUTH':'HOST AUTH（相手判定）'):'未接続'));
+  set('ndTransport',netDiagTransportText());
+  set('ndServerPing',ms(netDiag.serverRtt));
+  set('ndP2pState',netDiagP2pStateText());
+  set('ndP2pPing',ms(netDiag.p2pRtt));
+  set('ndJitter',(mode==='online'||online.jitter>0)?ms(online.jitter):'—');
+  set('ndInputAck',ms(netDiag.inputAckMs));
+  set('ndFps',netDiag.fps>0?String(Math.round(netDiag.fps)):'—');
+  set('ndReconnects',netDiag.reconnectAttempts+'回（成功'+netDiag.reconnectSuccess+'回）');
+  set('ndCorrections',netDiag.corrections+'回');
+}
+function netDiagSendPings(){
+  const now=performance.now();
+  if(now-netDiag.lastPingSentAt<1000)return;
+  netDiag.lastPingSentAt=now;
+  // サーバーPing: WebSocket経由でpingを送り、pongのt0で対応付ける。
+  // サーバー権威ではWorkerが直接pongを返す。直接接続中も合図用WSが残れば測れる。
+  try{
+    if(online.ws&&online.ws.readyState===1){
+      netDiag.serverPingT0=now;
+      online.ws.send(JSON.stringify({t:'ping',t0:now}));
+    }
+  }catch(e){}
+  // P2P Ping: DataChannel／PeerJS接続へ直接pingを送る（交渉は新たに始めない）。
+  try{
+    if(online.dc&&online.dc.readyState==='open'){
+      netDiag.p2pPingT0=now+0.5;
+      online.dc.send(JSON.stringify({t:'ping',t0:netDiag.p2pPingT0}));
+    }else if(online.conn&&online.conn.open){
+      netDiag.p2pPingT0=now+0.5;
+      online.conn.send({t:'ping',t0:netDiag.p2pPingT0});
+    }
+  }catch(e){}
+}
+// ---- 切断からの自動復帰（サーバー権威の部屋のみ） ----
+// 自分のWSが切れたら同じコード・同じ役割で入り直し、相手が切れたら
+// 復帰を待つ。どちらも試合を一時停止表示にし、入力送信を止めるので
+// サーバー側の試合も進まない（新Workerではサーバーも明示的に止める）。
+// 復帰期限は15秒。意図的な切断の悪用を防ぐため1試合で最大3回・
+// 合計45秒まで。それを超えたら従来通り終了する。
+const NET_RESUME_GRACE_MS=15000;
+function netResumeBanner(html){
+  const b=document.getElementById('netResumeBanner');
+  if(!b)return;
+  if(html===null){ b.classList.add('hidden');b.innerHTML='';return; }
+  b.innerHTML=html;b.classList.remove('hidden');
+}
+function netResumePhaseText(kind,elapsedMs){
+  const remain=Math.max(0,Math.ceil((NET_RESUME_GRACE_MS-elapsedMs)/1000));
+  const who=kind==='peer'?'相手':'自分';
+  if(elapsedMs<1000)return '通信が切れたよ。自動復帰を試してるよ…<small>'+who+'の再接続中</small>';
+  if(elapsedMs<3000)return '通信が不安定だよ。再接続してるよ…<small>'+who+'の復帰待ち</small>';
+  if(elapsedMs<10000)return '試合を一時停止して再接続してるよ…<small>'+who+'が戻ったら続きから再開するよ</small>';
+  return '復帰期限まであと'+remain+'秒<small>'+who+'が戻らなければ試合を終了するよ</small>';
+}
+function netResumeCanStart(){
+  return mode==='online'&&online.serverAuth&&!!online.code&&
+    (online.role==='host'||online.role==='guest')&&roundState!=='over'&&
+    !online.intentionalLeave&&online.resumeCountMatch<3&&online.resumeUsedMs<45000;
+}
+function netResumeStart(kind){
+  if(online.resume||!netResumeCanStart())return false;
+  online.resume={kind,startedAt:performance.now(),attempt:0,timer:0,gen:online.gen};
+  online.paused=true;
+  online.resumeCountMatch++;
+  online.inputHistory=[];online.pendingEdges=null;
+  netResumeBanner(netResumePhaseText(kind,0));
+  const tick=()=>{
+    const r=online.resume;
+    if(!r)return;
+    const elapsed=performance.now()-r.startedAt;
+    if(elapsed>=NET_RESUME_GRACE_MS){
+      netResumeClear(false);
+      onlineFail(kind==='peer'
+        ?'相手が戻らなかったよ。もう一度プライベートを押すか、コードで参加してね。'
+        :'サーバーとの接続が切れたよ。もう一度プライベートを押すか、コードで参加してね。');
+      return;
+    }
+    netResumeBanner(netResumePhaseText(kind,elapsed));
+    r.timer=setTimeout(tick,250);
+  };
+  online.resume.timer=setTimeout(tick,250);
+  if(kind==='self')netResumeAttempt();
+  return true;
+}
+async function netResumeAttempt(){
+  const r=online.resume;
+  if(!r||r.kind!=='self')return;
+  const delays=[0,500,1000,2000,3000,3000,3000];
+  const delay=delays[Math.min(r.attempt,delays.length-1)];
+  r.attempt++;netDiag.reconnectAttempts++;
+  await new Promise(res=>setTimeout(res,delay));
+  if(!online.resume||online.resume!==r)return;
+  if(performance.now()-r.startedAt>=NET_RESUME_GRACE_MS)return;
+  const ok=await onlineTryRelay(online.role,online.code,{resume:true});
+  if(!online.resume||online.resume!==r)return;
+  if(ok){
+    // hello／スナップショット受信で確定する。少し待っても来なければ次を試す。
+    setTimeout(()=>{ if(online.resume===r)netResumeAttempt(); },2500);
+  }else{
+    netResumeAttempt();
+  }
+}
+function netResumeClear(success){
+  const r=online.resume;
+  if(r){
+    clearTimeout(r.timer);
+    online.resumeUsedMs+=performance.now()-r.startedAt;
+    if(success)netDiag.reconnectSuccess++;
+  }
+  online.resume=null;online.paused=false;
+  netResumeBanner(null);
+}
+function netResumeSucceeded(){
+  if(!online.resume)return;
+  online.resumeSync=true;
+  online.inputHistory=[];online.targets=null;online.selfOff={x:0,y:0};
+  netResumeClear(true);
+  online.connected=true;online.connecting=false;
+  online.lastRemoteAt=performance.now();
+  // サーバーからスコア・位置・弾・クールダウンを含む最新状態を取り直す
+  onlineRelaySend({t:'ready',v:5,mapId:currentMap.id,
+    rating:online.myRating||loadRating().rating,level:playerLevel(),name:myDisplayName(),
+    ranked:online.ranked,skins:localSkinPayload(),skinIdx:skinIdxArr(onlineSelf())});
+}
+setInterval(()=>{
+  netDiagSendPings();
+  renderNetDiag();
+  // 無音検知: WSが開いたままでもスナップショットが止まったら不安定表示、
+  // 6秒止まったら切断とみなして自動復帰へ入る（半開き接続対策）。
+  if(mode==='online'&&online.serverAuth&&online.connected&&!online.resume&&
+     (roundState==='fight'||roundState==='count')){
+    const silent=performance.now()-online.lastRemoteAt;
+    if(silent>6000&&online.ws){
+      try{ online.ws.close(); }catch(e){}
+    }else if(silent>3000&&!netDiag.unstableShown){
+      netDiag.unstableShown=true;
+      netResumeBanner('通信が不安定だよ…<small>サーバーからの応答を待ってるよ</small>');
+    }else if(silent<=3000&&netDiag.unstableShown){
+      netDiag.unstableShown=false;
+      if(!online.resume)netResumeBanner(null);
+    }
+  }
+},500);
 function onlineSelf(){ return online.role==='host'?p1:p2; }
 function onlineOpp(){ return online.role==='host'?p2:p1; }
 function onlineSelfIdx(){ return online.role==='host'?0:1; }
@@ -9351,6 +9578,9 @@ function onlineRelaySend(obj){
   return false;
 }
 function onlineCleanup(){
+  if(online.resume){ clearTimeout(online.resume.timer);online.resume=null; }
+  online.paused=false;online.resumeSync=false;netResumeBanner(null);
+  netDiag.unstableShown=false;
   online.gen++;
   clearTimeout(online.joinTimer);clearInterval(online.iceTimer);online.iceTimer=0;
   clearTimeout(online.rtcTimer);clearTimeout(online.rtcCapTimer);
@@ -9399,6 +9629,8 @@ function startOnlineMatch(role){
   online.targets=null;online.prevScores=[0,0];online.prevBulletIds=new Set();
   online.jitter=0;online.prevRttSample=0;online.lastSnapAt=0;online.snapGapCount=0;online.snapBurstCount=0;online.snapCount=0;online.hostOppOff={x:0,y:0};online.rttMin=9999;
   online.inputQueue=[];online.ackSeq=0;online.ackState=null;online.inputHistory=[];online.oppManeuver=0;online.oppPrevVel=null;online.peerTimeline=false;online.selfOff={x:0,y:0};
+  online.paused=false;online.intentionalLeave=false;online.resumeUsedMs=0;online.resumeCountMatch=0;
+  netDiag.inputSentAt.clear();netDiag.lastAckSeqSeen=0;
   if(role==='host'&&!online.serverAuth)online.epoch=(online.epoch||0)+1; // サーバー権威ではepochはサーバーが決める
   p1.isCPU=false;p2.isCPU=false;
   p1.params=Object.assign({},DEFAULT_GENOME);p2.params=Object.assign({},DEFAULT_GENOME);
@@ -9637,6 +9869,16 @@ function onlineApplySnapshot(snap){
     if(iv>40)online.snapGapCount++;
   }
   online.lastSnapAt=online.lastRemoteAt;online.snapCount++;
+  netDiagNoteAck(snap.ackSeq||0);
+  if(online.resumeSync){
+    // 復帰直後: スコア・位置・弾・クールダウンをサーバーの現在値へ
+    // そのまま合わせる（予測の残りやキル演出の二重再生をしない）。
+    online.resumeSync=false;
+    if(snap.p1)onlineApplyFullState(p1,snap.p1);
+    if(snap.p2)onlineApplyFullState(p2,snap.p2);
+    online.prevScores=[p1.score,p2.score];
+    online.inputHistory=[];online.selfOff={x:0,y:0};
+  }
   if(snap.ackT&&snap.ackT!==online.lastAckTSeen){
     online.lastAckTSeen=snap.ackT;
     onlineNoteRtt(performance.now()-snap.ackT);
@@ -9765,6 +10007,12 @@ function onlineOnData(data){
   if(typeof data==='string'){ try{ msg=JSON.parse(data); }catch(e){ return; } }
   if(!msg||typeof msg!=='object')return;
   online.lastRemoteAt=performance.now();online.recvCount++;
+  if(msg.t==='relay-peer-resumed'){
+    if(online.resume&&online.resume.kind==='peer')netResumeSucceeded();
+    return;
+  }
+  if(online.resume&&online.resume.kind==='self'&&(msg.t==='hello'||msg.t==='s'||msg.t==='snap'))
+    netResumeSucceeded();
   if(msg.t==='rtc-cap'&&online.role==='host'){
     online.peerCap=true;
     if(online.rtcState==='cap-wait')onlineStartDirectOffer();
@@ -9841,7 +10089,12 @@ function onlineOnData(data){
   }else if(msg.t==='ping'){
     onlineSend({t:'pong',t0:msg.t0});
   }else if(msg.t==='pong'&&msg.t0){
-    onlineNoteRtt(performance.now()-msg.t0);
+    const rttMs=performance.now()-msg.t0;
+    if(msg.t0===netDiag.serverPingT0&&rttMs>0&&rttMs<3000)
+      netDiag.serverRtt=netDiag.serverRtt===null?rttMs:netDiag.serverRtt*0.8+rttMs*0.2;
+    else if(msg.t0===netDiag.p2pPingT0&&rttMs>0&&rttMs<3000)
+      netDiag.p2pRtt=netDiag.p2pRtt===null?rttMs:netDiag.p2pRtt*0.8+rttMs*0.2;
+    onlineNoteRtt(rttMs);
   }else if((msg.t==='snap'||msg.t==='s')&&(online.role==='guest'||online.serverAuth)){
     if(mode!=='online')startOnlineMatch(online.role||'guest');
     onlineApplySnapshot(onlineExpandSnapshot(msg));
@@ -10060,7 +10313,7 @@ function onlineRelayBase(){
 }
 // 戻り値: true=リレーで部屋に入れた（ホストは相手待ち、ゲストは相手あり）
 //         false=リレー不可／部屋なし（呼び出し側がP2Pへフォールバック）
-function onlineTryRelay(role,code){
+function onlineTryRelay(role,code,opts){
   return new Promise(resolve=>{
     let settled=false;
     const done=v=>{ if(!settled){ settled=true;resolve(v); } };
@@ -10082,7 +10335,11 @@ function onlineTryRelay(role,code){
           rating:online.myRating||loadRating().rating,level:playerLevel(),name:myDisplayName(),
           ranked:online.ranked,skins:localSkinPayload(),
           skinIdx:skinIdxArr(onlineSelf())});
-        if(role==='host'){
+        if(opts&&opts.resume){
+          online.transport='server';online.serverAuth=true;
+          sendReady();
+          done(true);
+        }else if(role==='host'){
           onlineSetStatus('部屋を作ったよ。このコードを相手に伝えてね。相手が参加したらサーバー判定で自動で始まるよ。相手のコードで参加する場合は下の欄に入れてね。',code);
           sendReady();
           done(true);
@@ -10101,10 +10358,18 @@ function onlineTryRelay(role,code){
         done(false);return;
       }
       if(msg.t==='relay-peer-joined'){
-        onlineSetStatus('相手が来た！サーバーが対戦を始めるよ…',role==='host'?online.code:'');
+        if(online.resume&&online.resume.kind==='peer')netResumeSucceeded();
+        else onlineSetStatus('相手が来た！サーバーが対戦を始めるよ…',role==='host'?online.code:'');
+        return;
+      }
+      if(msg.t==='relay-peer-resumed'){
+        if(online.resume&&online.resume.kind==='peer')netResumeSucceeded();
         return;
       }
       if(msg.t==='relay-peer-left'){
+        // 試合中の切断は即終了せず、15秒の復帰待ちに入る。
+        // 意図的な退出（final）と試合外は従来通り終了する。
+        if(!msg.final&&(online.resume||netResumeStart('peer')))return;
         if(online.connected||mode==='online')
           onlineFail('相手が退出したよ。もう一度プライベートを押すか、コードで参加してね。');
         return;
@@ -10120,7 +10385,9 @@ function onlineTryRelay(role,code){
       if(online.transport==='direct'&&online.dc&&online.dc.readyState==='open'){
         return; // 直接接続で対戦中。サーバー経由は合図交換用だったので問題ない
       }
-      if(online.connected||mode==='online'){
+      if(online.resume||netResumeStart('self')){
+        // 同じコード・同じ役割で自動で入り直す（netResumeAttempt）
+      }else if(online.connected||mode==='online'){
         onlineFail('サーバーとの接続が切れたよ。もう一度プライベートを押すか、コードで参加してね。');
       }else if(role==='host'){
         // 相手待ちの間にリレーが切れたら、同じコードでP2P部屋へ自動で切り替え
@@ -10434,6 +10701,8 @@ async function onlineJoinRoom(attempt,skipRelay){
   });
 }
 function onlineLeave(){
+  online.intentionalLeave=true;
+  if(online.resume)netResumeClear(false);
   onlineSend({t:'bye'});
   onlineCleanup();
   if(mode==='online')stopToTitle(); // ロビーへ戻る
@@ -10448,6 +10717,9 @@ function onlineTick(now,force){
   if(mode!=='online'||!online.connected)return;
   // pingは1秒に1回（ホスト側もRTTを表示できるように。ゲストはackTでも測れる）
   if(now-online.lastPingAt>1000){ online.lastPingAt=now;onlineSend({t:'ping',t0:now}); }
+  // 一時停止中は入力を送らない。サーバーは入力で試合を進めるため、
+  // これで相手側・サーバー側とも試合が止まる（pingだけ続ける）。
+  if(online.paused)return;
   if(!force&&now-online.lastSentAt<15)return;
   online.lastSentAt=now;
   if(online.role==='host'&&!online.serverAuth)onlineSend(onlineSnapshot());
@@ -10460,6 +10732,7 @@ function onlineTick(now,force){
       for(const k of ['jump','dash','shoot','counter'])if(online.pendingEdges[k])inp[k]=true;
       online.pendingEdges=null;
     }
+    netDiagNoteInputSent(online.inputSeq+1);
     if(online.peerLegacy)onlineSend({t:'input',seq:++online.inputSeq,t0:now,input:inp});
     else onlineSend({t:'i',q:++online.inputSeq,e:online.epoch,t0:Math.round(now),
       d:[Math.round(inp.x*100),Math.round(inp.y*100),
@@ -10639,12 +10912,13 @@ function onlineGuestCorrect(dt){
     } return;
   }
   if(err<4){ clampFighterToGround(self);return; }
-  if(err>220){ self.x=gx;self.y=gy;online.selfOff={x:0,y:0};clampFighterToGround(self);return; }
+  if(err>220){ netDiagNoteCorrection(err);self.x=gx;self.y=gy;online.selfOff={x:0,y:0};clampFighterToGround(self);return; }
   if(ONLINE_NET_MODE==='old'){
     const k=(1-Math.exp(-dt*6))*(err/(err+16));
     let cx=dx*k,cy=dy*k;
     const cap=(err>70?460:120)*dt,cm=Math.hypot(cx,cy);
     if(cm>cap){ cx*=cap/cm;cy*=cap/cm; }
+    netDiagNoteCorrection(Math.hypot(cx,cy));
     self.x+=cx;self.y+=cy;clampFighterToGround(self);return;
   }
   if(t.replay&&t.clone){
@@ -10653,6 +10927,7 @@ function onlineGuestCorrect(dt){
     // 速度と引っ張り合って脈打つのが自キャラの飛びの主因だった）。
     const off=online.selfOff||(online.selfOff={x:0,y:0});
     if(!t.applied&&err>10){
+      netDiagNoteCorrection(err);
       t.applied=true;
       off.x+=self.x-t.clone.x;off.y+=self.y-t.clone.y;
       const om=Math.hypot(off.x,off.y);
@@ -10673,6 +10948,7 @@ function onlineGuestCorrect(dt){
   let cx=dx*k,cy=dy*k;
   const cap=Math.min(820,110+err*8)*dt,cm=Math.hypot(cx,cy);
   if(cm>cap){ cx*=cap/cm;cy*=cap/cm; }
+  netDiagNoteCorrection(Math.hypot(cx,cy));
   self.x+=cx;self.y+=cy;
   clampFighterToGround(self); // 補正で足場へ沈んだら上面で止める
 }
@@ -10718,6 +10994,7 @@ function onlineGuestPredict(dt){
       // 入力フレームを履歴に残し、そのままホストへ送る（タイムライン方式）。
       // ホストが適用済みseqを返したら、未適用分だけ再適用して調停できる。
       const seq=++online.inputSeq;
+      netDiagNoteInputSent(seq);
       online.inputHistory.push({seq,dt,inp:Object.assign({},inp)});
       if(online.inputHistory.length>300)online.inputHistory.splice(0,online.inputHistory.length-300);
       onlineSend({t:'i',q:seq,e:online.epoch,t0:Math.round(performance.now()),u:Math.round(dt*10000),
@@ -17412,6 +17689,16 @@ document.getElementById('lobbyTournamentAuraBtn').addEventListener('pointerdown'
 document.getElementById('jellyfishAuraBtn').addEventListener('pointerdown',e=>{ e.preventDefault();toggleJellyfishAura(); });
 document.getElementById('lobbyJellyfishAuraBtn').addEventListener('pointerdown',e=>{ e.preventDefault();toggleJellyfishAura(); });
 bindTitleTap('settingsCloseBtn',()=>closeSettings());
+bindTitleTap('netDiagToggle',()=>{
+  const box=document.getElementById('netDiagBox');
+  const btn=document.getElementById('netDiagToggle');
+  if(!box||!btn)return;
+  const show=box.classList.contains('hidden');
+  box.classList.toggle('hidden',!show);
+  btn.textContent=show?'通信診断を隠す':'通信診断を表示';
+  btn.setAttribute('aria-expanded',show?'true':'false');
+  if(show){ renderNetDiag();box.scrollIntoView({block:'nearest'}); }
+});
 bindTitleTap('lobbyLangBtn',()=>openSettings());
 document.getElementById('bgmVolumeRange').addEventListener('input',e=>setVolume('bgm',Number(e.target.value)));
 document.getElementById('sfxVolumeRange').addEventListener('input',e=>setVolume('sfx',Number(e.target.value)));
@@ -19049,6 +19336,14 @@ function scheduleFrame(){
 setInterval(()=>{ if(mode==='online'&&online.connected)onlineTick(performance.now()); },16);
 function frame(now){
   scheduleFrame();
+  if(netDiag.lastFrameAt>0){
+    const fdt=now-netDiag.lastFrameAt;
+    if(fdt>0&&fdt<1000){
+      const fps=1000/fdt;
+      netDiag.fps=netDiag.fps>0?netDiag.fps*0.9+fps*0.1:fps;
+    }
+  }
+  netDiag.lastFrameAt=now;
   lastFrameAt=now;
   try{ step(now); }
   catch(err){
@@ -19096,7 +19391,10 @@ function step(now){
   // 化が体感ラグの要因になるため）。描画は1フレームに1回だけ。
   const chunks=Math.max(1,Math.ceil(realDt/(1/60)));
   const dt=realDt/chunks;
-  for(let i=0;i<chunks;i++)simStep(dt,now);
+  // 切断復帰待ちの間はローカルの予測・物理も止める（復帰時にサーバー
+  // 状態へ合わせ直すので、止めている間にずれることはない）。
+  if(!(mode==='online'&&online.paused))
+    for(let i=0;i<chunks;i++)simStep(dt,now);
   onlineTick(now);
   syncEndPanel();
   updateCounterButton();
