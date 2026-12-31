@@ -1929,7 +1929,7 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-new4-grip-hq</span><span id="lobbyNewsText">主力4体と武器8種の画質・切り抜き・握り方を直しました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-hand-fix</span><span id="lobbyNewsText">主力4体をパーツ分解し、手を自然に直しました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -2274,11 +2274,11 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2026.12.31-new4-grip-hq"></script>
-<script src="anime-atlas-hq.js?v=v2026.12.31-new4-grip-hq"></script>
+<script src="anime-atlas.js?v=v2026.12.31-hand-fix"></script>
+<script src="anime-atlas-hq.js?v=v2026.12.31-hand-fix"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-new4-grip-hq';
+const BUILD_VERSION='v2026.12.31-hand-fix';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -4896,6 +4896,27 @@ function clipAnimeHand(c,skin,rect,pose){
     c.ellipse(hand.x-r.size*0.040,hand.y+r.size*0.018,r.size*0.034,r.size*0.021,-0.18,0,7); // 手位置データは指先基準なので拳中心へ寄せる
   c.clip();
 }
+// イラスト分解: 手パーツだけを切り分ける（2026-12-31 本人指示「イラストを分解して作って」）。
+// キャラ絵は頭・髪・体・腕・手・脚に分け、手は元イラストの塗りのまま
+// 前手（ハンドガード）と後ろ手（ピストルグリップ）を別パーツとして武器の前面へ重ねる。
+// Canvasで拳を描き足す形は手が雑に見えたため使わない。
+function gripHandPoint(skin,rect,pose,front){
+  const cols=ANIME_GRIP_HANDS[skin.img];if(!cols)return null;
+  const col=(pose&&typeof pose.col==='number')?pose.col:0;
+  const d=cols[Math.max(0,Math.min(37,col))];
+  const hand=animeHandPos(skin,rect,pose);
+  const dx=front?d[0]:d[2]+0.018, dy=front?d[1]:d[3]+0.042;
+  return {x:hand.x+dx*rect.size,y:hand.y+dy*rect.size+rect.size*0.004,tilt:front?-0.08:-0.55};
+}
+function clipAnimeHandPart(c,skin,rect,pose,front){
+  const r=rect||ANIME_HITBOX_RECT;
+  const pt=gripHandPoint(skin,r,pose,front);
+  if(!pt){clipAnimeHand(c,skin,r,pose);return;}
+  c.beginPath();
+  // 手首側（左）まで含めた楕円で、手パーツだけを切り取る
+  c.ellipse(pt.x-r.size*0.010,pt.y,front?r.size*0.046:r.size*0.042,r.size*0.034,pt.tilt,0,7);
+  c.clip();
+}
 function clipAnimeArm(c,skin,rect,pose,bodyCut){
   const r=rect||ANIME_HITBOX_RECT;
   const pts=animeArmPolygon(skin,r,pose,bodyCut);
@@ -5009,7 +5030,7 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
   // 手前レイヤーは武器の揺れ・反動（wx,wy）に追従させ、グリップから離れないようにする。
   // ただしクラゲ少女は拳をずらすと袖から離れて二重に見えるため、拳は元の位置に固定し
   // 武器の揺れ・反動だけを拳の中で受ける。
-  if(layer==='hand'){c.translate(p.wx||0,p.wy||0);clipAnimeHand(c,skin,r,p);}
+  if(layer==='hand'||layer==='handFront'||layer==='handRear'){c.translate(p.wx||0,p.wy||0);if(layer==='hand')clipAnimeHand(c,skin,r,p);else clipAnimeHandPart(c,skin,r,p,layer==='handFront');}
   // クラゲ少女は体を欠けさせない。全身→銃→下腕の順で、上の腕は銃の後ろ、
   // 下の腕は銃の前という前後関係だけを作る（切り抜くと胴側に隙間が出る）。
   else if(layer)clipAnimeArm(c,skin,r,p,layer==='body');
@@ -5189,40 +5210,6 @@ function weaponGripPoint(skin){
 // 元絵の手は武器の下に隠れて握って見えなかったため、前手はハンドガード、
 // 後ろ手はピストルグリップの位置に拳を武器の前面へ描き、指の溝で巻き付ける。
 const ANIME_GRIP_HANDS={"img_silver":[[0.057,0.036,-0.057,-0.036],[0.057,0.036,-0.057,-0.036],[0.057,0.036,-0.057,-0.036],[0.057,0.036,-0.057,-0.036],[0.057,0.036,-0.057,-0.036],[0.059,0.037,-0.059,-0.037],[0.056,0.013,-0.056,-0.013],[0.05,0.007,-0.05,-0.007],[0.056,0.011,-0.056,-0.011],[0.056,0.015,-0.056,-0.015],[0.056,0.009,-0.056,-0.009],[0.049,0.007,-0.049,-0.007],[0.054,0.008,-0.054,-0.008],[0.057,0.036,-0.057,-0.036],[0.057,0.036,-0.057,-0.036],[0.057,0.036,-0.057,-0.036],[0.057,0.036,-0.057,-0.036],[0.056,0.034,-0.056,-0.034],[0.056,0.034,-0.056,-0.034],[0.056,0.034,-0.056,-0.034],[0.054,0.032,-0.054,-0.032],[0.054,0.032,-0.054,-0.032],[0.054,0.032,-0.054,-0.032],[0.046,-0.007,-0.046,0.007],[0.046,-0.007,-0.046,0.007],[0.046,-0.007,-0.046,0.007],[0.054,0.005,-0.054,-0.005],[0.054,0.005,-0.054,-0.005],[0.052,0.011,-0.052,-0.011],[0.052,0.011,-0.052,-0.011],[0.052,0.011,-0.052,-0.011],[0.052,0.011,-0.052,-0.011],[0.086,0.042,-0.086,-0.042],[0.086,0.042,-0.086,-0.042],[0.086,0.042,-0.086,-0.042],[0.05,0.008,-0.05,-0.008],[0.05,0.008,-0.05,-0.008],[0.057,0.036,-0.057,-0.036]],"img_magical":[[0.088,0.005,-0.088,-0.005],[0.088,0.005,-0.088,-0.005],[0.088,0.005,-0.088,-0.005],[0.088,0.005,-0.088,-0.005],[0.088,0.005,-0.088,-0.005],[0.1,0.012,-0.1,-0.012],[0.098,0.013,-0.098,-0.013],[0.096,0.017,-0.096,-0.017],[0.101,0.007,-0.101,-0.007],[0.102,0.007,-0.102,-0.007],[0.1,0.011,-0.1,-0.011],[0.098,0.02,-0.098,-0.02],[0.102,0.0,-0.102,0.0],[0.088,0.005,-0.088,-0.005],[0.088,0.005,-0.088,-0.005],[0.088,0.005,-0.088,-0.005],[0.088,0.005,-0.088,-0.005],[0.106,0.004,-0.106,-0.004],[0.106,0.004,-0.106,-0.004],[0.106,0.004,-0.106,-0.004],[0.102,0.029,-0.102,-0.029],[0.102,0.029,-0.102,-0.029],[0.102,0.029,-0.102,-0.029],[0.089,0.035,-0.089,-0.035],[0.089,0.035,-0.089,-0.035],[0.089,0.035,-0.089,-0.035],[0.089,0.035,-0.089,-0.035],[0.089,0.035,-0.089,-0.035],[0.086,0.028,-0.086,-0.028],[0.086,0.028,-0.086,-0.028],[0.086,0.028,-0.086,-0.028],[0.086,0.028,-0.086,-0.028],[0.094,0.051,-0.094,-0.051],[0.094,0.051,-0.094,-0.051],[0.094,0.051,-0.094,-0.051],[0.094,-0.011,-0.094,0.011],[0.094,-0.011,-0.094,0.011],[0.088,0.005,-0.088,-0.005]],"img_witch":[[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0],[0.075,0.0,-0.075,0.0]],"img_jellyfish":[[0.094,0.044,-0.094,-0.044],[0.094,0.044,-0.094,-0.044],[0.094,0.044,-0.094,-0.044],[0.094,0.044,-0.094,-0.044],[0.094,0.044,-0.094,-0.044],[0.096,0.047,-0.096,-0.047],[0.117,0.045,-0.117,-0.045],[0.092,0.017,-0.092,-0.017],[0.1,0.012,-0.1,-0.012],[0.131,0.033,-0.131,-0.033],[0.101,0.01,-0.101,-0.01],[0.096,0.017,-0.096,-0.017],[0.123,0.015,-0.123,-0.015],[0.094,0.044,-0.094,-0.044],[0.094,0.044,-0.094,-0.044],[0.094,0.044,-0.094,-0.044],[0.094,0.044,-0.094,-0.044],[0.121,0.041,-0.121,-0.041],[0.121,0.041,-0.121,-0.041],[0.121,0.041,-0.121,-0.041],[0.053,0.049,-0.053,-0.049],[0.053,0.049,-0.053,-0.049],[0.053,0.049,-0.053,-0.049],[0.083,0.008,-0.083,-0.008],[0.083,0.008,-0.083,-0.008],[0.083,0.008,-0.083,-0.008],[0.083,0.008,-0.083,-0.008],[0.083,0.008,-0.083,-0.008],[0.09,0.023,-0.09,-0.023],[0.09,0.023,-0.09,-0.023],[0.09,0.023,-0.09,-0.023],[0.09,0.023,-0.09,-0.023],[0.146,0.028,-0.146,-0.028],[0.146,0.028,-0.146,-0.028],[0.112,0.047,-0.112,-0.047],[0.085,0.037,-0.085,-0.037],[0.085,0.037,-0.085,-0.037],[0.094,0.044,-0.094,-0.044]]};
-function drawGripFists(c,charSkin,weaponSkin,pose,rect){
-  const cols=ANIME_GRIP_HANDS[charSkin.img];
-  if(!cols||!weaponSkin||typeof NEW_RIFLE_GEO==='undefined'||!NEW_RIFLE_GEO[weaponSkin.id])return;
-  const p=pose||idleAnimePose(performance.now()/1000);
-  const r=rect||ANIME_HITBOX_RECT;
-  const col=(typeof p.col==='number')?p.col:0;
-  const d=cols[Math.max(0,Math.min(37,col))];
-  const hand=animeHandPos(charSkin,r,p);
-  const skinCol=(ANIME_HAND_DATA[charSkin.img]||{}).hand||'#ffe3d3';
-  const sleeveCol=(ANIME_HAND_DATA[charSkin.img]||{}).sleeve||'#3a3f46';
-  const rot=p.wrot||0,cos=Math.cos(rot),sin=Math.sin(rot);
-  const pts=[[d[2]+0.018,d[3]+0.042,-0.55],[d[0],d[1],-0.08]]; // 後ろ手はピストルグリップへ寄せる, 前手はハンドガード
-  for(const [dx,dy,tilt] of pts){
-    let x=hand.x+dx*r.size,y=hand.y+dy*r.size+r.size*0.004;
-    const ox=x-hand.x,oy=y-hand.y;
-    x=hand.x+ox*cos-oy*sin+(p.wx||0);y=hand.y+ox*sin+oy*cos+(p.wy||0);
-    c.save();c.translate(x,y);c.rotate(rot+tilt);
-    const rx=r.size*0.031,ry=r.size*0.026;
-    c.fillStyle='rgba(0,0,0,.28)';
-    c.beginPath();c.ellipse(rx*0.12,ry*0.22,rx,ry,0,0,7);c.fill();
-    // 拳
-    c.fillStyle=skinCol;c.strokeStyle='rgba(90,50,35,.55)';
-    c.beginPath();c.ellipse(0,0,rx,ry,0,0,7);c.fill();c.stroke();
-    // 親指
-    c.beginPath();c.ellipse(-rx*0.55,-ry*0.72,rx*0.42,ry*0.34,-0.6,0,7);c.fill();c.stroke();
-    // 指の溝（武器を巻く向き）
-    c.strokeStyle='rgba(120,72,52,.45)';c.lineWidth=Math.max(1,r.size*0.004);c.lineCap='round';
-    for(const fy of [-0.42,0,0.42]){
-      c.beginPath();c.moveTo(-rx*0.72,fy*ry-ry*0.12);
-      c.quadraticCurveTo(0,fy*ry+ry*0.30,rx*0.74,fy*ry-ry*0.10);c.stroke();
-    }
-    c.restore();
-  }
-}
 function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   const p=pose||idleAnimePose(performance.now()/1000);
   const r=rect||ANIME_HITBOX_RECT;
@@ -5270,9 +5257,14 @@ function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   drawAnimatedWeapon(c,weaponSkin,charSkin.dark||'#0d6e96',p,
     hand.x-r.size*0.038-grip[0]*wsc+((charSkin.img==='img_silver'?4:(charSkin.img==='img_magical'||charSkin.img==='img_aurora')?2:0)*(r.size/74))+(jellyGunLift?r.size*0.020:0),hand.y-r.size*0.008-grip[1]*wsc+((typeof NEW_RIFLE_GEO!=='undefined'&&NEW_RIFLE_GEO[weaponSkin.id])?6*wsc:0),(scaleMul||1)*weaponShrink); // 拳が体に近い2体だけ銃身後端が顔に被らないよう前へ
   c.restore();
-  // 手のパーツだけを分けて武器の前面に出す（拳がグリップを握る形）
-  drawAnimeIllust(c,charSkin,0,p,r,'hand');
-  drawGripFists(c,charSkin,weaponSkin,p,r);
+  // イラスト分解した手パーツ（後ろ手→前手）を武器の前面に出す。
+  // 主力4体×新しい武器8種は元イラストの手そのまま、それ以外は従来の手パーツ。
+  if(ANIME_GRIP_HANDS[charSkin.img]&&typeof NEW_RIFLE_GEO!=='undefined'&&NEW_RIFLE_GEO[weaponSkin.id]){
+    drawAnimeIllust(c,charSkin,0,p,r,'handRear');
+    drawAnimeIllust(c,charSkin,0,p,r,'handFront');
+  }else{
+    drawAnimeIllust(c,charSkin,0,p,r,'hand');
+  }
 }
 // 丸キャラ・アニメキャラ用: 腕を武器の後ろ、手（拳）パーツをグリップの前面に分けて描く
 // （2026-12-28 本人指示「銃もっと握ってる感だせない？」「手のパーツをわけて前面にだすとか」）。
