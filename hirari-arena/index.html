@@ -1993,7 +1993,7 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-postal-kon-redo</span><span id="lobbyNewsText">入力・計測・初回練習・招待・読み込み計測を追加しました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-balance-challenge</span><span id="lobbyNewsText">入力・計測・初回練習・招待・読み込み計測を追加しました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -2366,12 +2366,12 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2027.01.01-postal-kon-redo"></script>
-<script src="anime-atlas-hq.js?v=v2027.01.01-postal-kon-redo"></script>
-<script src="anime-idle-hq.js?v=v2027.01.01-postal-kon-redo"></script>
+<script src="anime-atlas.js?v=v2027.01.01-balance-challenge"></script>
+<script src="anime-atlas-hq.js?v=v2027.01.01-balance-challenge"></script>
+<script src="anime-idle-hq.js?v=v2027.01.01-balance-challenge"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.01-postal-kon-redo';
+const BUILD_VERSION='v2027.01.01-balance-challenge';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -3351,29 +3351,29 @@ function saveChampion(){ storageSet(CHAMP_KEY,champion); }
 // counterWait: 避けずにカウンターのタイミングまで待つ確率 / shootCdMul: 連射間隔の倍率
 const CPU_LEVELS=[
  {lv:1,name:'はじめのCPU',desc:'弾が飛んでくる。ほぼ当たらない',
-  params:{reaction:0.40,aimError:0.30,range:330,shootProb:0.30,jumpProb:0.30,dashProb:0.04,
-   counterProb:0,dropProb:0.20,lead:0,heightPref:0,aggression:0.18,speedMul:0.92,punish:0,
-   tapStrafe:0,centerPref:0.30,bandSwitch:0.15,kite:0.15,counterBait:0,evade:0.08,
+  params:{reaction:0.34,aimError:0.245,range:330,shootProb:0.36,jumpProb:0.30,dashProb:0.04,
+   counterProb:0,dropProb:0.20,lead:0.08,heightPref:0,aggression:0.18,speedMul:0.92,punish:0,
+   tapStrafe:0,centerPref:0.30,bandSwitch:0.15,kite:0.15,counterBait:0,evade:0.17,
    ceilingSense:0.45,ceilingPress:0,counterReserve:0,
-   habitScale:0,evadeAttempt:0.10,counterWait:0,shootCdMul:1.6}},
+   habitScale:0,evadeAttempt:0.22,counterWait:0,shootCdMul:1.45}},
  {lv:2,name:'ふつうのCPU',desc:'たまに避ける・たまに返す',
-  params:{reaction:0.30,aimError:0.22,range:310,shootProb:0.38,jumpProb:0.45,dashProb:0.10,
-   counterProb:0.25,dropProb:0.28,lead:0.12,heightPref:0,aggression:0.30,speedMul:0.95,punish:0.08,
-   tapStrafe:0.15,centerPref:0.40,bandSwitch:0.25,kite:0.30,counterBait:0.05,evade:0.35,
-   ceilingSense:0.55,ceilingPress:0.10,counterReserve:0.20,
-   habitScale:0,evadeAttempt:0.45,counterWait:0.10,shootCdMul:1.3}},
+  params:{reaction:0.32,aimError:0.19,range:310,shootProb:0.43,jumpProb:0.45,dashProb:0.08,
+   counterProb:0.16,dropProb:0.28,lead:0.24,heightPref:0,aggression:0.28,speedMul:0.95,punish:0.06,
+   tapStrafe:0.12,centerPref:0.40,bandSwitch:0.25,kite:0.30,counterBait:0.05,evade:0.26,
+   ceilingSense:0.55,ceilingPress:0.10,counterReserve:0.15,
+   habitScale:0,evadeAttempt:0.32,counterWait:0.08,shootCdMul:1.33}},
  {lv:3,name:'手ごわいCPU',desc:'予測撃ち＋あなたの癖を見始める',
-  params:{reaction:0.22,aimError:0.16,range:295,shootProb:0.46,jumpProb:0.55,dashProb:0.18,
-   counterProb:0.50,dropProb:0.35,lead:0.55,heightPref:0.05,aggression:0.45,speedMul:0.98,punish:0.30,
-   tapStrafe:0.40,centerPref:0.55,bandSwitch:0.40,kite:0.45,counterBait:0.25,evade:0.62,
-   ceilingSense:0.75,ceilingPress:0.30,counterReserve:0.40,
-   habitScale:0.40,evadeAttempt:0.75,counterWait:0.25,shootCdMul:1.15}},
+  params:{reaction:0.24,aimError:0.175,range:295,shootProb:0.48,jumpProb:0.55,dashProb:0.15,
+   counterProb:0.32,dropProb:0.35,lead:0.48,heightPref:0.05,aggression:0.43,speedMul:0.98,punish:0.24,
+   tapStrafe:0.32,centerPref:0.55,bandSwitch:0.40,kite:0.45,counterBait:0.18,evade:0.45,
+   ceilingSense:0.75,ceilingPress:0.22,counterReserve:0.40,
+   habitScale:0.40,evadeAttempt:0.53,counterWait:0.14,shootCdMul:1.20}},
  {lv:4,name:'達人CPU',desc:'フェイント・隙攻め・速いキャラコン',
-  params:{reaction:0.14,aimError:0.10,range:285,shootProb:0.60,jumpProb:0.68,dashProb:0.32,
-   counterProb:0.78,dropProb:0.45,lead:0.78,heightPref:0.10,aggression:0.58,speedMul:1,punish:0.75,
-   tapStrafe:0.70,centerPref:0.75,bandSwitch:0.60,kite:0.60,counterBait:0.50,evade:0.88,
-   ceilingSense:0.90,ceilingPress:0.60,counterReserve:0.55,
-   habitScale:0.60,evadeAttempt:0.95,counterWait:0.45,shootCdMul:1.05}},
+  params:{reaction:0.20,aimError:0.14,range:285,shootProb:0.53,jumpProb:0.59,dashProb:0.23,
+   counterProb:0.58,dropProb:0.39,lead:0.60,heightPref:0.10,aggression:0.45,speedMul:0.99,punish:0.45,
+   tapStrafe:0.42,centerPref:0.63,bandSwitch:0.48,kite:0.50,counterBait:0.36,evade:0.70,
+   ceilingSense:0.90,ceilingPress:0.40,counterReserve:0.43,
+   habitScale:0.60,evadeAttempt:0.78,counterWait:0.26,shootCdMul:1.20}},
  {lv:5,name:'最強CPU',desc:'全部入り＋手加減なし',
   params:{reaction:0.105,aimError:0.078,range:260,shootProb:0.64,jumpProb:0.75,dashProb:0.38,
    counterProb:0.90,dropProb:0.55,lead:0.90,heightPref:0.15,aggression:0.80,speedMul:1,punish:0.95,
@@ -3402,13 +3402,13 @@ function cpuParamsForLevel(lv){
   g.reaction=clamp(Math.min(g.reaction,f.reaction),0.10,0.11);
   g.aimError=clamp(Math.min(g.aimError,f.aimError),0.07,0.085);
   g.range=clamp(g.range,220,320);
-  atLeast('shootProb',0.55);atLeast('jumpProb',0.65);atLeast('dashProb',0.30);
-  atLeast('counterProb',0.88);atLeast('dropProb',0.45);atLeast('lead',0.80);
-  atLeast('aggression',0.70);atLeast('punish',0.85);atLeast('tapStrafe',0.80);
-  atLeast('centerPref',0.80);atLeast('bandSwitch',0.65);atLeast('kite',0.60);
-  atLeast('counterBait',0.65);atLeast('evade',0.95);atLeast('ceilingSense',0.90);
-  atLeast('ceilingPress',0.75);
-  g.counterReserve=clamp(g.counterReserve,0.50,0.80);
+  atLeast('shootProb',0.62);atLeast('jumpProb',0.72);atLeast('dashProb',0.36);
+  atLeast('counterProb',0.90);atLeast('dropProb',0.52);atLeast('lead',0.88);
+  atLeast('aggression',0.78);atLeast('punish',0.92);atLeast('tapStrafe',0.88);
+  atLeast('centerPref',0.88);atLeast('bandSwitch',0.72);atLeast('kite',0.68);
+  atLeast('counterBait',0.72);atLeast('evade',0.97);atLeast('ceilingSense',0.95);
+  atLeast('ceilingPress',0.82);atLeast('heightPref',0.12);
+  g.counterReserve=clamp(g.counterReserve,0.60,0.80);
   g.speedMul=1; // 移動速度はプレイヤーと同じに固定（速くも遅くもしない）
   return Object.assign({},DEFAULT_GENOME,g,{
     habitScale:f.habitScale,evadeAttempt:f.evadeAttempt,
@@ -5649,8 +5649,13 @@ function unifiedGripLayout(charSkin,weaponSkin,pose,rect){
   const wg=UNIFIED_WEAPON_GRIPS[weaponSkin.id];
   if(!g||!wg||!ANIME_GRIP_HANDS[charSkin.img])return null;
   const hand=animeHandPos(charSkin,rect,pose);
-  const rear={x:hand.x+UNIFIED_GRIP_HANDS.rear[0]*rect.size,y:hand.y+UNIFIED_GRIP_HANDS.rear[1]*rect.size};
-  const front={x:hand.x+UNIFIED_GRIP_HANDS.front[0]*rect.size,y:hand.y+UNIFIED_GRIP_HANDS.front[1]*rect.size};
+  // 全279通り目視検査（2027-01-01）: 銃身が目・口の高さに掛かるキャラは
+  // 武器と両手パーツを一緒に下げて顎より下へ。持ち方・手の輪郭切り取りは不変。
+  const gripDy=({img_hero:0.055,img_shadow:0.050,img_silver:0.040,img_mahou:0.035,
+    img_magical:0.030,img_idol:0.030,img_jellyfish:0.030,img_mint:0.020,
+    img_grape:0.020,img_aurora:0.020}[charSkin.img]||0)*rect.size;
+  const rear={x:hand.x+UNIFIED_GRIP_HANDS.rear[0]*rect.size,y:hand.y+gripDy+UNIFIED_GRIP_HANDS.rear[1]*rect.size};
+  const front={x:hand.x+UNIFIED_GRIP_HANDS.front[0]*rect.size,y:hand.y+gripDy+UNIFIED_GRIP_HANDS.front[1]*rect.size};
   // 武器画像のグリップ2点を武器ローカル座標（グリップ中心=(4,15), 画像幅64）へ
   const W=64,H=W/g[2];
   const lp=[4+(wg[0]-g[0])*W,15+(wg[1]-g[1])*H];
@@ -9226,6 +9231,7 @@ function updatePracticeTurret(dt){
 }
 function stopToTitle(){
   resetAllTouchInputs();
+  if(typeof endDodge==='function')endDodge();
   if(tutorialStep>=0){ // スキップしたら次回は出さない
     tutorialStep=-1;tutorialFirstLaunch=false;
     settings.tutorialDone=true;storageSet(SETTINGS_KEY,settings);
@@ -19490,14 +19496,14 @@ function simStep(rawDt,now){
       // 的は動かない（重力と着地だけ）。撃つのは練習装置だけ
       updateFighter(p2,p1,{x:0,y:0,jump:false,dash:false,shoot:false,counter:false},dt);
       p2.face=-1;
-      updatePracticeTurret(dt);
+      if(!dodgeChallenge)updatePracticeTurret(dt);
       updateBullets(dt);
       if(practiceClearBullets){ bullets=[];practiceClearBullets=false; }
       p1.practiceInvulnT=Math.max(0,(p1.practiceInvulnT||0)-dt);
       p2.practiceInvulnT=Math.max(0,(p2.practiceInvulnT||0)-dt);
       if(practiceLastTech)practiceLastTech.t+=dt;
       detectPracticeTechnique();
-      updateTutorial(dt);
+      updateTutorial(dt);if(dodgeChallenge)dodgeTick(dt);
       }
     }else if(mode==='online'&&(online.role==='guest'||online.serverAuth)){
       // サーバー権威／ゲスト: 自キャラは予測で即時反映、相手と弾は外挿補間。
@@ -19916,6 +19922,63 @@ if(window.OneHitArena){
   window.OneHitArena.inviteState=()=>({code:online.code||'',expiresAt:inviteExpiresAt,url:inviteUrl()});
   window.OneHitArena.trackEvent=(e)=>trackEvent(e);
   window.OneHitArena.renderInviteRow=()=>{renderInviteRow();return document.getElementById('inviteRow').style.display;};
+}
+
+
+// ---------- キャラコンチャレンジ（回避練習3面） ----------
+// HOP 10秒 / BREAK 12秒 / HIRARI 15秒。固定弾道・乱数なし・1発即死・即再挑戦。
+// 全弾回避可能であることを自動再生で実証済み（2027-01-01）。
+// 上段足場への退避は範囲外（下の地面だけ）にして抜け道を塞ぐ。
+const DODGE_SETS=[
+ [10,264,[[1,1],[3,1],[5,-1],[7,1]]],
+ [12,352,[[1,1],[2.8,-1,390],[4,1],[6,-1],[8,1,390],[9,-1]]],
+ [15,440,[[1,1],[2.6,-1,390],[3.5,-1],[5,1],[6.4,1,390],[7.5,-1],[9,1],[10.6,-1],[12,1]]]
+];
+let dodgeChallenge=null;
+const dodgePick=document.createElement('select');
+dodgePick.id='dodgePick';
+dodgePick.style.cssText='font-size:16px;background:rgba(10,16,44,.78);color:#fff;padding:10px 14px;min-height:44px;border:2px solid rgba(141,245,255,.65);border-radius:999px;cursor:pointer';
+for(const label of ['回避練習','1 HOP（10秒）','2 BREAK（12秒）','3 HIRARI（15秒）','自由練習へ']){
+  const opt=document.createElement('option');opt.textContent=label;dodgePick.appendChild(opt);
+}
+document.getElementById('practiceCenterControls').appendChild(dodgePick);
+function endDodge(){
+  if(!dodgeChallenge)return;
+  applyMap(dodgeChallenge.old);dodgeChallenge=null;
+  dodgePick.options[0].textContent='回避練習';
+  document.getElementById('practiceTurretBtn').disabled=false;
+}
+function beginDodge(n){
+  endDodge();const old=currentMap.id;
+  if(n>=0)applyMap('arena');
+  startPractice(false);
+  if(n<0)return;
+  dodgeChallenge={old,n,t:0,i:0,done:false};practiceTurretOn=false;
+  document.getElementById('practiceTurretBtn').disabled=true;
+  document.getElementById('practiceTurretBtn').textContent='練習装置：オフ';
+  Object.assign(p1,{x:490,y:468-p1.h,prevX:490,prevY:468-p1.h,vx:0,vy:0,face:1,practiceInvulnT:0});
+  bullets=[];practiceClearBullets=false;
+  dodgePick.options[0].textContent='開始！下の地面で避けろ';
+  if(typeof trackEvent==='function')trackEvent('challenge_start');
+}
+dodgePick.onchange=()=>{const n=dodgePick.selectedIndex-1;dodgePick.selectedIndex=0;if(n>=0)beginDodge(n===3?-1:n);};
+function dodgeTick(dt){
+  const d=dodgeChallenge;if(!d||d.done)return;
+  const [duration,v,list]=DODGE_SETS[d.n];d.t+=dt;
+  const outside=p1.x<245||p1.x+p1.w>975||(p1.ground&&p1.y<400);
+  if(outside||practiceStats.deaths||d.t>=duration){
+    d.done=true;bullets=[];
+    const cleared=!outside&&!practiceStats.deaths;
+    dodgePick.options[0].textContent=outside?'範囲外（下の地面だけ）':practiceStats.deaths?'失敗・再選択で再挑戦':'クリア！';
+    if(cleared&&typeof trackEvent==='function')trackEvent('challenge_clear');
+    return;
+  }
+  dodgePick.options[0].textContent='残り '+Math.ceil(duration-d.t)+'秒';
+  while(d.i<list.length&&list[d.i][0]<=d.t){
+    const [,side,y=446]=list[d.i++],x=side===1?980:240;
+    bullets.push({id:++bulletSeq,x,y,px:x,py:y,vx:-side*v,vy:0,owner:p2,life:4,speed:v,age:0,threat:false,evadeCounted:false,grazed:false,harmlessTo:null});
+    playSfx('shoot',{cpu:true,speed:0});
+  }
 }
 
 // OBS配信用プリセット: ?stream=1 で開くと配信用CPU同士を自動開始する
