@@ -1496,6 +1496,77 @@ body.portraitRotated #shopBattlePass{padding:5px 10px}
 body.portraitRotated #shopBattlePass b{font-size:14px}
 body.portraitRotated #lockerRight{grid-template-columns:clamp(110px,20cqw,170px) minmax(0,1fr)}
 
+
+/* ===== Locker UI preview: matte catalog (no gameplay or data changes) ===== */
+#lockerPanel[data-screen="locker"]{background:#161719;color:#ede9df}
+#lockerPanel[data-screen="locker"] #lockerTopBar{background:#191a1c;border-color:#343437;gap:clamp(7px,1.2cqw,18px)}
+#lockerPanel[data-screen="locker"] .lockerNavBtn{border:0;border-radius:3px;color:#b9b8b4;background:transparent;min-height:0;padding:clamp(6px,1cqw,14px) clamp(5px,.8cqw,12px);font-weight:700}
+#lockerPanel[data-screen="locker"] .lockerNavBtn small{display:none}
+#lockerPanel[data-screen="locker"] .lockerNavBtn.active{color:#f0e6db;background:#262325;box-shadow:inset 0 -2px #d79082}
+#lockerPanel[data-screen="locker"] .lockerNavBtn:hover{color:#fff}
+#lockerPanel[data-screen="locker"] #lockerLeft{padding:clamp(9px,1.6cqw,24px) clamp(10px,2cqw,30px)}
+#lockerPanel[data-screen="locker"] .lockerHeadTitle{font-size:clamp(19px,3cqw,42px);letter-spacing:.035em}
+#lockerPanel[data-screen="locker"] .lockerHeadTitle::before{content:none}
+#lockerPanel[data-screen="locker"] .lockerHeadSub{color:#a4a3a0;margin:4px 0 7px}
+#lockerPanel[data-screen="locker"] #lockerNote{color:#a4a3a0;margin-bottom:clamp(7px,1cqw,14px)}
+#lockerPanel[data-screen="locker"] #lockerMain{grid-template-columns:clamp(122px,15cqw,208px) minmax(0,1fr) minmax(0,42%);gap:clamp(9px,1.35cqw,20px)}
+#lockerPanel[data-screen="locker"] #lockerCatNav{padding-right:clamp(4px,.65cqw,9px);border-right:1px solid #353538;gap:4px}
+#lockerPanel[data-screen="locker"] .lockerTab[data-cat]{padding:clamp(7px,1cqw,14px) 8px  clamp(7px,1cqw,14px) 12px;min-height:0;background:transparent!important;border:0!important;border-radius:3px;color:#bdbab4;font-weight:650;box-shadow:none;white-space:normal}
+#lockerPanel[data-screen="locker"] .lockerTab[data-cat].active{background:#2e2526!important;color:#f8e9dc!important;box-shadow:inset 3px 0 #d79082}
+#lockerPanel[data-screen="locker"] .lockerTab[data-cat]:hover{color:#fff;background:#272729!important}
+#lockerPanel[data-screen="locker"] #lockerPreviewBox{background:#202123;border:1px solid #38393b;border-radius:5px;overflow:hidden;padding:clamp(6px,1cqw,14px);gap:3px}
+#lockerPanel[data-screen="locker"] #lockerPreview{background:#252628;border:0;border-radius:3px;flex:1 1 0;min-height:0;height:0;object-fit:contain}
+#lockerPanel[data-screen="locker"] #lockerPreviewName{font-size:clamp(12px,1.7cqw,22px);margin-top:3px;overflow-wrap:anywhere}
+#lockerPanel[data-screen="locker"] #lockerActionBtn{background:#a65c51;color:#fff1e5;border-color:#ca8072;border-radius:4px;align-self:stretch;margin-top:2px;max-width:none}
+#lockerPanel[data-screen="locker"] #lockerActionBtn:disabled{background:#2d2e31;border-color:#434447;color:#b2b0ac}
+#lockerPanel[data-screen="locker"] #lockerPreviewSubRow{margin-top:3px;gap:5px}
+#lockerPanel[data-screen="locker"] #lockerPreviewSubRow .smallBtn{flex:1;min-width:0;font-size:clamp(9px,1.1cqw,15px);padding:5px 4px;border-radius:3px;white-space:normal}
+#lockerPanel[data-screen="locker"] #lockerAuraRow .smallBtn{max-width:100%;white-space:normal;font-weight:600}
+#lockerPanel[data-screen="locker"] #lockerBottom{background:none;border:0;padding:0;border-radius:0}
+#lockerPanel[data-screen="locker"] #lockerFilterRow{border-bottom:1px solid #363638;gap:4px;padding-bottom:7px;flex-wrap:nowrap}
+#lockerPanel[data-screen="locker"] .lockerFilterBtn{flex:1;background:transparent;color:#b9b8b3;border:1px solid transparent;border-radius:3px;font-size:clamp(10px,1.2cqw,15px);padding:6px 4px;white-space:nowrap}
+#lockerPanel[data-screen="locker"] .lockerFilterBtn.active{color:#f1e9df;background:#2e2627;border-color:#996259}
+#lockerPanel[data-screen="locker"] #lockerSortNote{display:none}
+#lockerPanel[data-screen="locker"] #lockerGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,.7cqw,10px);padding:2px 5px 8px 2px;scrollbar-color:#777477 #262628}
+#lockerPanel[data-screen="locker"] .skinCard{position:relative;min-width:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#222326;border:1px solid #3b3b3e;border-radius:4px;padding:5px;font-size:clamp(9px,1.05cqw,14px);line-height:1.35;box-shadow:none;overflow-wrap:anywhere}
+#lockerPanel[data-screen="locker"] .skinCard canvas{background:#2b2c2e;border-radius:2px;aspect-ratio:11/7;width:100%;height:auto}
+#lockerPanel[data-screen="locker"] .skinCard[data-cat="char"] canvas{aspect-ratio:11/7;object-fit:contain}
+#lockerPanel[data-screen="locker"] .skinCard.selected{border-color:#d79082;background:#33282a;box-shadow:inset 0 0 0 1px #d79082}
+#lockerPanel[data-screen="locker"] .skinCard:hover:not(.selected){border-color:#8d8984;background:#2a2b2e}
+#lockerPanel[data-screen="locker"] .skinName{font-weight:750;margin:5px 1px 3px;line-height:1.35;min-height:2.7em}
+#lockerPanel[data-screen="locker"] .skinVariant{display:block;font-size:.79em;color:#acaaa8;font-weight:500}
+#lockerPanel[data-screen="locker"] .skinRarityBadge{position:absolute;top:8px;right:8px;font-weight:800;font-size:clamp(8px,.85cqw,11px);line-height:1.1;padding:3px 5px;border-radius:2px;background:#c8c3ba;color:#28282b;pointer-events:none}
+#lockerPanel[data-screen="locker"] [data-rarity="R"] .skinRarityBadge{background:#9eafc1}
+#lockerPanel[data-screen="locker"] [data-rarity="SR"] .skinRarityBadge{background:#c1a0c9}
+#lockerPanel[data-screen="locker"] [data-rarity="UR"] .skinRarityBadge,#lockerPanel[data-screen="locker"] [data-rarity="LEGEND"] .skinRarityBadge{background:#d8bc83}
+#lockerPanel[data-screen="locker"] .skinCard .price{color:#e7c68c;font-weight:700}
+#lockerPanel[data-screen="locker"] .skinCard .owned{color:#a7c0ad;font-weight:700}
+#lockerPanel[data-screen="locker"] .skinCard .lockBadge{color:#aaa6a2;font-weight:550;font-size:.88em}
+#lockerPanel[data-screen="locker"] #lockerOwnedCount{text-align:left;border-top:1px solid #363638;color:#b9b8b4;font-weight:550;padding:7px 2px 0;font-size:clamp(10px,1.05cqw,14px)}
+@media(max-width:760px){
+ #lockerPanel[data-screen="locker"] #lockerMain{grid-template-columns:clamp(76px,15cqw,112px) minmax(0,1fr) minmax(0,42%);gap:6px}
+ #lockerPanel[data-screen="locker"] #lockerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lockerPanel[data-screen="locker"] .lockerTab[data-cat]{font-size:10px;padding:6px 5px 6px 8px}
+ #lockerPanel[data-screen="locker"] .lockerNavBtn{font-size:10px;padding:5px 3px}
+ #lockerPanel[data-screen="locker"] #lockerTopNav{margin-left:0;gap:0}
+}
+@media(max-height:500px){
+ #lockerPanel[data-screen="locker"] #lockerLeft{padding:6px 10px}
+ #lockerPanel[data-screen="locker"] .lockerHeadTitle{font-size:17px;margin-bottom:3px}
+ #lockerPanel[data-screen="locker"] #lockerPreviewBox{padding:5px;gap:1px}
+ #lockerPanel[data-screen="locker"] .lockerTab[data-cat]{padding:5px 5px 5px 8px;font-size:10px}
+ #lockerPanel[data-screen="locker"] .skinCard{padding:3px;font-size:9px}
+ #lockerPanel[data-screen="locker"] .skinRarityBadge{top:5px;right:5px;font-size:8px;padding:2px 3px}
+ #lockerPanel[data-screen="locker"] .skinName{margin:3px 0 2px}
+ #lockerPanel[data-screen="locker"] .lockerFilterBtn{padding:3px 2px;font-size:10px}
+ #lockerPanel[data-screen="locker"] #lockerFilterRow{padding-bottom:3px}
+ #lockerPanel[data-screen="locker"] #lockerPreviewName{font-size:12px}
+ #lockerPanel[data-screen="locker"] #lockerPreviewSubRow .smallBtn{padding:3px 3px}
+}
+body.portraitRotated #lockerPanel[data-screen="locker"] #lockerMain{grid-template-columns:clamp(76px,15cqw,112px) minmax(0,1fr) minmax(0,40%);gap:6px}
+body.portraitRotated #lockerPanel[data-screen="locker"] #lockerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.portraitRotated #lockerPanel[data-screen="locker"] .lockerTab[data-cat]{font-size:10px;padding:5px 5px 5px 8px}
+
 </style>
 </head>
 <body>
@@ -1830,13 +1901,13 @@ body.portraitRotated #lockerRight{grid-template-columns:clamp(110px,20cqw,170px)
           <div id="lockerNote">デモ版のため、対戦や広告でコインは増えません。一式パックは1,000コイン均一です。</div>
           <div id="lockerMain">
             <div id="lockerCatNav">
-              <button class="smallBtn lockerTab" data-cat="char">👕 スキン</button>
-              <button class="smallBtn lockerTab" data-cat="weapon">🔫 武器スキン</button>
-              <button class="smallBtn lockerTab" data-cat="setpack">🎁 一式パック</button>
-              <button class="smallBtn lockerTab" data-cat="trail">✨ 弾道スキン</button>
-              <button class="smallBtn lockerTab" data-cat="bullet">● 玉スキン</button>
-              <button class="smallBtn lockerTab" data-cat="kill">★ キルモーション</button>
-              <button class="smallBtn lockerTab" data-cat="bg">▦ 背景</button>
+              <button class="smallBtn lockerTab" data-cat="char">スキン</button>
+              <button class="smallBtn lockerTab" data-cat="weapon">武器スキン</button>
+              <button class="smallBtn lockerTab" data-cat="setpack">一式パック</button>
+              <button class="smallBtn lockerTab" data-cat="trail">弾道スキン</button>
+              <button class="smallBtn lockerTab" data-cat="bullet">玉スキン</button>
+              <button class="smallBtn lockerTab" data-cat="kill">キルモーション</button>
+              <button class="smallBtn lockerTab" data-cat="bg">背景</button>
             </div>
             <div id="lockerPreviewBox">
               <canvas id="lockerPreview" width="1000" height="680"></canvas>
@@ -17545,6 +17616,15 @@ function drawLockerPreview(){
   const W2=500,H2=340,c=setupPreviewCanvas(cv2,W2,H2);
   c.clearRect(0,0,W2,H2);
   const combo0=lockerPreview||settings.skins;
+  const matteChar=lockerTab==='char'&&document.getElementById('lockerPanel').dataset.screen==='locker';
+  if(matteChar){
+    const g=c.createLinearGradient(0,0,W2,H2);
+    g.addColorStop(0,'#353637');g.addColorStop(1,'#232426');
+    c.fillStyle=g;c.fillRect(0,0,W2,H2);
+    c.strokeStyle='rgba(221,215,202,.13)';c.lineWidth=1;
+    c.beginPath();c.moveTo(0,H2-51);c.lineTo(W2,H2-51);c.stroke();
+    c.fillStyle='rgba(12,12,14,.35)';c.beginPath();c.ellipse(238,H2-48,88,13,0,0,Math.PI*2);c.fill();
+  }else{
   const bgTh=BG_SKIN_THEMES[combo0.bg]||BG_THEMES.arena;
   const gr=c.createLinearGradient(0,0,0,H2);
   gr.addColorStop(0,bgTh.sky[0]);gr.addColorStop(0.55,bgTh.sky[1]);gr.addColorStop(1,bgTh.sky[2]);
@@ -17562,14 +17642,15 @@ function drawLockerPreview(){
     c.fillStyle='#3f6b45';roundRectOn(c,40,H2-52,W2-80,18,8);c.fill();
     c.fillStyle='#5a4632';c.fillRect(52,H2-34,W2-104,34);
   }
+  }
   const combo=lockerPreview||settings.skins;
   const hasAura=effectiveAuraForCombo(combo)!=='none';
-  const charX=hasAura?165:(skinItem('char',combo.char).img?140:(skinItem('char',combo.char).anime?150:165));
+  const charX=matteChar?220:hasAura?165:(skinItem('char',combo.char).img?140:(skinItem('char',combo.char).anime?150:165));
   const charY=H2-(hasAura?118:(skinItem('char',combo.char).img?122:(skinItem('char',combo.char).anime?165:172))); // 足元をプラットフォーム上面にそろえる
   const charScale=(skinItem('char',combo.char).img?2.2:(skinItem('char',combo.char).anime?4.7:5.0))*(hasAura?0.86:1); // 高さ約226pxで全キャラそろえる
   drawPreviewChar(c,charX,charY,charScale,combo);
   // キルモーションのプレビュー: 右側の的にループ再生で見せる
-  if(lockerTab!=='weapon'&&combo.kill&&combo.kill!=='none'){
+  if(!matteChar&&lockerTab!=='weapon'&&combo.kill&&combo.kill!=='none'){
     const kx=392,ky=H2-118;
     c.save();c.globalAlpha=0.9;
     c.fillStyle='#a85d6e';roundRectOn(c,kx-13,ky-20,26,34,12);c.fill();
@@ -17581,7 +17662,7 @@ function drawLockerPreview(){
       skinItem('char',combo.char).color||'#22c8f5',0.92);
   }
   // 弾道サンプル: 銃口から右へ（武器タブでは武器全体を見せるため出さない）
-  if(lockerTab!=='weapon'){
+  if(!matteChar&&lockerTab!=='weapon'){
     const trailY=H2-(skinItem('char',combo.char).anime?112:105);
     drawTrailShape(c,255,trailY,430,trailY-30,combo.trail,3,
       skinItem('char',combo.char).color||'#22c8f5',9);
@@ -17634,7 +17715,7 @@ function drawSkinCard(cv2,cat,item){
     drawBgPreviewDecor(c,176,112,item.id,th);
     drawPreviewChar(c,176/2-10,112/2+10,0.82,combo);
   }
-  else if(cat==='char')drawPreviewChar(c,176/2-(item.anime?18:14),item.img?68:(item.anime?56:52),item.img?0.93:(item.anime?2.0:2.15),combo); // カードでも高さと足元をそろえる
+  else if(cat==='char')drawPreviewChar(c,176/2-(item.anime?18:14),item.img?68:(item.anime?56:52),item.img?0.93:(item.anime?2.0:2.15),Object.assign({},combo,{hideWeapon:true})); // カードでも高さと足元をそろえる
   else if(cat==='weapon'){
     // キャラ側の武器は出さず、武器全体がカード内に切れずに見える形にする
     drawPreviewChar(c,34,112/2+4,0.75,Object.assign({},combo,{hideWeapon:true}));
@@ -17690,7 +17771,9 @@ function renderLocker(keepScroll){
   const panel=document.getElementById('lockerPanel');
   const keep=keepScroll!==false&&panel&&!panel.classList.contains('hidden');
   const savedTop=keep?panel.scrollTop:0, savedLeft=keep?panel.scrollLeft:0;
-  const restoreScroll=()=>{ if(panel){ panel.scrollTop=savedTop; panel.scrollLeft=savedLeft; } };
+  const previousGrid=document.getElementById('lockerGrid');
+  const savedGridTop=keep&&previousGrid?previousGrid.scrollTop:0;
+  const restoreScroll=()=>{ if(panel){ panel.scrollTop=savedTop; panel.scrollLeft=savedLeft; } if(previousGrid)previousGrid.scrollTop=savedGridTop; };
   document.querySelectorAll('.lockerTab').forEach(b=>
     b.classList.toggle('active',b.dataset.cat===lockerTab));
   document.querySelectorAll('.shopTabBtn').forEach(b=>
@@ -17752,14 +17835,20 @@ function renderLocker(keepScroll){
     btn.dataset.cat=lockerTab;btn.dataset.skinId=item.id;
     const cv2=document.createElement('canvas');cv2.width=352;cv2.height=224;
     btn.appendChild(cv2);
-    const label=document.createElement('div');label.textContent=item.label;btn.appendChild(label);
+    const rarity=skinRarity(item);
+    if(rarity){btn.dataset.rarity=rarity;const badge=document.createElement('span');badge.className='skinRarityBadge';badge.textContent=rarity;btn.appendChild(badge);}
+    btn.setAttribute('aria-pressed',String(btn.classList.contains('selected')));
+    const label=document.createElement('div');label.className='skinName';label.title=item.label;
+    label.textContent=lockerTab==='char'?item.label.replace(/（イラスト）|\(イラスト\)/g,''):item.label;
+    if(lockerTab==='char'&&item.img){const v=document.createElement('span');v.className='skinVariant';v.textContent='イラスト版';label.appendChild(v);}
+    btn.appendChild(label);
     const sub=document.createElement('div');
     sub.className=owned?'owned':'price';
-    sub.textContent=(skinRarity(item)?skinRarity(item)+'・':'')+(equipped?'装備中':owned?'所有済み':
+    sub.textContent=(equipped?'装備中':owned?'所有済み':
       item.reward?item.reward:item.price+'コイン');
     btn.appendChild(sub);
     if(!owned){ const lk=document.createElement('span');lk.className='lockBadge';
-      lk.textContent=item.reward?'🔒 '+item.reward+'（未入手）':'🔒 未所持';btn.appendChild(lk); }
+      lk.textContent=item.reward?'未入手':'未所持';btn.appendChild(lk); }
     btn.addEventListener('pointerdown',e=>{
       e.preventDefault();
       lockerPreview[lockerTab]=item.id;
