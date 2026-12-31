@@ -1615,7 +1615,7 @@ body.portraitRotated #lockerRight{grid-template-columns:clamp(110px,20cqw,170px)
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-weapon-sheet02</span><span id="lobbyNewsText">武器は輪郭も含めて完全不透明にし、色も濃くしました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-weapon-face-fix</span><span id="lobbyNewsText">武器は輪郭も含めて完全不透明にし、色も濃くしました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -1953,10 +1953,10 @@ body.portraitRotated #lockerRight{grid-template-columns:clamp(110px,20cqw,170px)
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2026.12.31-weapon-sheet02"></script>
+<script src="anime-atlas.js?v=v2026.12.31-weapon-face-fix"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-weapon-sheet02';
+const BUILD_VERSION='v2026.12.31-weapon-face-fix';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -4860,7 +4860,13 @@ function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   // 顔の描き直しは武器より前に置く（2026-12-31 本人指摘「武器がすけてる」。
   // 顔レイヤーを武器の上に重ねると、武器の上から顔が透けて見えていた）
   drawAnimeFace(c,charSkin,p,r);
-  const wsc=weaponScaleFor(weaponSkin)*(scaleMul||1);
+  // 武器シート02の8種は参考画像（装備状態）の持ち方に合わせ、少し小さくして
+  // 前・下へ置き、武器の上端が顎より下に来て顔が隠れないようにする
+  // （2026-12-31 本人指摘「顔が隠れちゃってる」）。[倍率, 前へ, 下へ]
+  const sheet02Adj={standard:[0.78,5,4.5],cb01:[0.86,5,4],jellyfish_coral:[0.78,5,4.5],
+    star_ribbon:[0.78,5,4.5],moon_witch:[0.82,5,4],hero_star:[0.82,5,4],
+    ruby_flint:[0.82,5,4],trophy:[0.78,5,4.5]}[weaponSkin&&weaponSkin.id]||null;
+  const wsc=weaponScaleFor(weaponSkin)*(scaleMul||1)*(sheet02Adj?sheet02Adj[0]:1);
   const grip=weaponGripPoint(weaponSkin);
   c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowColor='rgba(8,6,20,.40)';
   c.shadowBlur=3*(r.size/74);c.shadowOffsetX=1.1*(r.size/74);c.shadowOffsetY=1.8*(r.size/74);
@@ -4870,7 +4876,7 @@ function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   // クラゲ少女は銃を腕の上へ少し乗せ、ストックから銃身まで袖と重ならず読める位置にする。
   const jellyGunLift=charSkin.img==='img_jellyfish'&&weaponSkin&&weaponSkin.id==='jellyfish_coral';
   drawAnimatedWeapon(c,weaponSkin,charSkin.dark||'#0d6e96',p,
-    hand.x-r.size*0.038-grip[0]*wsc+((charSkin.img==='img_silver'?4:(charSkin.img==='img_magical'||charSkin.img==='img_aurora')?2:0)*(r.size/74))+(jellyGunLift?r.size*0.035:0),hand.y-r.size*0.008-grip[1]*wsc-(jellyGunLift?r.size*0.038:0),scaleMul); // 拳が体に近い2体だけ銃身後端が顔に被らないよう前へ
+    hand.x-r.size*0.038-grip[0]*wsc+((charSkin.img==='img_silver'?4:(charSkin.img==='img_magical'||charSkin.img==='img_aurora')?2:0)*(r.size/74))+(jellyGunLift?r.size*0.020:0)+(sheet02Adj?sheet02Adj[1]*(r.size/74):0),hand.y-r.size*0.008-grip[1]*wsc+(sheet02Adj?sheet02Adj[2]*(r.size/74):-(jellyGunLift?r.size*0.038:0)),(scaleMul||1)*(sheet02Adj?sheet02Adj[0]:1)); // 拳が体に近い2体だけ銃身後端が顔に被らないよう前へ
   c.restore();
   if(charSkin.img==='img_jellyfish'){
     // 袖と銃が同じ紺色で重なるため、腕の輪郭だけを自然な明暗で分ける。
