@@ -2082,8 +2082,9 @@ function fit(){
   // 画質対策（2026-12-30 本人指摘「全体的に画質があらい」）:
   // 960x540固定のままCSSで拡大していたため、PC・スマホ実機で粗くなっていた。
   // 表示ピクセルに合わせて裏側の解像度を上げ、描画座標は960x540のままにする。
-  const dpr=Math.min(window.devicePixelRatio||1,2);
-  renderScale=Math.max(0.75,Math.min(2,s*dpr));
+  const dpr=Math.min(window.devicePixelRatio||1,3);
+  // Keep the same logical 960x540 coordinates; cap the backing canvas at 3 MP.
+  renderScale=Math.max(0.75,Math.min(2.5,Math.sqrt(3000000/(W*H)),s*dpr));
   const bw=Math.round(W*renderScale),bh=Math.round(H*renderScale);
   if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;}
   cv.style.width=(W*s)+'px'; cv.style.height=(H*s)+'px';
@@ -4664,7 +4665,7 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
   const col=(typeof p.col==='number')?p.col:animeCol(p,false,skin&&skin.img);
   const r=rect||ANIME_HITBOX_RECT;
   const hqImg=skin.img==='img_newyear'?NEWYEAR_ATLAS_HQ:skin.img==='img_jellyfish'?JELLYFISH_ATLAS_HQ:null;
-  const hq=hqImg&&hqImg.complete&&hqImg.naturalWidth;
+  const hq=!!(hqImg&&hqImg.complete&&hqImg.naturalWidth>=(col+1)*384&&hqImg.naturalHeight>=384);
   const srcImg=hq?hqImg:ANIME_ATLAS,srcFrame=hq?384:ANIME_FRAME;
   const sx=col*srcFrame,sy=hq?0:row*ANIME_FRAME;
   c.save();
@@ -4687,7 +4688,9 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
   // 状態が変わった直後は前のコマから薄く重ねて、絵が跳ばないようにする
   if(typeof p.colFrom==='number'&&p.colFrom!==col&&p.colBlend<1){
     c.save();c.globalAlpha=1-p.colBlend;
-    c.drawImage(srcImg,p.colFrom*srcFrame,sy,srcFrame,srcFrame,r.x,r.y,r.size,r.size);
+    const fromHQ=!!(hqImg&&hqImg.complete&&hqImg.naturalWidth>=(p.colFrom+1)*384&&hqImg.naturalHeight>=384);
+    const fromImg=fromHQ?hqImg:ANIME_ATLAS,fromFrame=fromHQ?384:ANIME_FRAME;
+    c.drawImage(fromImg,p.colFrom*fromFrame,fromHQ?0:row*ANIME_FRAME,fromFrame,fromFrame,r.x,r.y,r.size,r.size);
     c.restore();
     c.save();c.globalAlpha=p.colBlend;
     c.drawImage(srcImg,sx,sy,srcFrame,srcFrame,r.x,r.y,r.size,r.size);
@@ -4818,7 +4821,7 @@ function drawAnimeFace(c,skin,pose,rect){
   // 横向きで細く見える顔を、中心を軸に少し広げてカメラ寄りに見せる
   c.translate(cx,cy);c.scale(1.18,1.05);c.translate(-cx,-cy);
   const hqImg=skin.img==='img_newyear'?NEWYEAR_ATLAS_HQ:skin.img==='img_jellyfish'?JELLYFISH_ATLAS_HQ:null;
-  const hq=hqImg&&hqImg.complete&&hqImg.naturalWidth;
+  const hq=!!(hqImg&&hqImg.complete&&hqImg.naturalWidth>=(col+1)*384&&hqImg.naturalHeight>=384);
   c.drawImage(hq?hqImg:ANIME_ATLAS,col*(hq?384:ANIME_FRAME),hq?0:row*ANIME_FRAME,hq?384:ANIME_FRAME,hq?384:ANIME_FRAME,r.x,r.y,r.size,r.size);
   c.restore();
 }
@@ -17619,9 +17622,18 @@ function drawBgPreviewDecor(c,w,h,id,th){
   c.restore();
 }
 function setupPreviewCanvas(cv2,logicalW,logicalH){
+  // HD preview: avoid stretching the rendered canvas on high-DPI screens.
+  const largePreview=['lockerPreview','lobbyPreview','shopPickupCanvas'].includes(cv2.id);
+  if(largePreview){
+    const dpr=Math.max(1,window.devicePixelRatio||1);
+    let ratio=Math.min(4,Math.max(2,
+      (cv2.clientWidth||logicalW)*dpr/logicalW,
+      (cv2.clientHeight||logicalH)*dpr/logicalH));
+    const w=Math.round(logicalW*ratio),h=Math.round(logicalH*ratio);
+    if(cv2.width!==w||cv2.height!==h){cv2.width=w;cv2.height=h;}
+  }
   const c=cv2.getContext('2d');
-  const scale=cv2.width/logicalW;
-  c.setTransform(scale,0,0,scale,0,0);
+  c.setTransform(cv2.width/logicalW,0,0,cv2.height/logicalH,0,0);
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   return c;
 }
