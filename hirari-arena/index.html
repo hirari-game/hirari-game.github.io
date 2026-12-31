@@ -1615,7 +1615,7 @@ body.portraitRotated #lockerRight{grid-template-columns:clamp(110px,20cqw,170px)
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-trial-skins</span><span id="lobbyNewsText">試作スキン4体を追加しました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-trial-anim</span><span id="lobbyNewsText">試作スキン4体のアニメーションを描き直しました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -1953,10 +1953,10 @@ body.portraitRotated #lockerRight{grid-template-columns:clamp(110px,20cqw,170px)
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2026.12.31-trial-skins"></script>
+<script src="anime-atlas.js?v=v2026.12.31-trial-anim"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-trial-skins';
+const BUILD_VERSION='v2026.12.31-trial-anim';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -4155,7 +4155,7 @@ const SKIN_CATS={char:CHAR_SKINS,weapon:WEAPON_SKINS,trail:TRAIL_SKINS,bullet:BU
 // 旧3D版16体は削除済み（2026-12-25 23:36 本人指示）。銃は武器スキンだけを
 // 手元に表示する。判定・性能は不変。
 const ANIME_ORDER=['img_silver','img_magical','img_witch','img_idol','img_hero','img_ruby','img_rei','img_sora','img_kon','img_xmas','img_aurora','img_crown','img_newyear','img_jellyfish','img_trial_sora','img_trial_shadowhorn','img_trial_grape','img_trial_miko'];
-const ANIME_FRAME=192,ANIME_COLS=13;
+const ANIME_FRAME=192,ANIME_COLS=15; // 13=しゃがみ 14=射撃（試作4体のみ描き分け）
 // 対戦中の表示サイズ（2026-12-26 本人指示「キャラサイズと玉のサイズ
 // もうちょっと大きくして」「全体的に」）。65px→74px。
 // 当たり判定は後から見た目に合わせて外枠38x57px・弾判定27x50pxへ拡大した。
@@ -4235,6 +4235,10 @@ const ANIME_HAND_COL_OFFSET={
  img_aurora:[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0.010],[0,0.020],[0.045,0.040],[0.030,0.170]],
  img_crown:[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0.010],[0.140,0.100],[0.000,0.090]],
  img_newyear:[[0,0],[-0.005,0.034],[-0.005,0.034],[-0.005,0.034],[-0.005,0.034],[-0.005,0.034],[-0.005,0.034],[-0.005,0.034],[-0.005,0.034],[0.005,-0.305],[-0.026,0.013],[0.010,0.030],[-0.145,0.320]],
+ img_trial_sora:[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0.063],[-0.021,0.010]],
+ img_trial_shadowhorn:[[0,0],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.020],[0,0.030],[0,0.010]],
+ img_trial_grape:[[0,0],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.036],[0,-0.020],[0,0.030],[0,0.010]],
+ img_trial_miko:[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0.063],[-0.021,0.010]],
  img_jellyfish:[[0,0],[0.008,-0.045],[0.009,-0.046],[0.009,-0.048],[0.007,0.006],[0.007,-0.027],[0.011,-0.038],[0.010,-0.047],[-0.021,-0.026],[-0.015,0.020],[0.001,-0.090],[-0.001,0.150],[-0.026,0.216]], // 各コマの拳中心（肌色連結成分）を実測。旧値は走り0・ダッシュ/スライド不足で武器が拳から浮いていた
 };
 function animeHandPos(skin,rect,pose){
@@ -4415,7 +4419,10 @@ function animePose(f){
   }
   // ---- 状態遷移の補間（コマ送りと姿勢の跳びをなくす）----
   {
-    const col=animeCol(p);
+    const isTrial=typeof f.skinChar==='string'&&f.skinChar.startsWith('img_trial_');
+    let col=animeCol(p,isTrial);
+    // 射撃専用コマ（試作4体）: 撃った直後だけ踏ん張り姿勢。見た目だけ
+    if(isTrial&&f.ground&&p.state!=='slide'&&p.state!=='dash'&&now-vis.shootAt>=0&&now-vis.shootAt<0.16)col=14;
     if(vis.lastState!==undefined&&vis.lastState!==p.state){
       vis.colFrom=vis.lastCol;vis.colChangeAt=now;
       vis.poseFrom=vis.shownPose?{...vis.shownPose}:null;vis.poseChangeAt=now;
@@ -4469,7 +4476,8 @@ function applyAnimePose(c,p){
   c.rotate(p.lean);c.scale(p.sx,p.sy);
   c.translate(-2,-p.anchorY);
 }
-function animeCol(p){
+function animeCol(p,isTrial){
+  if(p.state==='crouch'&&isTrial)return 13; // しゃがみ専用コマ（試作4体）
   if(p.state==='run'||p.state==='crouch'){
     const ph=((p.legPhase||0)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
     return 1+Math.floor(ph/(Math.PI*2)*8)%8;
