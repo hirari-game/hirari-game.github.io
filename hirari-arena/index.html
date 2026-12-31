@@ -1615,7 +1615,7 @@ body.portraitRotated #lockerRight{grid-template-columns:clamp(110px,20cqw,170px)
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-locker-shop-split</span><span id="lobbyNewsText">ロッカーとショップを別画面にしました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-trial-skins</span><span id="lobbyNewsText">試作スキン4体を追加しました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -1953,10 +1953,10 @@ body.portraitRotated #lockerRight{grid-template-columns:clamp(110px,20cqw,170px)
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2026.12.31-locker-shop-split"></script>
+<script src="anime-atlas.js?v=v2026.12.31-trial-skins"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-locker-shop-split';
+const BUILD_VERSION='v2026.12.31-trial-skins';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -3988,6 +3988,11 @@ const CHAR_SKINS=[
  {id:'newyear',label:'晴れ着少女・ハッピーニューイヤー（イラスト）',price:400,rarity:'SSR',color:'#c73e2e',dark:'#6e2a2e',accent:'#ff2e9a',pattern:'none',hat:'none',anime:1,img:'img_newyear'},
  // クラゲ少女一式（2026-12-30 本人指示「追加して」。テスターの報酬。販売なし、末尾追加でindex不変）
  {id:'img_jellyfish',label:'クラゲ少女（イラスト）',price:null,reward:'テスター報酬',color:'#7d9db5',dark:'#22314f',accent:'#e8a08a',pattern:'none',hat:'none',anime:1,img:'img_jellyfish'},
+ // デザインシートから数体だけ試作追加（2026-12-31 本人指示「やっぱ数体」）。末尾追加でindex不変
+ {id:'img_trial_sora',label:'ソラ・宇宙飛行士（試作）',price:400,rarity:'SSR',color:'#f2f2f2',dark:'#3a3f4a',accent:'#e08a4c',pattern:'none',hat:'none',anime:1,img:'img_trial_sora'},
+ {id:'img_trial_shadowhorn',label:'シャドウホーン（試作）',price:250,rarity:'SR',color:'#3a3f5c',dark:'#14172b',accent:'#c23b3b',pattern:'none',hat:'none',anime:1,img:'img_trial_shadowhorn'},
+ {id:'img_trial_grape',label:'グレープスター（試作）',price:150,rarity:'R',color:'#8a6bb8',dark:'#4a3570',accent:'#e8c96a',pattern:'none',hat:'none',anime:1,img:'img_trial_grape'},
+ {id:'img_trial_miko',label:'巫女（試作）',price:150,rarity:'R',color:'#ffffff',dark:'#cfd2dd',accent:'#c23b3b',pattern:'none',hat:'none',anime:1,img:'img_trial_miko'},
 ];
 const WEAPON_SKINS=[
  {id:'standard',label:'スタンダード',price:0,body:'#2b3550',tip:'#ffd166',grip:null,shape:'normal'},
@@ -4149,7 +4154,7 @@ const SKIN_CATS={char:CHAR_SKINS,weapon:WEAPON_SKINS,trail:TRAIL_SKINS,bullet:BU
 // ジャンプ/落下/ダッシュ/スライディングは各コマ専用に描かれた脚・靴・裾を使う。
 // 旧3D版16体は削除済み（2026-12-25 23:36 本人指示）。銃は武器スキンだけを
 // 手元に表示する。判定・性能は不変。
-const ANIME_ORDER=['img_silver','img_magical','img_witch','img_idol','img_hero','img_ruby','img_rei','img_sora','img_kon','img_xmas','img_aurora','img_crown','img_newyear','img_jellyfish'];
+const ANIME_ORDER=['img_silver','img_magical','img_witch','img_idol','img_hero','img_ruby','img_rei','img_sora','img_kon','img_xmas','img_aurora','img_crown','img_newyear','img_jellyfish','img_trial_sora','img_trial_shadowhorn','img_trial_grape','img_trial_miko'];
 const ANIME_FRAME=192,ANIME_COLS=13;
 // 対戦中の表示サイズ（2026-12-26 本人指示「キャラサイズと玉のサイズ
 // もうちょっと大きくして」「全体的に」）。65px→74px。
@@ -4210,6 +4215,10 @@ const ANIME_HAND_DATA={
  img_crown:{base:[0.730,0.458],hand:'#191919',sleeve:'#191919'},
  img_newyear:{base:[0.766,0.490],hand:'#ffe3d3',sleeve:'#c73e2e'},
  img_jellyfish:{base:[0.770,0.440],hand:'#ffe3d3',sleeve:'#22314f'}, // 2026-12-30 本人指摘「まだてがおかしい」。元絵は両手が上下に分かれているため、両手の真ん中ではなく下の拳（トリガーを握る手）に合わせる。上の手は銃身の後ろに残る
+ img_trial_sora:{base:[0.660,0.500],hand:'#f4f6f8',sleeve:'#d8d8d8'},
+ img_trial_shadowhorn:{base:[0.680,0.520],hand:'#3a3f5c',sleeve:'#c23b3b'},
+ img_trial_grape:{base:[0.680,0.520],hand:'#8a6bb8',sleeve:'#6a4a9a'},
+ img_trial_miko:{base:[0.680,0.500],hand:'#ffe3d3',sleeve:'#ffffff'},
 };
 // コマ番号(0待機,1-8走り,9ジャンプ,10落下,11ダッシュ,12スライド)ごとの手位置オフセット（比率）
 const ANIME_HAND_COL_OFFSET={
@@ -4495,6 +4504,10 @@ const ANIME_ARM_DATA={
  img_crown:{sx:0.520,top:-0.040,bottom:0.045},
  img_newyear:{sx:0.520,top:-0.055,bottom:0.065},
  img_jellyfish:{sx:0.545,top:-0.020,bottom:0.050}, // 下側の近い腕だけを切り分ける。上の腕は体レイヤーで銃の後ろに残す
+ img_trial_sora:{sx:0.520,top:-0.040,bottom:0.045},
+ img_trial_shadowhorn:{sx:0.520,top:-0.040,bottom:0.045},
+ img_trial_grape:{sx:0.520,top:-0.040,bottom:0.045},
+ img_trial_miko:{sx:0.520,top:-0.040,bottom:0.045},
 };
 function animeArmPolygon(skin,rect,pose,bodyCut){
   const r=rect||ANIME_HITBOX_RECT;
@@ -4741,6 +4754,10 @@ const ANIME_FACE_DATA={
  img_crown:{c:[0.600,0.300],r:[0.075,0.090]},
  img_newyear:{c:[0.586,0.326],r:[0.085,0.105]},
  img_jellyfish:{c:[0.632,0.352],r:[0.085,0.105]},
+ img_trial_sora:{c:[0.620,0.300],r:[0.090,0.110]},
+ img_trial_shadowhorn:{c:[0.640,0.360],r:[0.085,0.105]},
+ img_trial_grape:{c:[0.640,0.360],r:[0.085,0.105]},
+ img_trial_miko:{c:[0.640,0.320],r:[0.085,0.105]},
 };
 const ANIME_FACE_COL_OFFSET={
  img_ruby:[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0.020,0.030],[0.040,0.130]],
