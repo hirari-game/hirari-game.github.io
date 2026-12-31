@@ -901,6 +901,126 @@
   #fullscreenBtn{z-index:26;min-height:38px;padding:8px 16px;}
   /* ロビーでは右上の事前登録人数と重なるため左下へ置く（縦持ち回転時は見た目左上） */
   #game:has(>#lobbyPanel:not(.hidden)) #fullscreenBtn{left:10px;right:auto;top:auto;bottom:6px;}
+/* Shared interface colors. Keep game scenery and cosmetics in their original palette. */
+:root{
+  --wa-bg:#121719;
+  --wa-surface:#1b2225;
+  --wa-surface2:#253034;
+  --wa-border:#394548;
+  --wa-paper:#f0eee7;
+  --wa-muted:#aab6b5;
+  --wa-gold:#dec593;
+  --wa-sakura:#a6c7bf;
+  --wa-vermilion:#a6c7bf;
+}
+#lobbyPanel{
+  background:#121719!important;
+  color:var(--wa-paper);
+  padding:clamp(9px,1.9cqw,26px) clamp(12px,2.6cqw,36px);
+  gap:clamp(5px,1.3cqw,18px);
+  border-radius:0;
+}
+#lobbyHead{
+  padding-bottom:clamp(5px,.95cqw,13px);
+  border-bottom:1px solid var(--wa-border);
+}
+#lobbyHead h2{line-height:1.02;text-shadow:none;}
+#lobbyHead h2 .logoTitle{font-size:clamp(20px,4cqw,47px);letter-spacing:.115em;}
+#lobbyHead h2 .logoTitle::before{display:none;}
+#lobbyTagline .tagJp{display:none;}
+#lobbyTagline b{color:var(--wa-muted);font-size:clamp(8px,1.25cqw,13px);letter-spacing:.14em;}
+#lobbyPanel .lobbyPill{
+  background:transparent!important;border-color:transparent!important;
+  border-radius:4px;font-size:clamp(9px,1.2cqw,13px);
+  padding:5px 7px;color:var(--wa-muted)!important;
+}
+#lobbyPanel button.lobbyPill{border-color:var(--wa-border)!important;}
+#lobbyMain{grid-template-columns:minmax(0,22fr) minmax(0,34fr) minmax(0,44fr);gap:clamp(10px,2.3cqw,31px);align-items:center;}
+#lobbyMain>.lobbyCard{padding:0 12px 0 0;background:transparent;border:0;border-radius:0;border-right:1px solid var(--wa-border);box-shadow:none;}
+#lobbyProfileName{color:var(--wa-paper);}
+#lobbyRank{color:var(--wa-muted);}
+#lobbyPreview{width:min(100%,400px);background:#192123;border:1px solid var(--wa-border);border-radius:5px;box-shadow:none;}
+#lobbyCharName{font-size:clamp(9px,1.4cqw,14px);color:var(--wa-paper);}
+#lobbyModes{gap:clamp(3px,.75cqw,9px);scrollbar-width:thin;align-content:safe center;}
+#lobbyPanel #lobbyModes .lobbyModeBtn{
+  background:var(--wa-surface)!important;color:var(--wa-paper);
+  border:1px solid var(--wa-border)!important;border-radius:4px;
+  font-weight:650;font-size:clamp(11px,1.67cqw,18px);text-shadow:none;box-shadow:none;
+  min-height:clamp(23px,4.2cqw,49px);margin:0;padding:4px 10px;
+}
+#lobbyPanel #lobbyModes #lobbyCpuBtn{
+  color:#132421;background:#a6c7bf!important;border-color:#a6c7bf!important;
+  min-height:clamp(38px,6cqw,74px);font-size:clamp(18px,2.85cqw,34px);font-weight:850;
+}
+#lobbyPanel #lobbyModes #lobbyCpuBtn small{color:#263e38;font-weight:600;}
+#lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn) small{display:none;}
+#lobbyPanel #lobbyModes .lobbyModeBtn:active{filter:brightness(1.25);}
+#lobbyDiffRow .diffBtn{border-radius:3px;}
+#lobbyPanel #lobbyDiffRow .diffBtn.active{
+  background:#263b37!important;border-color:#84a9a0!important;color:#f0eee7;
+}
+#lobbyPanel #lobbyFoot{
+  border-top:1px solid var(--wa-border);
+  padding-top:clamp(4px,.8cqw,11px);
+}
+#lobbyPanel #lobbyFoot .smallBtn{
+  background:transparent!important;border-color:var(--wa-border)!important;
+  border-radius:4px;color:var(--wa-paper);box-shadow:none;font-weight:550;
+}
+#lobbyPanel #lobbyFoot .smallBtn:active{background:#283334!important;}
+#buildVersion{color:var(--wa-muted)!important;text-shadow:none;font-weight:normal!important;}
+#langPickerBox,#settingsPanel,#lobbyMatchBar,#accountPanel,#preregPanel,#lockerPanel{
+  border-color:var(--wa-border);background:var(--wa-bg);border-radius:5px;
+}
+#langPickerBox h2,#settingsPanel h2,#lockerPanel h2{font-family:inherit;letter-spacing:.03em;text-shadow:none;}
+#langPickerBtns button,#lockerPanel .lockerTab[data-cat]{
+  background:var(--wa-surface)!important;border:1px solid var(--wa-border)!important;
+  border-radius:4px;color:var(--wa-paper);
+}
+#langPickerBtns button.detected,#lockerPanel .lockerTab[data-cat].active{
+  background:#a6c7bf!important;color:#132421;border-color:#a6c7bf!important;
+}
+#langPickerBtns button small{color:inherit;}
+#lockerActionBtn,#startBtn,#rematchBtn,#settingsCloseBtn{color:#132421;}
+#btnShoot,#shootKnob,#btnJump,#btnDash,#btnBlock{
+  background:rgba(18,23,25,.55);border-color:rgba(222,234,229,.75);
+  color:#faf8f0;box-shadow:none;text-shadow:0 1px 3px #0a1011;
+}
+#btnShoot,#shootKnob{border-color:#a6c7bf;}
+#btnBlock.counterReady{border-color:#a6c7bf;}
+#lobbyPanel :focus-visible,#lockerPanel :focus-visible,#langPicker :focus-visible{
+  outline:2px solid #f0eee7;outline-offset:2px;
+}
+@media (max-height:450px){
+  #lobbyPanel{padding:7px 12px;gap:5px;}
+  #lobbyModes{gap:4px;}
+  #lobbyPanel #lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn){min-height:25px;font-size:11px;}
+  #lobbyPanel #lobbyModes #lobbyCpuBtn{min-height:38px;font-size:18px;}
+}
+body.portraitRotated #lobbyPanel{padding:7px 12px;gap:5px;}
+body.portraitRotated #lobbyModes{gap:4px;}
+body.portraitRotated #lobbyPanel #lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn){min-height:25px;font-size:11px;}
+body.portraitRotated #lobbyPanel #lobbyModes #lobbyCpuBtn{min-height:38px;font-size:18px;}
+#lobbyPanel #lobbyHead h2{
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+  border-radius:0;
+}
+#lobbyPanel #lobbyLevel,#lobbyPanel #lobbyRank{
+  font-weight:500;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+#lobbyPanel #lobbyMain>.lobbyCard .smallBtn{
+  background:transparent!important;
+  color:var(--wa-muted);
+  font-size:clamp(9px,1.25cqw,13px);
+  line-height:1.35;
+}
+#lobbyPanel #lobbyPreview{box-shadow:none;}
+
 </style>
 </head>
 <body>
@@ -942,14 +1062,14 @@
 
     <div id="lobbyPanel" class="hidden">
       <div id="lobbyHead">
-        <h2><span class="logoTitle">HIRARI ロビー</span><span id="lobbyTagline"><b>1 BULLET = DEATH</b><span class="tagJp">1発で死ぬ。キャラコンで避けて当てる。</span></span></h2>
+        <h2><span class="logoTitle">HIRARI</span><span id="lobbyTagline"><b>1 BULLET = DEATH</b><span class="tagJp">1発で死ぬ。キャラコンで避けて当てる。</span></span></h2>
         <div class="lobbyMeta">
           <span class="lobbyPill" id="demoBadge" style="color:#fff;border-color:rgba(255,138,216,.75);background:rgba(255,79,163,.28)">デモ版</span>
           <span class="lobbyPill hidden" id="devBadge" style="border-color:#ff8ad8;color:#ffd6ff">DEV</span>
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.31-jellyfish-v7</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.31-matte-ui</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1297,7 +1417,7 @@
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-jellyfish-v7';
+const BUILD_VERSION='v2026.12.31-matte-ui';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -14866,31 +14986,24 @@ function drawVsBanner(){
   const ease=1-Math.pow(1-slide,3);
   ctx.save();
   ctx.fillStyle='rgba(4,6,22,'+(0.62*Math.min(1,prog*4))+')';ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='rgba(4,6,22,.82)';roundRect(W/2-170,10,340,62,12);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=6;ctx.font='bold 32px "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif';ctx.strokeText('HIRARI',W/2,44);ctx.fillText('HIRARI',W/2,44);ctx.font='bold 14px sans-serif';ctx.fillStyle='#ffe259';ctx.fillText('1 BULLET = DEATH',W/2,64);
+  ctx.textAlign='center';
+
+
   const sides=[
-    {f:p1,x:W/2-255,dir:1,col:'#7fa8c9',dark:'#1e3a5f',off:-(1-ease)*180},
-    {f:p2,x:W/2+255,dir:-1,col:'#d98ca6',dark:'#6e3049',off:(1-ease)*180},
+    {f:p1,x:W/2-234,dir:1,col:'#a6c7bf',dark:'#202b2d',off:-(1-ease)*180},
+    {f:p2,x:W/2+234,dir:-1,col:'#d4aa98',dark:'#2b2526',off:(1-ease)*180},
   ];
   for(const sd of sides){
     const f=sd.f,cs=skinItem('char',f.skinChar),ws=skinItem('weapon',f.skinWeapon);
     ctx.save();ctx.translate(sd.off,0);
-    // 斜めパネル
-    ctx.beginPath();
-    ctx.moveTo(sd.x-215,86);ctx.lineTo(sd.x+185,86);ctx.lineTo(sd.x+215,452);ctx.lineTo(sd.x-185,452);
-    ctx.closePath();
-    const gr=ctx.createLinearGradient(sd.x,86,sd.x,452);
-    gr.addColorStop(0,sd.dark);gr.addColorStop(1,'rgba(8,10,34,.92)');
-    ctx.fillStyle=gr;ctx.fill();
-    ctx.strokeStyle=sd.col;ctx.lineWidth=3;ctx.stroke();
-    ctx.save();ctx.clip();
-    ctx.fillStyle='rgba(255,255,255,.07)';
-    for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(sd.x-150+i*75,140+(i%3)*95,52,16,-0.4,0,7);ctx.fill();}
-    // 足元の光
-    ctx.fillStyle='rgba(255,255,255,.16)';
-    ctx.beginPath();ctx.ellipse(sd.x,414,105,15,0,0,7);ctx.fill();
-    ctx.restore();
+    ctx.fillStyle=sd.dark;
+    ctx.fillRect(sd.x-170,82,340,371);
+    ctx.fillStyle=sd.col;
+    ctx.fillRect(sd.x-170,82,340,3);
+    ctx.strokeStyle='#525c5b';ctx.lineWidth=1;
+    ctx.strokeRect(sd.x-169.5,85.5,339,367);
     // キャラ（高さ約208pxでそろえる。p2は反転して向かい合う）
-    const scale=cs.img?2.0:(cs.anime?4.3:4.7);
+    const scale=cs.img?1.80:(cs.anime?3.65:4.05);
     const cy=cs.img?350:(cs.anime?310:300);
     ctx.save();
     if(sd.dir<0){ctx.translate(sd.x*2,0);ctx.scale(-1,1);}
@@ -14898,38 +15011,38 @@ function drawVsBanner(){
     ctx.restore();
     // 名前・スキン・レート
     ctx.textAlign='center';
-    ctx.font='bold 34px sans-serif';ctx.fillStyle='#fff';
+    ctx.font='750 29px system-ui,sans-serif';ctx.fillStyle='#fff';
     ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=6;
     { const isSelfName=mode==='online'?((online.role==='guest')?(f===p2):(f===p1)):(mode!=='spectate'&&f===p1);
       const dispName=isSelfName?myDisplayName():(mode==='online'?(online.oppName||'ゲスト'):f.name);
-      ctx.strokeText(dispName,sd.x,128);ctx.fillText(dispName,sd.x,128); } // 配信用も名前表示（青=player・赤=達人CPU）
-    ctx.font='bold 17px sans-serif';ctx.fillStyle='#ffe9a8';
+      ctx.fillText(dispName,sd.x,126,305); } // 配信用も名前表示（青=player・赤=達人CPU）
+    ctx.font='bold 17px sans-serif';ctx.fillStyle=sd.col;
     ctx.fillText(cs.label,sd.x,156);
     ctx.font='14px sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';
     ctx.fillText(ws.label,sd.x,438);
     {
       const isSelf=mode==='online'?((online.role==='guest')?(f===p2):(f===p1)):(mode!=='spectate'&&f===p1);
-      ctx.font='bold 18px sans-serif';ctx.fillStyle='#8dffb0';
+      ctx.font='bold 18px sans-serif';ctx.fillStyle='#bac7c4';
       if(isSelf){
         const rating=online.myRating||loadRating().rating;
-        ctx.fillText('プレイヤーLv'+playerLevel()+'・'+rankName(rating)+' '+rating,sd.x,182);
+        ctx.fillText('プレイヤーLv'+playerLevel()+'・'+rankName(rating)+' '+rating,sd.x,182,272);
       }else if(mode==='online'){
         // 旧版相手はレベル未送信＝レベル部分だけ出さない（壊れない）
         const parts=[];
         if(isFinite(online.oppLevel))parts.push('プレイヤーLv'+online.oppLevel);
         if(online.oppRatingKnown)parts.push(rankName(online.oppRating)+' '+online.oppRating);
-        if(parts.length)ctx.fillText(parts.join('・'),sd.x,182);
-      }else if(!(mode==='spectate'&&streamMode))ctx.fillText('CPU',sd.x,182);
+        if(parts.length)ctx.fillText(parts.join('・'),sd.x,182,272);
+      }else if(!(mode==='spectate'&&streamMode))ctx.fillText('CPU',sd.x,182,272);
     }
     ctx.restore();
   }
   // VS
   const pop=0.6+0.4*Math.min(1,prog*3);
-  ctx.save();ctx.translate(W/2,H/2-18);ctx.rotate(-0.05);ctx.scale(pop,pop);
-  ctx.font='bold 96px "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif';ctx.textAlign='center';
+  ctx.save();ctx.translate(W/2,H/2-18);ctx.scale(pop,pop);
+  ctx.font='800 51px system-ui,sans-serif';ctx.textAlign='center';
   ctx.shadowColor='transparent';ctx.shadowBlur=0;
   ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=14;
-  ctx.strokeText('VS',0,34);ctx.fillStyle='#f2ead9';ctx.fillText('VS',0,34);
+  ctx.fillStyle='#f2ead9';ctx.fillText('VS',0,34);
   ctx.restore();
   ctx.font='bold 15px sans-serif';ctx.fillStyle='rgba(255,255,255,.9)';ctx.textAlign='center';
   ctx.fillText(WIN_SCORE+'本先取　タップ／キーでスキップ',W/2,H-26);
