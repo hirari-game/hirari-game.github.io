@@ -1633,7 +1633,7 @@ body.portraitRotated #settingsPanel #settingsBody{grid-template-columns:minmax(0
 body.portraitRotated #settingsPanel .volRow{font-size:14px;min-height:39px}
 
 /* readable-shop-v2 */
-#lobbyBattlePassBtn,#shopBattlePass,#lockerTopNav [data-nav="battlepass"]{display:none!important}
+#lockerPanel[data-screen="shop"] #shopBattlePass,#lockerPanel[data-screen="shop"] #lockerTopNav [data-nav="battlepass"]{display:none!important}
 @media(max-height:510px){
  #lockerPanel[data-screen="shop"] #lockerRight{padding:7px 10px 10px;gap:6px}
  #lockerRight #shopPickup{order:2;margin-top:5px}
@@ -1762,7 +1762,7 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-shop-space</span><span id="lobbyNewsText">バトルパスとキャラ画質を直しました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-shop-only</span><span id="lobbyNewsText">バトルパスとキャラ画質を直しました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -2111,7 +2111,7 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
 <script src="anime-atlas-hq.js?v=v2026.12.31-weapon-revert"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-shop-space';
+const BUILD_VERSION='v2026.12.31-shop-only';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
