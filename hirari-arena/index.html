@@ -1983,12 +1983,17 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
           <input id="onlineJoinCode" maxlength="6" placeholder="相手のコード" autocomplete="off" autocapitalize="characters">
           <button class="smallBtn" id="onlineJoinBtn">コードで参加</button>
         </div>
+        <div id="inviteRow" class="hidden" style="justify-content:center;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap">
+          <button class="smallBtn" id="inviteShareBtn">招待リンクを送る</button>
+          <button class="smallBtn" id="inviteCopyBtn">リンクをコピー</button>
+          <span id="inviteExpiry" style="font-size:11px;color:#cfdcff"></span>
+        </div>
         <div id="onlineWaitCancelRow">
           <button class="smallBtn" id="onlineWaitCancelBtn">キャンセル</button>
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-net-diag-reconnect</span><span id="lobbyNewsText">通信診断と自動再接続を追加しました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-five-improvements</span><span id="lobbyNewsText">入力・計測・初回練習・招待・読み込み計測を追加しました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -2176,6 +2181,7 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
 <div>      <h3>画面</h3>
       <div class="btnRow" id="settingsDisplayRow">
         <button class="smallBtn" id="settingsFullscreenBtn" aria-label="全画面表示の切り替え">全画面</button>
+        <button class="smallBtn" id="firstPracticeBtn">初回練習（30秒）</button>
       </div>
 </div>
 <div>      <h3>通信診断（開発者用）</h3>
@@ -2194,8 +2200,14 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
           <div class="ndRow"><span class="ndK">FPS</span><span class="ndV" id="ndFps">—</span></div>
           <div class="ndRow"><span class="ndK">再接続回数</span><span class="ndV" id="ndReconnects">0回</span></div>
           <div class="ndRow"><span class="ndK">位置補正回数</span><span class="ndV" id="ndCorrections">0回</span></div>
+          <div class="ndRow"><span class="ndK">最初の画面表示</span><span class="ndV" id="perfFirstPaint">—</span></div>
+          <div class="ndRow"><span class="ndK">ロビー操作可能</span><span class="ndV" id="perfLobbyReady">—</span></div>
+          <div class="ndRow"><span class="ndK">再訪時の起動</span><span class="ndV" id="perfRevisit">—</span></div>
+          <div class="ndRow"><span class="ndK">対戦準備</span><span class="ndV" id="perfMatchPrep">—</span></div>
+          <div class="ndRow"><span class="ndK">ロッカー表示</span><span class="ndV" id="perfLocker">—</span></div>
+          <div class="ndRow"><span class="ndK">匿名計測（本日）</span><span class="ndV" id="analyticsToday">—</span></div>
         </div>
-        <div id="netDiagNote">現在の通信方式をそのまま表示します（直接接続は無理に有効化しません）。IPアドレスは表示・保存しません。入力応答時間は入力送信からサーバー／ホストの確認（ack）が返るまでの時間です。</div>
+        <div id="netDiagNote">現在の通信方式をそのまま表示します（直接接続は無理に有効化しません）。IPアドレスは表示・保存しません。入力応答時間は入力送信からサーバー／ホストの確認（ack）が返るまでの時間です。匿名計測は日付・流入元・企画・イベント別の合計件数だけを保存し、メールアドレス・名前・アカウント・端末情報・招待コードは送りません。</div>
       </div>
 </div>
 <div>      <h3>規約</h3>
@@ -2354,12 +2366,12 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2027.01.01-net-diag-reconnect"></script>
-<script src="anime-atlas-hq.js?v=v2027.01.01-net-diag-reconnect"></script>
-<script src="anime-idle-hq.js?v=v2027.01.01-net-diag-reconnect"></script>
+<script src="anime-atlas.js?v=v2027.01.01-five-improvements"></script>
+<script src="anime-atlas-hq.js?v=v2027.01.01-five-improvements"></script>
+<script src="anime-idle-hq.js?v=v2027.01.01-five-improvements"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.01-net-diag-reconnect';
+const BUILD_VERSION='v2027.01.01-five-improvements';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -2801,7 +2813,25 @@ addEventListener('pointerdown',e=>{
 addEventListener('pointerup',e=>{
   if(e.pointerType==='mouse')releaseCode('Mouse'+e.button);
 },true);
-const touch={x:0,y:0,jump:false,dash:false,shoot:false,counter:false,jumpPulseUntil:0,shootQueued:false,counterQueued:false,counterStartQueued:false,aimX:0,aimY:0,aimActive:false};
+const touch={x:0,y:0,jump:false,dash:false,shoot:false,counter:false,jumpPulseUntil:0,shootQueued:false,counterQueued:false,counterStartQueued:false,aimX:0,aimY:0,aimActive:false,jumpQueuedUntil:0,dashQueuedUntil:0};
+// 入力信頼性: 短いタップをフレーム間で取りこぼさない入力予約（150ms）と、
+// 画面切り替え・非表示・回転時の全入力リセット。指ごとの管理は各ボタン側で行う。
+function queueTouchAction(prop){ const until=performance.now()+150;
+  if(prop==='jump')touch.jumpQueuedUntil=until;
+  else if(prop==='dash')touch.dashQueuedUntil=until; }
+function resetAllTouchInputs(){
+  touch.x=0;touch.y=0;touch.jump=false;touch.dash=false;touch.shoot=false;touch.counter=false;
+  touch.jumpPulseUntil=0;touch.shootQueued=false;touch.counterQueued=false;touch.counterStartQueued=false;
+  touch.jumpQueuedUntil=0;touch.dashQueuedUntil=0;touch.aimActive=false;touch.aimX=0;touch.aimY=0;
+  if(typeof stickId!=='undefined')stickId=null;
+  if(typeof tapAim!=='undefined'){tapAim.pointerId=null;tapAim.held=false;}
+  for(const k in keys)keys[k]=false; moveKeyOrder.length=0;
+  const knob=document.getElementById('stickKnob'); if(knob){knob.style.left='28.3%';knob.style.top='28.3%';}
+  const sk=document.getElementById('shootKnob'); if(sk){sk.style.left='28.3%';sk.style.top='28.3%';}
+}
+addEventListener('blur',()=>resetAllTouchInputs());
+document.addEventListener('visibilitychange',()=>{ if(document.hidden)resetAllTouchInputs(); });
+addEventListener('orientationchange',()=>resetAllTouchInputs());
 // スマホのタップエイム（2026-12-26 本人指示「スマホ版たっぷで銃の向きかえれるようにして」
 // 「they are comingみたいなかんじ」「スマホのタップ操作パソコンみたいにして」）。
 // PCのマウス操作と同じ感覚にする: タップ位置＝マウスカーソル位置として
@@ -2887,28 +2917,35 @@ function stickMove(e){
   touch.x=dx; touch.y=dy;
   stickKnob.style.left=(28.3+dx*26.7)+'%'; stickKnob.style.top=(28.3+dy*26.7)+'%';
 }
-stickBase.addEventListener('pointerdown',e=>{ if(layoutEditing||!isControlVisible('stick'))return; e.preventDefault();stickId=e.pointerId;try{stickBase.setPointerCapture(e.pointerId);}catch(err){}stickMove(e);});
+stickBase.addEventListener('pointerdown',e=>{ if(layoutEditing||!isControlVisible('stick'))return; e.preventDefault();if(stickId!==null&&stickId!==e.pointerId)return;stickId=e.pointerId;try{stickBase.setPointerCapture(e.pointerId);}catch(err){}stickMove(e);});
 stickBase.addEventListener('pointermove',e=>{if(!layoutEditing&&isControlVisible('stick')&&e.pointerId===stickId)stickMove(e);});
 function stickEnd(e){ if(e.pointerId===stickId){stickId=null;touch.x=0;touch.y=0;stickPrevY=0;stickJumpArmed=true;stickKnob.style.left='28.3%';stickKnob.style.top='28.3%';} }
-stickBase.addEventListener('pointerup',stickEnd); stickBase.addEventListener('pointercancel',stickEnd);
+stickBase.addEventListener('pointerup',stickEnd); stickBase.addEventListener('pointercancel',stickEnd); stickBase.addEventListener('lostpointercapture',stickEnd);
 function bindBtn(id,prop,layoutKey){
   const el=document.getElementById(id);
-  let activeId=null,lastPointerAt=-10000;
+  const activeIds=new Set();let lastPointerAt=-10000;
   el.addEventListener('pointerdown',e=>{ if(layoutEditing||!isControlVisible(layoutKey||prop))return; e.preventDefault();
     lastPointerAt=performance.now();
-    activeId=e.pointerId;try{el.setPointerCapture(e.pointerId);}catch(err){}
+    const first=activeIds.size===0;
+    activeIds.add(e.pointerId);try{el.setPointerCapture(e.pointerId);}catch(err){}
     touch[prop]=true;
+    if(first&&(prop==='jump'||prop==='dash'))queueTouchAction(prop); // 短いタップの入力予約
     if(prop==='shoot')touch.shootQueued=true; // 開幕カウント中に押しても、開始後に弾が出るよう覚える
-    if(prop==='counter')queuePlayerCounter();});
+    if(prop==='counter'&&first)queuePlayerCounter();});
   // pointerdownが潰れる環境向けの保険: clickだけ届いた場合も反応させる。
   // 通常タップのclick（pointerdown/up直後）は二重発火になるので捨てる。
   // 長押しして離したclickも、pointerup直後なので捨てる（離して反応にしない）。
   el.addEventListener('click',e=>{ if(layoutEditing||!isControlVisible(layoutKey||prop))return;
+    // pointerdown直後のclickは同じタップ（二重予約防止）。clickだけ届いた時だけ拾う
+    if(performance.now()-lastPointerAt<=1500)return;
     if(prop==='shoot')touch.shootQueued=true;
-    if(prop==='counter'&&performance.now()-lastPointerAt>1500)queuePlayerCounter(); });
-  const end=e=>{ lastPointerAt=performance.now(); if(e.pointerId===activeId){activeId=null;touch[prop]=false;} };
+    if(prop==='jump'||prop==='dash')queueTouchAction(prop);
+    if(prop==='counter')queuePlayerCounter(); });
+  const end=e=>{ lastPointerAt=performance.now();
+    if(activeIds.delete(e.pointerId)&&activeIds.size===0)touch[prop]=false; };
   el.addEventListener('pointerup',end);
   el.addEventListener('pointercancel',end);
+  el.addEventListener('lostpointercapture',end);
   // pointerleaveでは切らない: 指が少しずれても押しっぱなしが途切れない
   // （キャプチャしているので離した瞬間は必ず拾える）。別の指のupでも切れない。
 }
@@ -2917,7 +2954,7 @@ bindBtn('btnJump','jump'); bindBtn('btnDash','dash');
 // 倒した方向へ弾が出る（真上・斜め・真下・後ろも可）。倒さず押せば
 // 今向いている方向へ出る。押しっぱなしで方向を変えれば連射の向きも変わる。
 (function(){
-  const el=document.getElementById('btnShoot'),knob=document.getElementById('shootKnob');let activeId=null;
+  const el=document.getElementById('btnShoot'),knob=document.getElementById('shootKnob');let activeId=null;const shootIds=new Set();let shootPointerAt=-10000;
   function aimMove(e){
     if(attackMode==='button'){
       // ボタン方式: ドラッグしても狙いは変わらず、ノブも中心のまま
@@ -2936,12 +2973,18 @@ bindBtn('btnJump','jump'); bindBtn('btnDash','dash');
     knob.style.top=(28.3+(m>0?dy/m*km:0)*26.7)+'%';
   }
   el.addEventListener('pointerdown',e=>{ if(layoutEditing||!isControlVisible('shoot'))return; e.preventDefault();
-    activeId=e.pointerId;try{el.setPointerCapture(e.pointerId);}catch(err){}
+    shootPointerAt=performance.now();
+    shootIds.add(e.pointerId);activeId=e.pointerId;try{el.setPointerCapture(e.pointerId);}catch(err){}
     touch.shoot=true;touch.shootQueued=true;aimMove(e); });
   el.addEventListener('pointermove',e=>{ if(e.pointerId===activeId)aimMove(e); });
-  el.addEventListener('click',e=>{ if(layoutEditing||!isControlVisible('shoot'))return; touch.shootQueued=true; });
-  const end=e=>{ if(e.pointerId===activeId){activeId=null;touch.shoot=false;touch.aimActive=false;touch.aimX=0;touch.aimY=0;knob.style.left='28.3%';knob.style.top='28.3%';} };
+  el.addEventListener('click',e=>{ if(layoutEditing||!isControlVisible('shoot'))return;
+    if(performance.now()-shootPointerAt<=1500)return; // 同じタップのclickは二重予約にしない
+    touch.shootQueued=true; });
+  const end=e=>{ shootPointerAt=performance.now(); shootIds.delete(e.pointerId);
+    if(e.pointerId===activeId){activeId=shootIds.size?[...shootIds][shootIds.size-1]:null;
+      if(activeId===null){touch.shoot=false;touch.aimActive=false;touch.aimX=0;touch.aimY=0;knob.style.left='28.3%';knob.style.top='28.3%';}} };
   el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
+  el.addEventListener('lostpointercapture',end);
 })();
 bindBtn('btnBlock','counter','block'); // 配置キーは保存互換のため'block'
 
@@ -3017,7 +3060,7 @@ function playerInput(){
     x=touch.x*scale; y=touch.y*scale;
   }
   const jumpKey=!!(actionDown('jump')||actionDown('up')||touch.jump);
-  const jumpPulse=performance.now()<touch.jumpPulseUntil;
+  const jumpPulse=performance.now()<touch.jumpPulseUntil||performance.now()<touch.jumpQueuedUntil;
   // 狙い: スマホの狙いスティック優先。無ければPCのマウス方向。
   // 自キャラはオンラインのゲストだけp2（ピンク）、他はp1。
   let aim={active:false,x:0,y:0};
@@ -3043,7 +3086,7 @@ function playerInput(){
     // ジャンプの高さ調整用「押しっぱなし」。スティックを上に入れ続けると
     // 高く跳べる（はじいた瞬間だけ跳んで、入れっぱなしでは再発動しない）。
     jumpHeld:!!(jumpKey||jumpPulse||touch.y<-0.62/stickSensFactor()),
-    dash:!!(actionDown('dash')||touch.dash),
+    dash:!!(actionDown('dash')||touch.dash||performance.now()<touch.dashQueuedUntil),
     shoot:!!(actionDown('shoot')||(keys.Mouse0&&!codeClaimedByOther('Mouse0','shoot'))||touch.shoot||(tapAimEnabled&&tapAim.held)||consumeShootQueue()),
     aimActive:aim.active,aimX:aim.x,aimY:aim.y,
     counter:!!(actionDown('counter')||touch.counter)};
@@ -9089,6 +9132,7 @@ function respawnPracticeFighter(f){
     counterBufT:0,shootCd:f===p1?0:999,practiceInvulnT:0.8});
 }
 function startPractice(fromFirstLaunch){
+  resetAllTouchInputs();
   applyMatchSkins(p1,true);
   mode='practice';gameEl.classList.remove('spectating');
   p1.isCPU=false;p1.name=myDisplayName();p1.params=Object.assign({},DEFAULT_GENOME);
@@ -9181,6 +9225,7 @@ function updatePracticeTurret(dt){
   burst(gx,gy,'#ffe259',4,120);
 }
 function stopToTitle(){
+  resetAllTouchInputs();
   if(tutorialStep>=0){ // スキップしたら次回は出さない
     tutorialStep=-1;tutorialFirstLaunch=false;
     settings.tutorialDone=true;storageSet(SETTINGS_KEY,settings);
@@ -10353,6 +10398,7 @@ function onlineTryRelay(role,code,opts){
         return;
       }
       if(msg.t==='relay-error'){
+        online.lastRelayError=msg.reason||'';
         clearTimeout(timer);
         try{ws.close();}catch(err){} if(online.ws===ws)online.ws=null;
         done(false);return;
@@ -19529,6 +19575,349 @@ function simStep(rawDt,now){
     }
   }
 }
+// ===== 2027-01-01 5項目: 匿名計測 / 初回練習30秒 / 招待URL / 読み込み計測 =====
+// 匿名計測: 日付・流入元・企画・イベント別の合計件数だけを保存する。
+// メールアドレス・パスワード・プレイヤー名・アカウントID・端末固有ID・
+// IPアドレスの分析記録・招待コード・フォーム入力・URL全文・個人別の行動履歴は送らない。
+const ANALYTICS_EVENTS=['site_open','game_ready','tutorial_start','tutorial_complete','tutorial_skip',
+  'first_match','first_match_complete','rematch','queue_start','queue_cancel',
+  'invite_created','invite_joined','challenge_start','challenge_clear','try_on',
+  'preregister_open','preregister_success'];
+const ANALYTICS_SOURCES=['youtube','tiktok','x','discord','invite','direct','other'];
+const analyticsParams=(()=>{ try{return new URLSearchParams(location.search);}catch(e){return new URLSearchParams();} })();
+const analyticsSource=(()=>{ const s=(analyticsParams.get('utm_source')||'').toLowerCase();
+  if(ANALYTICS_SOURCES.includes(s))return s;
+  if(analyticsParams.get('join'))return 'invite';
+  return s?'other':'direct'; })();
+const analyticsCampaign=(()=>{ const c=(analyticsParams.get('utm_content')||'').toLowerCase();
+  return /^[a-z0-9_-]{1,32}$/.test(c)?c:'none'; })();
+const analyticsSeen=new Set(); // 同じ訪問中の初回イベント重複防止（端末内だけ）
+const ANALYTICS_LOCAL_KEY='hirari-analytics-counts-v1';
+function analyticsLocalCounts(){
+  try{ return JSON.parse(localStorage.getItem(ANALYTICS_LOCAL_KEY)||'{}')||{}; }catch(e){ return {}; }
+}
+function trackEvent(event,oncePerVisit){
+  if(!ANALYTICS_EVENTS.includes(event))return false;
+  if(oncePerVisit){ if(analyticsSeen.has(event))return false; analyticsSeen.add(event); }
+  const _d=new Date();const date=_d.getFullYear()+'-'+String(_d.getMonth()+1).padStart(2,'0')+'-'+String(_d.getDate()).padStart(2,'0');
+  const key=date+'|'+analyticsSource+'|'+analyticsCampaign+'|'+event;
+  try{ const counts=analyticsLocalCounts(); counts[key]=(counts[key]||0)+1;
+    // 古い日付は落として端末内集計が膨らまないようにする（直近31日）
+    const cutoff=new Date(Date.now()-31*864e5).toISOString().slice(0,10);
+    for(const k of Object.keys(counts))if(k.slice(0,10)<cutoff)delete counts[k];
+    localStorage.setItem(ANALYTICS_LOCAL_KEY,JSON.stringify(counts));
+  }catch(e){}
+  // サーバー集計（事前登録Workerの /analytics）。未デプロイでもゲームは止まらない。
+  try{
+    const body=JSON.stringify({date,source:analyticsSource,campaign:analyticsCampaign,event});
+    if(navigator.sendBeacon){
+      navigator.sendBeacon(PREREG_API+'/analytics',new Blob([body],{type:'application/json'}));
+    }else{
+      fetch(PREREG_API+'/analytics',{method:'POST',headers:{'Content-Type':'application/json'},
+        body,keepalive:true}).catch(()=>{});
+    }
+  }catch(e){}
+  renderPerfDiag();
+  return true;
+}
+function analyticsTodayText(){
+  const _d=new Date();const date=_d.getFullYear()+'-'+String(_d.getMonth()+1).padStart(2,'0')+'-'+String(_d.getDate()).padStart(2,'0');
+  const counts=analyticsLocalCounts(); let total=0;
+  for(const [k,v] of Object.entries(counts))if(k.startsWith(date+'|'))total+=v;
+  return total+'件（流入元 '+analyticsSource+'）';
+}
+
+// --- 読み込み速度の計測 ---
+const perfDiag={firstPaint:null,lobbyReady:null,revisit:null,matchPrep:null,locker:null,matchPrepT0:0};
+try{
+  const nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+  const visited=localStorage.getItem('hirari-visited-v1')==='1';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    perfDiag.firstPaint=Math.round(performance.now());
+    if(visited)perfDiag.revisit=perfDiag.firstPaint;
+    try{localStorage.setItem('hirari-visited-v1','1');}catch(e){}
+    renderPerfDiag();
+  }));
+  if(nav&&nav.domContentLoadedEventEnd>0&&visited&&perfDiag.revisit===null)
+    perfDiag.revisit=Math.round(nav.domContentLoadedEventEnd);
+}catch(e){}
+function renderPerfDiag(){
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el)el.textContent=v; };
+  const ms=v=>(v===null||v===undefined)?'—':Math.round(v)+'ms';
+  set('perfFirstPaint',ms(perfDiag.firstPaint));
+  set('perfLobbyReady',ms(perfDiag.lobbyReady));
+  set('perfRevisit',perfDiag.revisit===null?'初回訪問':ms(perfDiag.revisit));
+  set('perfMatchPrep',ms(perfDiag.matchPrep));
+  set('perfLocker',ms(perfDiag.locker));
+  set('analyticsToday',analyticsTodayText());
+}
+const _openLobby=openLobby;
+openLobby=function(){
+  const t0=performance.now(); const r=_openLobby.apply(this,arguments);
+  if(perfDiag.lobbyReady===null){
+    perfDiag.lobbyReady=Math.round(performance.now());
+    trackEvent('game_ready',true);
+  }
+  renderPerfDiag(); return r;
+};
+const _openLocker=openLocker;
+openLocker=function(){
+  const t0=performance.now(); const r=_openLocker.apply(this,arguments);
+  requestAnimationFrame(()=>{ perfDiag.locker=Math.round(performance.now()-t0); renderPerfDiag(); });
+  return r;
+};
+const _startMatch=startMatch;
+startMatch=function(){
+  perfDiag.matchPrepT0=performance.now();
+  const r=_startMatch.apply(this,arguments);
+  perfDiag.matchPrep=Math.round(performance.now()-perfDiag.matchPrepT0);
+  trackEvent('first_match',true); renderPerfDiag(); return r;
+};
+const _startOnlineMatch=startOnlineMatch;
+startOnlineMatch=function(){
+  perfDiag.matchPrepT0=performance.now();
+  const r=_startOnlineMatch.apply(this,arguments);
+  perfDiag.matchPrep=Math.round(performance.now()-perfDiag.matchPrepT0);
+  trackEvent('first_match',true); renderPerfDiag(); return r;
+};
+const _syncEndPanel=syncEndPanel;
+let analyticsMatchCompleteSeen=false;
+syncEndPanel=function(){
+  const r=_syncEndPanel.apply(this,arguments);
+  if(roundState==='over'&&winner&&!analyticsMatchCompleteSeen){
+    analyticsMatchCompleteSeen=true; trackEvent('first_match_complete',true);
+  }
+  if(roundState!=='over')analyticsMatchCompleteSeen=false;
+  return r;
+};
+const _rematchFromEnd=rematchFromEnd;
+rematchFromEnd=function(){ trackEvent('rematch'); return _rematchFromEnd.apply(this,arguments); };
+const _openPrereg=openPrereg;
+openPrereg=function(){ trackEvent('preregister_open'); return _openPrereg.apply(this,arguments); };
+const _preregSend=preregSend;
+preregSend=async function(path){
+  const r=await _preregSend.apply(this,arguments);
+  // サーバーから成功が返って登録済みになった場合だけ数える（メールは送らない）
+  if(path==='/register'&&preregDone())trackEvent('preregister_success',true);
+  return r;
+};
+const _onlineMatchmake=onlineMatchmake;
+onlineMatchmake=function(ranked){ trackEvent('queue_start'); return _onlineMatchmake.apply(this,arguments); };
+{ const cancelBtn=document.getElementById('onlineWaitCancelBtn');
+  if(cancelBtn)cancelBtn.addEventListener('pointerdown',()=>trackEvent('queue_cancel'),true); }
+
+// --- 初回練習（30秒以内・スキップ可能） ---
+// 移動→ジャンプ回避→ダッシュ回避→射撃→簡単な実戦。カウンター練習は
+// 訓練場の自由練習（応用項目）に残す。招待URLから入った場合は強制しない。
+const FIRST_PRACTICE_STEPS=[
+  {main:'左右に動いてみよう',sub:'スティック／A・Dキーで移動',max:4},
+  {main:'一発で死ぬ。ジャンプで避けろ',sub:'スティック上はじき／ジャンプボタン',max:6},
+  {main:'ダッシュで射線から抜けろ',sub:'ダッシュボタン',max:6},
+  {main:'今度は君の番だ',sub:'的を撃ってみよう',max:7},
+  {main:'実戦形式で1本取ろう',sub:'弾を避けながら的を撃とう',max:7},
+];
+let firstPractice=null; // {step,t,total,startX,baseHits,baseJump,baseDashStock}
+function firstPracticeActive(){ return !!firstPractice&&mode==='practice'; }
+function startFirstPractice(){
+  closeLobby();
+  const wasDone=!!settings.tutorialDone;
+  startPractice(true);
+  firstPractice={step:0,t:0,total:0,startX:p1.x,baseHits:practiceStats?p_practiceHits():0,
+    baseJump:p1.jumpCount,baseDashStock:p1.dashStock,jumpedAt:-1,dashUsed:false};
+  tutorialStep=0;tutorialFirstLaunch=!wasDone;
+  practiceTurretOn=false;practiceClearBullets=true;
+  const stopBtn=document.getElementById('stopBtn');
+  stopBtn.textContent='スキップ';stopBtn.classList.remove('hidden');
+  for(const id of ['practiceTurretBtn','practiceDelayBtn','practiceSettingsBtn','practiceCenterControls'])
+    document.getElementById(id).classList.add('hidden');
+  trackEvent('tutorial_start');
+}
+function p_practiceHits(){ return practiceStats?practiceStats.dummyHits:0; }
+function firstPracticeAdvance(){
+  if(!firstPractice)return;
+  firstPractice.step++;firstPractice.t=0;
+  firstPractice.startX=p1.x;firstPractice.baseHits=p_practiceHits();
+  firstPractice.baseJump=p1.jumpCount;firstPractice.baseDashStock=p1.dashStock;
+  firstPractice.jumpedAt=-1;firstPractice.dashUsed=false;
+  if(firstPractice.step>=FIRST_PRACTICE_STEPS.length){ finishFirstPractice(true); return; }
+  tutorialStep=firstPractice.step;
+  // 回避ステップは練習装置の弾を出す。射撃ステップは止める。実戦は出す。
+  practiceTurretOn=(firstPractice.step===1||firstPractice.step===2||firstPractice.step===4);
+  practiceTurretT=0.9;practiceClearBullets=true;
+  playSfx('go');
+}
+function finishFirstPractice(completed){
+  if(!firstPractice)return;
+  firstPractice=null;tutorialStep=-1;tutorialFirstLaunch=false;
+  settings.tutorialDone=true;storageSet(SETTINGS_KEY,settings);
+  trackEvent(completed?'tutorial_complete':'tutorial_skip');
+  enterFreePractice();
+  practiceLastTech={name:completed?'準備完了。実戦へ':'訓練場',
+    how:'自由に動いて技を出そう。真ん中の装置の弾はジャストカウンターで返せる（応用練習）',t:0};
+}
+function updateFirstPractice(dt){
+  if(!firstPracticeActive())return;
+  const fp=firstPractice; fp.t+=dt;fp.total+=dt;
+  if(fp.total>=30){ finishFirstPractice(true); return; } // 30秒で必ず終わる
+  const step=FIRST_PRACTICE_STEPS[fp.step];
+  let done=false;
+  if(fp.step===0)done=Math.abs(p1.x-fp.startX)>70;
+  else if(fp.step===1){
+    if(p1.jumpCount>fp.baseJump&&fp.jumpedAt<0)fp.jumpedAt=fp.t;
+    done=fp.jumpedAt>=0&&fp.t-fp.jumpedAt>0.8&&p1.alive;
+  }else if(fp.step===2){
+    if(p1.dashStock<fp.baseDashStock)fp.dashUsed=true;
+    done=fp.dashUsed&&fp.t>1.2&&p1.alive;
+  }else if(fp.step===3)done=p_practiceHits()>fp.baseHits;
+  else if(fp.step===4)done=p_practiceHits()>fp.baseHits;
+  if(done||fp.t>=step.max)firstPracticeAdvance();
+}
+const _updateTutorial=updateTutorial;
+updateTutorial=function(dt){
+  if(firstPractice){ updateFirstPractice(dt); return; }
+  return _updateTutorial.apply(this,arguments);
+};
+const _skipTutorial=skipTutorial;
+skipTutorial=function(){
+  if(firstPractice){ finishFirstPractice(false); return; }
+  return _skipTutorial.apply(this,arguments);
+};
+const _startPractice=startPractice;
+startPractice=function(fromFirstLaunch){
+  // 初回だけ30秒練習から始める。招待URL経由と2回目以降は自由練習。
+  if(!fromFirstLaunch&&!settings.tutorialDone&&!analyticsParams.get('join')&&!firstPractice){
+    startFirstPractice(); return;
+  }
+  return _startPractice.apply(this,arguments);
+};
+// 初回練習中の表示（既存のチュートリアル描画を5ステップ用に差し替え）
+const _drawHUD=drawHUD;
+drawHUD=function(){
+  if(firstPracticeActive()){
+    const fp=firstPractice,step=FIRST_PRACTICE_STEPS[fp.step];
+    ctx.textAlign='center';
+    ctx.font='bold 26px sans-serif';ctx.fillStyle='#ffe259';
+    ctx.fillText('初回練習',W/2,44);
+    ctx.font='bold 15px sans-serif';ctx.fillStyle='#8df5ff';
+    ctx.fillText((fp.step+1)+' / '+FIRST_PRACTICE_STEPS.length+'　残り'+Math.max(0,Math.ceil(30-fp.total))+'秒',W/2,70);
+    ctx.font='bold 34px sans-serif';ctx.fillStyle='#fff';
+    ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=6;
+    ctx.strokeText(step.main,W/2,152);ctx.fillText(step.main,W/2,152);
+    ctx.font='bold 18px sans-serif';ctx.fillStyle='#ffe9a8';
+    ctx.strokeText(step.sub,W/2,184);ctx.fillText(step.sub,W/2,184);
+    return;
+  }
+  return _drawHUD.apply(this,arguments);
+};
+{ const b=document.getElementById('firstPracticeBtn');
+  if(b)b.addEventListener('pointerdown',e=>{ e.preventDefault();
+    closeSettings();
+    settings.tutorialDone=false; startFirstPractice(); }); }
+
+// --- 友達招待URL ---
+// 有効期限30分（リンク側で判定）。ゲストのまま参加できる。同じ部屋で連続再戦は
+// 既存の再戦（restart）で部屋を維持する。招待コードは計測に送らない。
+const INVITE_TTL_MS=30*60*1000;
+let inviteExpiresAt=0;
+function inviteUrl(){
+  if(!online.code)return '';
+  const exp=inviteExpiresAt||(Date.now()+INVITE_TTL_MS);
+  return location.origin+location.pathname+'?join='+encodeURIComponent(online.code)+'&exp='+exp;
+}
+function renderInviteRow(){
+  const row=document.getElementById('inviteRow'); if(!row)return;
+  const show=!!(online.code&&online.role==='host'&&!online.connected);
+  row.classList.toggle('hidden',!show);
+  row.style.display=show?'flex':'none';
+  const ex=document.getElementById('inviteExpiry');
+  if(ex&&show){
+    const left=Math.max(0,Math.round((inviteExpiresAt-Date.now())/60000));
+    ex.textContent='リンクは'+left+'分有効';
+  }
+}
+setInterval(renderInviteRow,1000);
+const _onlineSetStatus=onlineSetStatus;
+onlineSetStatus=function(msg,code){
+  const r=_onlineSetStatus.apply(this,arguments);
+  renderInviteRow(); return r;
+};
+const _onlineCreateRoom=onlineCreateRoom;
+onlineCreateRoom=function(retry,keepCode,skipRelay){
+  if(!retry){ inviteExpiresAt=Date.now()+INVITE_TTL_MS; trackEvent('invite_created'); }
+  const r=_onlineCreateRoom.apply(this,arguments);
+  setTimeout(renderInviteRow,300);
+  if(r&&r.finally)r.finally(()=>renderInviteRow());
+  return r;
+};
+{ const shareBtn=document.getElementById('inviteShareBtn');
+  const copyBtn=document.getElementById('inviteCopyBtn');
+  const copyInvite=async()=>{
+    const url=inviteUrl(); if(!url)return false;
+    try{ await navigator.clipboard.writeText(url); return true; }catch(e){}
+    try{ const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);
+      ta.select();document.execCommand('copy');ta.remove();return true; }catch(e){ return false; }
+  };
+  if(copyBtn)copyBtn.addEventListener('pointerdown',async e=>{ e.preventDefault();
+    const ok=await copyInvite();
+    onlineSetStatus(ok?'招待リンクをコピーしたよ。友達に送ってね（30分有効）。':'コピーできなかった。コードを伝えてね。',online.code);
+    renderInviteRow(); });
+  if(shareBtn)shareBtn.addEventListener('pointerdown',async e=>{ e.preventDefault();
+    const url=inviteUrl(); if(!url)return;
+    const text='一発で死ぬ1v1、やってみない？\nHIRARI｜登録不要・ブラウザで対戦\n'+url;
+    if(navigator.share){
+      try{ await navigator.share({title:'HIRARI',text,url}); return; }catch(err){
+        if(err&&err.name==='AbortError')return;
+      }
+    }
+    const ok=await copyInvite();
+    onlineSetStatus(ok?'招待リンクをコピーしたよ。友達に送ってね（30分有効）。':'共有できなかった。コードを伝えてね。',online.code);
+    renderInviteRow(); });
+}
+// 招待リンクで開いたら、ゲストのまま自動で参加する（初回練習は強制しない）
+function handleInviteParam(){
+  const join=(analyticsParams.get('join')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!/^[A-Z0-9]{6}$/.test(join))return false;
+  const exp=Number(analyticsParams.get('exp')||0);
+  lobbyToOnlinePanel('private');
+  const input=document.getElementById('onlineJoinCode');
+  if(input)input.value=join;
+  if(exp&&Date.now()>exp){
+    onlineSetStatus('この招待リンクは期限切れだよ（有効期限30分）。相手にもう一度「プライベート」を押して新しいリンクを送ってもらってね。','');
+    return true;
+  }
+  trackEvent('invite_joined');
+  onlineSetStatus('招待リンクから参加するよ…','');
+  onlineJoinRoom();
+  return true;
+}
+// 満室・期限切れの案内: リレーが room-full を返したらP2Pへ落とさず案内する
+const _onlineTryRelay=onlineTryRelay;
+onlineTryRelay=function(role,code,opts){
+  return _onlineTryRelay.apply(this,arguments).then(ok=>{
+    if(!ok&&role==='guest'&&online.lastRelayError==='room-full'){
+      online.connecting=false;
+      onlineSetStatus('この部屋は満室だよ（2人で対戦中）。相手が終わるのを待つか、新しい招待リンクを送ってもらってね。','');
+    }
+    return ok;
+  });
+};
+
+const _renderNetDiag=renderNetDiag;
+renderNetDiag=function(){ const r=_renderNetDiag.apply(this,arguments); renderPerfDiag(); return r; };
+trackEvent('site_open',true);
+renderPerfDiag();
+if(window.OneHitArena){
+  window.OneHitArena.analyticsState=()=>({source:analyticsSource,campaign:analyticsCampaign,
+    events:ANALYTICS_EVENTS.slice(),today:analyticsTodayText(),
+    counts:analyticsLocalCounts()});
+  window.OneHitArena.perfState=()=>Object.assign({},perfDiag);
+  window.OneHitArena.firstPracticeState=()=>firstPractice?Object.assign({},firstPractice):null;
+  window.OneHitArena.startFirstPractice=()=>{ startFirstPractice(); return true; };
+  window.OneHitArena.inviteState=()=>({code:online.code||'',expiresAt:inviteExpiresAt,url:inviteUrl()});
+  window.OneHitArena.trackEvent=(e)=>trackEvent(e);
+  window.OneHitArena.renderInviteRow=()=>{renderInviteRow();return document.getElementById('inviteRow').style.display;};
+}
+
 // OBS配信用プリセット: ?stream=1 で開くと配信用CPU同士を自動開始する
 // （任意: &dopa=1 でドパモード、&bgm=off でBGMオフ。設定は保存しない）
 try{
@@ -19550,6 +19939,7 @@ try{
     startSpectate(true);
   }else{
     startInitialFlow(); // 起動したら未ログイン時は「ゲスト」でロビーから始まる（登録は任意）
+    handleInviteParam(); // 招待リンクならゲストのまま参加（期限切れは案内）
   }
 }catch(e){ try{ startInitialFlow(); }catch(e2){ try{ openLobby(); }catch(e3){} } }
 scheduleFrame();
