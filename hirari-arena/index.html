@@ -1021,6 +1021,132 @@ body.portraitRotated #lobbyPanel #lobbyModes #lobbyCpuBtn{min-height:38px;font-s
 }
 #lobbyPanel #lobbyPreview{box-shadow:none;}
 
+/* HIRARI — ink, paper and vermilion. Gameplay indicators keep a separate side palette. */
+:root{
+  --wa-bg:#161819;
+  --wa-surface:#202325;
+  --wa-surface2:#2a2e30;
+  --wa-border:#43484b;
+  --wa-paper:#f0eade;
+  --wa-muted:#b8b5af;
+  --wa-gold:#d5bd8f;
+  --wa-sakura:#da9b93;
+  --wa-vermilion:#963f37;
+  --hirari-accent:#e09587;
+}
+#lobbyPanel{
+  background:#161819!important;
+  gap:clamp(4px,1.05cqw,15px);
+  padding:clamp(7px,1.65cqw,24px) clamp(12px,2.5cqw,36px);
+}
+#lobbyPanel #lobbyHead h2 .logoTitle{
+  font-family:"Bahnschrift Condensed","Arial Narrow",system-ui,sans-serif;
+  font-weight:900;
+  font-size:clamp(23px,4.4cqw,62px);
+  letter-spacing:.11em;
+  line-height:.98;
+}
+#lobbyPanel #lobbyHead h2 .logoTitle::after{content:"";display:inline-block;width:.15em;height:.15em;margin-left:.11em;background:var(--hirari-accent);}
+#lobbyPanel #lobbyTagline b{color:var(--wa-paper);letter-spacing:.20em;}
+#lobbyHead .lobbyMeta{gap:clamp(3px,.65cqw,9px);}
+#lobbyPanel #lobbyMain{
+  grid-template-columns:minmax(0,40fr) minmax(0,60fr);
+  grid-template-areas:"modes feature";
+  gap:clamp(12px,3cqw,42px);
+  align-items:stretch;
+  min-height:0;
+}
+#lobbyPanel #lobbyModes{
+  grid-area:modes;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:safe center;
+  gap:clamp(4px,.58cqw,8px);
+  padding-block:3px;
+  padding-inline:2px 3px;
+}
+#lobbyPanel #lobbyModes .lobbyModeBtn{
+  min-width:0;border-radius:2px;
+  min-height:clamp(24px,3.65cqw,56px);
+  font-weight:700;
+}
+#lobbyPanel #lobbyModes #lobbyCpuBtn{
+  background:#963f37!important;border-color:#b35a4e!important;
+  color:#fff0e3;
+  min-height:clamp(39px,6.6cqw,86px);
+  font-weight:800;letter-spacing:.02em;
+  border-left:4px solid #dd9c8d!important;
+}
+#lobbyPanel #lobbyModes #lobbyCpuBtn small{color:#ffded3;}
+#lobbyPanel #lobbyDiffRow .diffBtn.active{background:#392723!important;border-color:#c48274!important;color:#ffeadf;}
+#lobbyPanel #lobbyDiffDesc{color:var(--wa-muted);}
+#lobbyPanel #lobbyCenter{
+  grid-area:feature;position:relative;display:flex;align-items:stretch;
+  justify-content:center;min-height:0;min-width:0;
+  padding:0;gap:0;background:#222527;
+  border:1px solid var(--wa-border);
+  border-radius:2px;
+}
+#lobbyPanel #lobbyPreview{
+  display:block;width:100%;height:100%;max-width:none;
+  object-fit:contain;border:0;border-radius:0;background:none;
+}
+#lobbyPanel #lobbyCharName{
+  position:absolute;left:clamp(7px,1.2cqw,18px);bottom:clamp(5px,1.05cqw,13px);
+  max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:4px 7px;background:#161819;
+  border-left:2px solid var(--hirari-accent);
+  color:var(--wa-paper);text-shadow:none;text-align:left;
+}
+#lobbyProfile{
+  position:absolute;top:clamp(7px,1cqw,15px);right:clamp(7px,1cqw,15px);
+  z-index:2;width:max-content;max-width:calc(100% - 14px);
+  background:#191c1e;border:1px solid var(--wa-border);border-radius:2px;
+}
+#lobbyProfile summary{font-size:clamp(10px,1.38cqw,16px);line-height:1.3;color:var(--wa-paper);cursor:pointer;padding:5px 9px;}
+#lobbyProfileName{display:inline;font-size:inherit;}
+#lobbyProfile[open]{width:min(240px,88%);max-height:calc(100% - 16px);overflow:auto;}
+#lobbyProfile .lobbyCard{background:transparent;border:0;border-radius:0;padding:5px 9px 9px;}
+#lobbyProfile #lobbyEquipList{grid-template-columns:1fr;}
+#lobbyProfile #lobbyJellyfishAuraBtn,#lobbyProfile #lobbyTournamentAuraBtn{white-space:normal;max-width:100%;}
+#buildVersion{left:12px;bottom:44px;opacity:.78;font-size:9px!important;}
+#lobbyPanel #lobbyFoot .smallBtn{min-height:26px;border-radius:2px;}
+#lockerPanel .lockerTab[data-cat].active,#langPickerBtns button.detected{
+  background:#3a2725!important;border-color:#c48274!important;color:var(--wa-paper)!important;
+}
+#lockerActionBtn,#startBtn,#rematchBtn{color:#fff0e3;}
+#lockerPanel .skinCard.selected{
+  border-color:#ba8277;background:#292527;
+}
+#settingsPanel,#lockerPanel,#accountPanel,#preregPanel,#lobbyMatchBar,#layoutPanel,#battlePassBox{
+  border-radius:3px;
+}
+#endPanel{gap:6px;max-width:82%;padding:8px;border:1px solid #49484a;background:#191b1eea;border-radius:3px;top:69%;}
+#endPanel button{
+  border-radius:2px;box-shadow:none;min-height:35px;
+  padding:6px 11px;font-size:clamp(11px,1.8cqw,19px);
+}
+#endPanel #backTitleBtn,#endPanel #endPracticeBtn,#endPanel #lowerLevelBtn{
+  background:#24292b;color:var(--wa-paper);border:1px solid var(--wa-border);
+}
+#endPanel #nextLevelBtn{background:#963f37;color:#fff0e3;border:1px solid #b35a4e;}
+#btnShoot,#shootKnob{border-color:#edb1a2;background:rgba(73,37,32,.64);}
+#btnBlock.counterReady{border-color:#bfdbd1;}
+#rotateGuide #rotateGuideBtn{color:#fff0e3;}
+@media(max-height:450px){
+  #lobbyPanel{padding:6px 11px;gap:4px;}
+  #lobbyPanel #lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn){font-size:clamp(10px,1.68cqw,14px);min-height:24px;padding:3px 7px;}
+  #lobbyModes #trainCountRow .smallBtn{padding:2px 6px;}
+}
+body.portraitRotated #lobbyPanel{padding:6px 11px;gap:4px;}
+body.portraitRotated #lobbyPanel #lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn){font-size:clamp(10px,1.68cqw,14px);min-height:24px;padding:3px 7px;}
+@media(prefers-reduced-motion:reduce){
+  #lobbyPanel *,#lockerPanel *,#settingsPanel *{animation-duration:.01ms!important;transition-duration:.01ms!important;}
+}
+#shootKnob{white-space:nowrap;font-size:clamp(10px,1.65cqw,17px);}
+#endPanel:has(#nextLevelBtn:not(.hidden)) #rematchBtn{
+  background:#24292b;color:var(--wa-paper);border:1px solid var(--wa-border);
+}
+
 </style>
 </head>
 <body>
@@ -1069,25 +1195,10 @@ body.portraitRotated #lobbyPanel #lobbyModes #lobbyCpuBtn{min-height:38px;font-s
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.31-matte-ui</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.31-visual-refresh</div>
         </div>
       </div>
       <div id="lobbyMain">
-        <div class="lobbyCard">
-          <div id="lobbyProfileName">ゲスト</div>
-          <div id="lobbyLevel">プレイヤーLv1</div>
-          <div id="lobbyRank">ランク ブロンズ 1000</div>
-          <div id="lobbyBpLevel">バトルパス 未解放（準備中）</div>
-          <div id="lobbyEquipList"></div>
-          <button class="smallBtn" id="lobbyTournamentAuraBtn" style="margin-top:6px">大会オーラ：大会スキン装備で使える</button>
-          <button class="smallBtn" id="lobbyJellyfishAuraBtn" style="margin-top:6px">クラゲオーラ：クラゲ少女装備で使える</button>
-          <div id="learnInfo">CPU学習 Lv1</div>
-          <div id="lobbyAccountName" style="font-size:11px;color:#8df5ff;margin-top:3px"></div>
-        </div>
-        <div id="lobbyCenter">
-          <canvas id="lobbyPreview" width="1000" height="680"></canvas>
-          <div id="lobbyCharName"></div>
-        </div>
         <div id="lobbyModes">
           <h3>対戦モード</h3>
           <button class="lobbyModeBtn" id="lobbyCpuBtn">CPU戦<small>1発で死ぬ。避けて当てる</small></button>
@@ -1115,6 +1226,22 @@ body.portraitRotated #lobbyPanel #lobbyModes #lobbyCpuBtn{min-height:38px;font-s
       </div>
       <div id="trainProgressWrap" class="hidden"><div id="trainProgressBar"></div></div>
       <div id="trainStatus"></div>
+        </div>
+        <div id="lobbyCenter">
+          <canvas id="lobbyPreview" width="1000" height="680"></canvas>
+          <div id="lobbyCharName"></div>
+          <details id="lobbyProfile"><summary><span id="lobbyProfileName">ゲスト</span></summary>
+        <div class="lobbyCard">
+          <div id="lobbyLevel">プレイヤーLv1</div>
+          <div id="lobbyRank">ランク ブロンズ 1000</div>
+          <div id="lobbyBpLevel">バトルパス 未解放（準備中）</div>
+          <div id="lobbyEquipList"></div>
+          <button class="smallBtn" id="lobbyTournamentAuraBtn" style="margin-top:6px">大会オーラ：大会スキン装備で使える</button>
+          <button class="smallBtn" id="lobbyJellyfishAuraBtn" style="margin-top:6px">クラゲオーラ：クラゲ少女装備で使える</button>
+          <div id="learnInfo">CPU学習 Lv1</div>
+          <div id="lobbyAccountName" style="font-size:11px;color:#8df5ff;margin-top:3px"></div>
+        </div>
+          </details>
         </div>
       </div>
       <div id="lobbyMatchBar" class="hidden" data-mode="menu">
@@ -1417,7 +1544,7 @@ body.portraitRotated #lobbyPanel #lobbyModes #lobbyCpuBtn{min-height:38px;font-s
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-matte-ui';
+const BUILD_VERSION='v2026.12.31-visual-refresh';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -9502,17 +9629,10 @@ function dopaKill(scorer,victim,label){
 }
 function dopaCounter(x,y){
   if(simMode)return;
-  if(mode==='spectate'&&streamMode){ // 気のぶつかり合いみたいな衝撃
-    dopaFlash('255,240,180',0.42);dopa.zoom=Math.max(dopa.zoom,0.85);
-    dopaRing(x,y,'#ffffff',240,0.6,10);dopaRing(x,y,'#ffe259',360,0.8,6);
-    dopaSparks(x,y,'#ffffff',30,760,Math.random()*6.28,6.28);
-    dopaSparks(x,y,'#54d8ff',20,620,Math.random()*6.28,6.28);
-    shake=Math.max(shake,14);
-  }
-  dopaFlash('141,255,176',0.30);dopa.zoom=Math.max(dopa.zoom,0.65);
-  dopaRing(x,y,'#8dffb0',170,0.5,8);
-  dopaRing(x,y,'#ffe259',260,0.65,5);
-  dopaSparks(x,y,'#8dffb0',18,560,Math.random()*6.28,6.28);
+  // Local ring and pierce sparks keep the reflected bullet visible.
+  dopaRing(x,y,'#dddcd1',fxVal(124,74),fxVal(.34,.25),fxVal(5,3));
+  dopaSparks(x,y,'#d6e3df',fxVal(16,9),520,Math.random()*Math.PI*2,Math.PI*2);
+  dopa.zoom=Math.max(dopa.zoom,fxVal(.46,.23));
 }
 function dopaGraze(x,y){
   if(simMode)return;
@@ -9527,73 +9647,37 @@ function drawDopaWorld(){
     ctx.save();
     ctx.globalAlpha=Math.max(0,(1-p))*fxVal(0.95,0.60);
     ctx.strokeStyle=r.color;ctx.lineWidth=Math.max(1,r.width*(1-p)+1);
-    ctx.shadowColor=r.color;ctx.shadowBlur=fxVal(14,6);
+    ctx.shadowColor=r.color;ctx.shadowBlur=fxVal(9,0);
     ctx.beginPath();ctx.arc(r.x,r.y,14+ease*r.maxR,0,7);ctx.stroke();
     ctx.restore();
   }
   ctx.globalAlpha=1;
 }
 function drawDopaScreen(){
-  // 画面フラッシュ＋決着バナーの集中線（スクリーン座標）
   const matchPoint=(roundState==='fight'||roundState==='count')&&mode!=='practice'&&
-    (p1.score>=WIN_SCORE-1||p2.score>=WIN_SCORE-1)&&p1.score<WIN_SCORE&&p2.score<WIN_SCORE;
-  if(matchPoint){
-    const pulse=fxVal(0.10,0.052)+fxVal(0.07,0.032)*Math.sin(timeMs/160);
-    const vg=ctx.createRadialGradient(W/2,H/2,H*0.32,W/2,H/2,H*0.78);
-    vg.addColorStop(0,'rgba(255,47,109,0)');
-    vg.addColorStop(1,'rgba(255,47,109,'+pulse.toFixed(3)+')');
-    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
-    ctx.save();ctx.textAlign='center';
-    const pop=1+fxVal(0.06,0.028)*Math.sin(timeMs/160);
-    ctx.translate(W/2,92);ctx.scale(pop,pop);
-    ctx.font='italic bold '+fxVal(25,23)+'px sans-serif';
-    ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=6;
-    ctx.strokeText('MATCH POINT',0,0);
-    ctx.fillStyle='#ff2f6d';ctx.fillText('MATCH POINT',0,0);
-    ctx.restore();
-  }
-  if(dopa.flash>0.01){
-    ctx.fillStyle='rgba('+dopa.flashColor+','+Math.min(fxVal(0.85,0.42),dopa.flash).toFixed(3)+')';
+    (p1.score===WIN_SCORE-1||p2.score===WIN_SCORE-1);
+  if(dopa.flash>.01){
+    ctx.fillStyle='rgba('+dopa.flashColor+','+Math.min(fxVal(.36,.13),dopa.flash*.55).toFixed(3)+')';
     ctx.fillRect(0,0,W,H);
   }
-  const b=dopa.banner;
-  if(b){
-    const p=b.t/b.life;
-    const inP=Math.min(1,b.t/0.16), ease=1-Math.pow(1-inP,3);
-    const scale=fxVal(0.55,0.66)+ease*fxVal(0.75,0.46)-(p>0.75?(p-0.75)*fxVal(0.5,0.32):0);
-    const alpha=p>0.72?Math.max(0,1-(p-0.72)/0.28):1;
-    // 決着点から放射する集中線
-    const sx=W/2+(b.x-camCX)*camScale;
-    const sy=H/2+(b.y-camCY)*camScale;
-    ctx.save();ctx.globalAlpha=alpha*fxVal(0.55,0.28);ctx.strokeStyle='#ffffff';ctx.lineCap='round';
-    const lineCount=fxVal(28,16);
-    for(let i=0;i<lineCount;i++){
-      const a=i/lineCount*Math.PI*2+0.13;
-      const r0=90+ease*fxVal(150,105)+((i*37)%50), r1=r0+fxVal(90,58)+((i*53)%fxVal(130,78));
-      ctx.lineWidth=i%3?fxVal(2.5,1.7):fxVal(4.5,2.8);
-      ctx.beginPath();
-      ctx.moveTo(sx+Math.cos(a)*r0,sy+Math.sin(a)*r0*0.72);
-      ctx.lineTo(sx+Math.cos(a)*r1,sy+Math.sin(a)*r1*0.72);
-      ctx.stroke();
+  const banner=dopa.banner;
+  if(!banner&&!matchPoint)return;
+  ctx.save();ctx.textAlign='center';
+  if(banner){
+    const progress=banner.t/banner.life;
+    ctx.globalAlpha=clamp((1-progress)/.34,0,1);
+    if(!winner){
+      ctx.fillStyle='rgba(21,24,25,.91)';ctx.fillRect(W/2-68,65,136,25);
+      ctx.fillStyle='#e2a091';ctx.fillRect(W/2-68,65,2,25);
+      ctx.fillStyle='#f0eade';ctx.font='800 15px system-ui,sans-serif';
+      ctx.fillText(banner.text,W/2,82,124);
     }
-    ctx.restore();
-    ctx.save();ctx.translate(W/2,H/2-66);ctx.rotate(-0.035);
-    ctx.scale(scale,scale);ctx.globalAlpha=alpha;ctx.textAlign='center';
-    ctx.font='italic bold '+fxVal(92,84)+'px sans-serif';
-    ctx.shadowColor=b.color;ctx.shadowBlur=fxVal(34,15);
-    ctx.strokeStyle='rgba(0,0,0,.72)';ctx.lineWidth=fxVal(16,12);
-    ctx.strokeText(b.text,0,0);
-    ctx.fillStyle='#ffffff';ctx.fillText(b.text,0,0);
-    ctx.shadowBlur=0;
-    ctx.fillStyle=b.color;ctx.fillRect(-fxVal(190,168),18,fxVal(380,336),fxVal(7,5));
-    if(b.sub){
-      ctx.font='italic bold '+fxVal(40,36)+'px sans-serif';
-      ctx.strokeStyle='rgba(0,0,0,.72)';ctx.lineWidth=9;
-      ctx.strokeText(b.sub,0,72);
-      ctx.fillStyle='#ffe259';ctx.fillText(b.sub,0,72);
-    }
-    ctx.restore();ctx.globalAlpha=1;
+  }else if(!vsActive()){
+    ctx.fillStyle='rgba(34,26,26,.92)';ctx.fillRect(W/2-62,65,124,22);
+    ctx.fillStyle='#f2c1b6';ctx.font='700 12px system-ui,sans-serif';
+    ctx.fillText('MATCH POINT',W/2,80);
   }
+  ctx.restore();
 }
 // ---------- キルモーション（倒した時の演出スキン） ----------
 // 倒した側の装備で決まる。見た目だけが変わり、判定・性能・
@@ -15048,6 +15132,52 @@ function drawVsBanner(){
   ctx.fillText(WIN_SCORE+'本先取　タップ／キーでスキップ',W/2,H-26);
   ctx.restore();
 }
+function drawMatchScore(){
+  const stream=mode==='spectate'&&streamMode;
+  const cx=W/2, top=8;
+  const left='#bbd9d5',right='#e8a89b';
+  const plateWidth=stream?525:504;
+  const rectX=cx-plateWidth/2;
+  ctx.save();
+  ctx.fillStyle='rgba(17,19,20,.92)';
+  ctx.fillRect(rectX,top,plateWidth,49);
+  ctx.fillStyle=left;ctx.fillRect(rectX,top,plateWidth/2-36,2);
+  ctx.fillStyle=right;ctx.fillRect(cx+36,top,plateWidth/2-36,2);
+  ctx.textBaseline='middle';
+  ctx.font='700 15px system-ui,sans-serif';
+  ctx.fillStyle='#f0eade';ctx.textAlign='left';
+  ctx.fillText(p1.name,rectX+12,23,148);
+  ctx.textAlign='right';
+  ctx.fillText(p2.name,rectX+plateWidth-12,23,148);
+  for(let i=0;i<WIN_SCORE;i++){
+    ctx.fillStyle=i<p1.score?left:'#465054';
+    ctx.fillRect(rectX+12+i*18,38,13,4);
+    ctx.fillStyle=i<p2.score?right:'#554a4a';
+    ctx.fillRect(rectX+plateWidth-25-i*18,38,13,4);
+  }
+  ctx.font='800 27px system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillStyle='#f0eade';
+  ctx.fillText(p1.score+' : '+p2.score,cx,31);
+  if(mode==='online'||stream||mode==='player'||mode==='spectate'||recordMode){
+    let label='';
+    if(mode==='online'){
+      const stale=performance.now()-online.lastRemoteAt>2500;
+      label=stale?'相手の通信待ち…':Math.round(online.rtt)+' ms';
+    }else if(stream){
+      label='第'+Math.max(1,streamMatches)+'試合';
+    }else if(mode==='spectate'){
+      label='最強CPU同士を観戦中';
+    }else if(recordMode){
+      label=recordAuto?'CPU観戦':'CPU戦';
+    }else{
+      const def=cpuLevelDef();
+      label='Lv'+def.lv+' '+def.name;
+    }
+    ctx.font='600 11px system-ui,sans-serif';
+    ctx.fillStyle='#d2d0ca';ctx.fillText(label,cx,49,151);
+  }
+  ctx.restore();
+}
 function drawHUD(){
   ctx.textAlign='center';
   if(mode==='practice'){
@@ -15109,72 +15239,16 @@ function drawHUD(){
     }
     return;
   }
-  if(mode==='spectate'&&streamMode){
-    // 配信用スコアボード: 大きく・暗い下地・色分け（操作ボタンは映さない）
-    ctx.fillStyle='rgba(4,6,20,.80)';
-    roundRect(W/2-330,6,660,84,18);ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;
-    roundRect(W/2-330,6,660,84,18);ctx.stroke();
-    // 配信用スコアボードの名前（青=player・赤=達人CPU）
-    ctx.font='bold 26px sans-serif';
-    ctx.fillStyle='#9fc3e0';ctx.fillText(p1.name,W/2-232,44);
-    ctx.fillStyle='#e8b3c6';ctx.fillText(p2.name,W/2+232,44);
-    ctx.font='bold 52px sans-serif';ctx.fillStyle='#fff';
-    ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=6;
-    ctx.strokeText(p1.score+' - '+p2.score,W/2,58);
-    ctx.fillText(p1.score+' - '+p2.score,W/2,58);
-    for(let i=0;i<WIN_SCORE;i++){
-      ctx.beginPath();ctx.arc(W/2-205-52+i*26,72,10,0,7);
-      ctx.fillStyle=i<p1.score?'#35d6ff':'rgba(255,255,255,.18)';ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.stroke();
-      ctx.beginPath();ctx.arc(W/2+205+52-i*26,72,10,0,7);
-      ctx.fillStyle=i<p2.score?'#ff6fb5':'rgba(255,255,255,.18)';ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.stroke();
-    }
-    ctx.font='bold 15px sans-serif';ctx.fillStyle='#ffe9a8';
-    ctx.fillText(WIN_SCORE+'本先取　第'+Math.max(1,streamMatches)+'試合'+(roundState==='over'?'　次の試合へ…':''),W/2,82);
-  }else{
-  // score pips
-  for(let i=0;i<WIN_SCORE;i++){
-    ctx.fillStyle=i<p1.score?'#22c8f5':'rgba(255,255,255,.22)';
-    ctx.beginPath();ctx.arc(W/2-196+i*26,34,9,0,7);ctx.fill();
-    ctx.fillStyle=i<p2.score?'#ff4fa3':'rgba(255,255,255,.22)';
-    ctx.beginPath();ctx.arc(W/2+196-i*26,34,9,0,7);ctx.fill();
+  if(vsActive()){
+    drawVsBanner();
+    return;
   }
-  ctx.font='bold 30px sans-serif';ctx.fillStyle='#fff';
-  ctx.strokeStyle='rgba(8,45,66,.72)';ctx.lineWidth=5;ctx.lineJoin='round';
-  ctx.strokeText(p1.score+'  -  '+p2.score,W/2,46);
-  ctx.fillText(p1.score+'  -  '+p2.score,W/2,46);
-  ctx.font='bold 13px sans-serif';ctx.fillStyle='#eaf6ff';ctx.lineWidth=4;
-  ctx.strokeText(p1.name,W/2-248,38);ctx.strokeText(p2.name,W/2+248,38);
-  ctx.fillText(p1.name,W/2-248,38);ctx.fillText(p2.name,W/2+248,38);
-  ctx.font='bold 12px sans-serif';ctx.fillStyle='#ffe9a8';
-  if(mode==='online'){
-    const stale=performance.now()-online.lastRemoteAt>2500;
-    const via=online.transport==='server'?'サーバー権威':online.transport==='direct'?'直接接続':online.transport==='bot'?'日本サーバー':
-      online.transport==='p2p'?'P2P':'サーバー経由';
-    ctx.fillText('オンライン対戦　'+(online.serverAuth?'サーバー判定':(online.role==='host'?'ホスト（青）':'ゲスト（ピンク）'))+'　'+via+
-      (stale?'　相手の通信待ち…':'　ping '+Math.round(online.rtt)+'ms ±'+Math.round(online.jitter||0)),W/2,66);
-  }else if(recordMode){
-    ctx.fillText(recordAuto?'録画用ゆっくりボット同士（自動）':'録画用ゆっくりボット（自分で操作）',W/2,66);
-  }else if(mode==='spectate'){
-    ctx.fillText(streamMode?('配信用　第'+Math.max(1,streamMatches)+'試合'+(roundState==='over'?'　次の試合へ…':'')+'　'+BUILD_VERSION):('最強CPU同士を観戦中　第'+champion.generation+'世代・自己対戦'+champion.simMatches+'試合で学習　'+BUILD_VERSION),W/2,66);
-  }else if(mode==='player'){
-    const def=cpuLevelDef();
-    ctx.fillText(def.lv>=5
-      ?('Lv5 最強CPU　第'+champion.generation+'世代・自己対戦'+champion.simMatches+'試合／癖学習Lv'+learnLevel())
-      :(def.lv>=3
-        ?('Lv'+def.lv+' '+def.name+'　癖学習Lv'+learnLevel())
-        :('Lv'+def.lv+' '+def.name)),W/2,66);
-  }
-  }
+  drawMatchScore();
   if(frameError){
     ctx.font='11px monospace';ctx.fillStyle='#ff8080';ctx.textAlign='left';
     ctx.fillText('ERR: '+frameError.slice(0,80),34,20);ctx.textAlign='center';
   }
-  if(vsActive()){
-    drawVsBanner();
-  }else if(roundState==='count'&&countFull){
+  if(roundState==='count'&&countFull){
     // スマブラ風: 大きな3・2・1がポップして出る
     const step=countDur/3;
     const num=Math.min(3,Math.max(1,Math.ceil(roundTimer/step)));
@@ -15211,17 +15285,16 @@ function drawHUD(){
     ctx.strokeText(t,W/2,H/2+128);ctx.fillText(t,W/2,H/2+128); // ドパバナーと重ねない
   }
   if(winner){
-    ctx.fillStyle='rgba(5,8,25,.55)';ctx.fillRect(0,0,W,H);
-    const winPop=1+fxVal(0.05,0.024)*Math.sin(timeMs/130);
-    ctx.save();ctx.translate(W/2,H/2-30);ctx.rotate(-0.03);ctx.scale(winPop,winPop);
-    ctx.font='italic bold 76px sans-serif';ctx.fillStyle='#ffe259';
-    ctx.shadowColor='#ffd23d';ctx.shadowBlur=fxVal(32,15);
-    ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=13;
-    const winText=mode==='spectate'?(winner.name+' WIN!'):((mode==='online'?(online.role==='host'?winner===p1:winner===p2):winner===p1)?'YOU WIN!':(mode==='online'?'相手の勝ち':'CPU WIN'));
-    ctx.strokeText(winText,0,0);ctx.fillText(winText,0,0);
-    ctx.restore();ctx.shadowBlur=0;
-    ctx.font='bold '+((mode==='spectate'&&streamMode)?40:20)+'px sans-serif';ctx.fillStyle='#fff';
-    ctx.fillText(p1.score+' - '+p2.score,W/2,H/2+((mode==='spectate'&&streamMode)?42:18));
+    const localWin=mode==='online'?(online.role==='host'?winner===p1:winner===p2):winner===p1;
+    const winText=mode==='spectate'?(winner.name+' WIN!'):(localWin?'YOU WIN!':(mode==='online'?'相手の勝ち':'CPU WIN'));
+    ctx.save();
+    ctx.fillStyle='rgba(12,14,15,.70)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#202325';ctx.fillRect(W/2-225,H/2-113,450,152);
+    ctx.fillStyle=winner===p1?'#bbd9d5':'#e8a89b';ctx.fillRect(W/2-225,H/2-113,450,2);
+    ctx.fillStyle='#f0eade';ctx.textAlign='center';
+    ctx.font='800 53px system-ui,sans-serif';ctx.fillText(winText,W/2,H/2-46,420);
+    ctx.font='750 30px system-ui,sans-serif';ctx.fillText(p1.score+' : '+p2.score,W/2,H/2+2,360);
+    ctx.restore();
   }
 }
 function draw(){
@@ -15283,6 +15356,10 @@ function draw(){
   ctx.fillStyle=currentBgTheme().sky[2];
   ctx.fillRect(camLeft-160,camTop-160,(camRight-camLeft)+320,viewH+320);
   drawBG();
+  if(mode!=='practice'&&!(mode==='spectate'&&streamMode)){
+    ctx.fillStyle='rgba(14,17,18,.15)';
+    ctx.fillRect(camLeft-120,camTop-120,(camRight-camLeft)+240,viewH+240);
+  }
   if(mode==='spectate'&&streamMode){ // 配信用: 背景を落としてキャラ・弾を浮かせる
     ctx.fillStyle='rgba(4,6,20,.42)';
     ctx.fillRect(camLeft-120,camTop-120,(camRight-camLeft)+240,viewH+240);
@@ -15369,12 +15446,6 @@ function draw(){
     // 弾道の長さ（2026-12-27 本人指示「弾道ながくして」）: 旧0.045〜0.065秒分
     // （約20〜49px）→ 0.135〜0.190秒分（約59〜144px、約3倍）。判定は不変
     const trailT=0.135+0.055*bRatio;
-    if(bRatio>0.05&&!(mode==='spectate'&&streamMode)){ // 速い弾ほど黄色い残像が付く（配信用はなし）
-      ctx.strokeStyle='rgba(255,226,89,'+(0.16+0.34*bRatio)+')';
-      ctx.lineWidth=10+5*bRatio;ctx.lineCap='round';
-      ctx.beginPath();ctx.moveTo(b.x-b.vx*trailT*0.82,b.y-b.vy*trailT*0.82);
-      ctx.lineTo(b.x,b.y);ctx.stroke();
-    }
     drawTrailShape(ctx,b.x-b.vx*trailT,b.y-b.vy*trailT,
       b.x,b.y,b.owner.skinTrail||'standard',(b.id||0)+timeMs/700,
       b.countered?'#ffe259':(skinItem('char',b.owner.skinChar).color||b.owner.color),6.5+3*bRatio);
@@ -15386,6 +15457,12 @@ function draw(){
         Math.atan2(b.vy,b.vx),(b.id||0)+timeMs/700,
         recordMode?7.5:(stream?6.2+1.6*bRatio:5.6+1.6*bRatio),
         b.countered?'#ffe259':(skinItem('char',b.owner.skinChar).color||b.owner.color));
+      // The short center streak is independent of the equipped trail.
+      const streakTime=.020;
+      ctx.beginPath();ctx.moveTo(b.x-b.vx*streakTime,b.y-b.vy*streakTime);ctx.lineTo(b.x,b.y);
+      ctx.lineWidth=1.6/camScale;
+      ctx.strokeStyle=b.countered?'#fff0db':'rgba(246,241,225,.86)';
+      ctx.stroke();
     }
   }
   for(const pt of particles){
@@ -17195,63 +17272,23 @@ function closeLocker(){
 // タイトルの次に来る入口。装備中のキャラを大きく見せ、対戦モードと
 // スキン／ショップ・設定・事前登録へ進める。既存のタイトル画面のボタンはそのまま残す。
 let lobbyOpen=false,lobbyAnimTimer=null;
-let _lobbyBgKey='';
-function applyLobbyBackground(){
-  const panel=document.getElementById('lobbyPanel');if(!panel)return;
-  const bgId=settings.skins.bg||'fantasy';
-  const key=currentMap.id+'|'+bgId+'|'+bgCacheScale().toFixed(2);
-  panel.dataset.equippedBg=bgId;
-  if(_lobbyBgKey===key&&panel.style.backgroundImage)return;
-  _lobbyBgKey=key;
-  try{
-    const src=renderBGCache(bgId);
-    const cv=document.createElement('canvas');cv.width=1600;cv.height=900;
-    const g=cv.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    // 対戦画面の背景そのものを、壁と天井ラインが入らない中央部で切り取る
-    const ss=src.width/BG_W;
-    g.drawImage(src,486*ss,330*ss,1188*ss,668*ss,0,0,1600,900);
-    panel.style.backgroundImage='linear-gradient(180deg,rgba(7,9,20,.30),rgba(7,9,20,.52)),url("'+cv.toDataURL('image/jpeg',0.90)+'")';
-    panel.style.backgroundSize='cover';
-    panel.style.backgroundPosition='center';
-  }catch(e){ /* 生成に失敗したらCSSの単色背景のまま */ }
-}
 function drawLobbyPreview(){
-  const cv2=document.getElementById('lobbyPreview');if(!cv2)return;
-  const W2=500,H2=340,c=setupPreviewCanvas(cv2,W2,H2);
+  const canvas=document.getElementById('lobbyPreview');
+  if(!canvas)return;
+  const width=500,height=340,c=setupPreviewCanvas(canvas,width,height);
   const combo=settings.skins;
-  c.clearRect(0,0,W2,H2);
-  const bgTh=BG_SKIN_THEMES[combo.bg]||BG_THEMES.arena;
-  const gr=c.createLinearGradient(0,0,0,H2);
-  gr.addColorStop(0,bgTh.sky[0]);gr.addColorStop(0.55,bgTh.sky[1]);gr.addColorStop(1,bgTh.sky[2]);
-  c.fillStyle=gr;c.fillRect(0,0,W2,H2);
-  drawBgPreviewDecor(c,W2,H2,combo.bg||'fantasy',bgTh);
-  c.fillStyle='rgba(0,0,0,.38)';
-  c.beginPath();c.ellipse(190,H2-46,105,13,0,0,7);c.fill();
-  if(combo.bg==='jellyfish'){
-    const pg=c.createLinearGradient(0,H2-52,0,H2-34);
-    pg.addColorStop(0,'#f0dfae');pg.addColorStop(0.45,'#7fc4b2');pg.addColorStop(1,'#1d7a8c');
-    c.fillStyle=pg;roundRectOn(c,40,H2-52,W2-80,18,6);c.fill();
-    const ug=c.createLinearGradient(0,H2-34,0,H2);
-    ug.addColorStop(0,'#1d7a8c');ug.addColorStop(1,'#0d4d66');
-    c.fillStyle=ug;c.fillRect(52,H2-34,W2-104,34);
-    c.fillStyle='rgba(255,252,235,.42)';roundRectOn(c,44,H2-50,W2-88,5,3);c.fill();
-  }else{
-    c.fillStyle='#44543f';roundRectOn(c,40,H2-52,W2-80,18,4);c.fill();
-    c.fillStyle='#4a3a28';c.fillRect(52,H2-34,W2-104,34);
-  }
-  const cs=skinItem('char',combo.char);
-  const charX=cs.img?175:(cs.anime?185:200);
-  const charY=H2-(cs.img?122:(cs.anime?165:172));
-  const charScale=cs.img?2.2:(cs.anime?4.7:5.0);
-  // 弾道＋玉・キルモーションはキャラ／武器の後ろに描く（武器が切れて見えないように）
-  const trailY=H2-(cs.anime?112:105);
-  drawTrailShape(c,290,trailY,452,trailY-30,combo.trail,3,cs.color||'#22c8f5',9);
-  drawBulletShape(c,458,trailY-31,combo.bullet||'standard',-0.17,performance.now()/700,11,cs.color||'#22c8f5');
-  if(combo.kill&&combo.kill!=='none'){
-    const kp=(performance.now()/1500)%1;
-    drawKillFxShape(c,combo.kill,428,H2-118,kp,42,cs.color||'#22c8f5',0.92);
-  }
-  drawPreviewChar(c,charX,charY,charScale,combo);
+  const skin=skinItem('char',combo.char);
+  c.clearRect(0,0,width,height);
+  // A few static shapes give the equipped skin depth without a background render pass.
+  c.fillStyle='#303235';
+  c.beginPath();c.moveTo(236,0);c.lineTo(388,0);c.lineTo(247,height);c.lineTo(94,height);c.closePath();c.fill();
+  c.strokeStyle='#80514a';c.lineWidth=1;
+  c.beginPath();c.moveTo(380,0);c.lineTo(239,height);c.stroke();
+  c.strokeStyle='#4d5254';
+  c.beginPath();c.moveTo(0,281);c.lineTo(width,281);c.stroke();
+  c.fillStyle='#191b1d';
+  c.beginPath();c.ellipse(236,284,142,17,0,0,Math.PI*2);c.fill();
+  drawPreviewChar(c,216,skin.img?222:171,skin.img?2.72:(skin.anime?4.6:5.25),combo);
 }
 function syncPracticeButtonLabel(){
   const btn=document.getElementById('lobbyPracticeBtn');if(!btn)return;
@@ -17262,7 +17299,6 @@ function syncPracticeButtonLabel(){
   if(typeof applyLanguageToDom==='function')applyLanguageToDom(btn);
 }
 function refreshLobby(){
-  applyLobbyBackground();
   syncPracticeButtonLabel();
   const r=loadRating();
   const rankEl=document.getElementById('lobbyRank');
@@ -17341,7 +17377,7 @@ function startInitialFlow(){
 function openLobby(){
   lobbyOpen=true;
   document.getElementById('lobbyPanel').classList.remove('hidden');
-  if(!lobbyAnimTimer)lobbyAnimTimer=setInterval(()=>{ if(lobbyOpen)drawLobbyPreview(); },50);
+  if(!lobbyAnimTimer)lobbyAnimTimer=setInterval(()=>{ if(lobbyOpen&&!lockerOpen&&!document.hidden)drawLobbyPreview(); },50);
   refreshLobby();
   preregFetchCount();
   playSfx('ui');
@@ -17587,7 +17623,7 @@ function step(now){
   onlineTick(now);
   syncEndPanel();
   updateCounterButton();
-  draw();
+  if(!lobbyOpen)draw();
 }
 function simStep(rawDt,now){
   let dt=rawDt;
