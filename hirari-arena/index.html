@@ -1657,7 +1657,46 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
   #lockerRight #shopActionRow{margin-top:1px}
 }
 
-/* desktop-shop-wide */
+/* ===== PC版ショップ修正（2026-12-31 本人指示「PCばんのショップを直して」） =====
+   1600px幅で内容が画面いっぱいに広がり、PICK UP画像は顔が切れ、カードが
+   大きすぎて下部（購入ボタン・広告なしパック）が見切れていた。内容幅を
+   中央に収め、カードを小さくし、購入バーを下部に固定する。スマホ横は不変。 */
+@media(min-width:1000px) and (min-height:511px) and (orientation:landscape){
+  #lockerPanel[data-screen="shop"] #lockerRight{padding:14px 28px 18px;gap:9px}
+  #lockerPanel[data-screen="shop"] #lockerRight>*{width:min(1280px,100%);margin-inline:auto;box-sizing:border-box}
+  #lockerRight .lockerHeadTitle{font-size:30px}
+  #lockerRight .lockerHeadSub{font-size:14px}
+  #lockerRight #shopTabs{position:sticky;top:-14px;z-index:5;background:#141617;
+    padding:8px 0;gap:8px;overflow:visible}
+  #lockerRight .shopTabBtn{min-height:42px;padding:8px 20px;font-size:16px;border-radius:8px}
+  #lockerRight .shopTabBtn:hover{border-color:#8a6a3a}
+  #lockerRight #shopPickupCanvas{height:clamp(128px,19vh,190px);object-fit:cover;object-position:22% 50%}
+  #lockerRight #shopPickupInfo{right:16px;bottom:12px;padding:8px 14px}
+  #lockerRight #shopPickupInfo b{font-size:28px}
+  #lockerRight #shopPickupInfo span{font-size:16px}
+  #shopPickupTag{font-size:15px;padding:5px 16px 5px 12px}
+  #lockerRight #shopLineupTitle{font-size:20px;margin:2px 0 0}
+  #lockerPanel[data-screen="shop"] #lockerRight #shopLineup{
+    grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:2px}
+  #lockerRight .shopCard{padding:8px;gap:3px;border-radius:9px}
+  #lockerRight .shopCard:hover{border-color:#8a6a3a}
+  #lockerRight .shopCard canvas{width:100%;height:auto;aspect-ratio:11/7;object-fit:contain;background:#15191a}
+  #lockerRight .shopCard b{font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lockerRight .shopCard .price,#lockerRight .shopCard .owned{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lockerRight .shopCard .lockBadge{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lockerRight .shopCard .lockBadge{font-size:13px}
+  #lockerRight #shopActionRow{position:sticky;bottom:-18px;z-index:5;margin-top:2px;
+    padding:12px 16px;background:#1b1e20;border:1px solid #5c5653;border-radius:9px}
+  #shopSelectedName{font-size:17px;flex:1;min-width:0}
+  #shopActionBtn{min-height:48px;padding:10px 30px;font-size:18px;border-radius:8px}
+  #lockerRight #lockerFootRow{gap:10px}
+  #lockerRight #lockerFootRow .smallBtn{min-height:42px;padding:8px 20px;font-size:15px}
+  /* 上部バーに閉じるボタンがあるため、下部の重複した閉じるはPCでは出さない */
+  #lockerPanel[data-screen="shop"] #lockerCloseBtn{display:none}
+}
+@media(min-width:1000px) and (max-width:1199px) and (min-height:511px) and (orientation:landscape){
+  #lockerPanel[data-screen="shop"] #lockerRight #shopLineup{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -1777,7 +1816,7 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-weapon-pos-fix</span><span id="lobbyNewsText">武器の位置を手に合わせました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-shop-pc-fix</span><span id="lobbyNewsText">ショップのPC表示を直しました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -2122,11 +2161,11 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2026.12.31-weapon-pos-fix"></script>
-<script src="anime-atlas-hq.js?v=v2026.12.31-weapon-pos-fix"></script>
+<script src="anime-atlas.js?v=v2026.12.31-shop-pc-fix"></script>
+<script src="anime-atlas-hq.js?v=v2026.12.31-shop-pc-fix"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-weapon-pos-fix';
+const BUILD_VERSION='v2026.12.31-shop-pc-fix';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -16834,6 +16873,7 @@ document.querySelectorAll('.shopTabBtn').forEach(b=>b.addEventListener('pointerd
     lockerPreview=Object.assign({},settings.skins,setPackById(lockerSelectedPack).items);
   }else lockerPreview=Object.assign({},settings.skins);
   renderLocker(false);playSfx('ui');
+  { const r=document.getElementById('lockerRight');if(r)r.scrollTop=0; }
 }));
 document.querySelectorAll('.lockerFilterBtn').forEach(b=>b.addEventListener('pointerdown',e=>{
   e.preventDefault();lockerFilter=b.dataset.filter;renderLocker(false);playSfx('ui');
@@ -18063,20 +18103,64 @@ function renderShopLineup(){
   if(pickName)pickName.textContent=featured.label;
   if(pickPrice)pickPrice.textContent=setPackEquipped(featured)?'一式装備中':
     setPackOwned(featured)?'所有済み':'1,000コイン'+(coinsInfinite()?'（DEV・コイン無限）':'');
+  // PICK UPはおすすめ（一式）タブだけに出す。他タブでは商品一覧を広く使う
+  const pk=document.getElementById('shopPickup');
+  if(pk)pk.style.display=lockerTab==='setpack'?'':'none';
   const pc=document.getElementById('shopPickupCanvas');
-  if(pc){ const c=setupPreviewCanvas(pc,440,180);c.clearRect(0,0,440,180);
+  if(pc&&lockerTab==='setpack'){
+    // 横長バナー用に1280x210で描き直す（旧440x180を横長表示すると顔が切れていた）
+    pc.width=2560;pc.height=420;
+    const c=setupPreviewCanvas(pc,1280,210);c.clearRect(0,0,1280,210);
     const combo=Object.assign({},settings.skins,featured.items);
     const th=BG_SKIN_THEMES[combo.bg]||BG_THEMES.arena;
-    const gr=c.createLinearGradient(0,0,0,180);
+    const gr=c.createLinearGradient(0,0,0,210);
     gr.addColorStop(0,th.sky[0]);gr.addColorStop(0.55,th.sky[1]);gr.addColorStop(1,th.sky[2]);
-    c.fillStyle=gr;c.fillRect(0,0,440,180);
-    drawBgPreviewDecor(c,440,180,combo.bg,th);
-    drawTrailShape(c,190,118,400,66,combo.trail,3,'#e8cf9a',10);
-    drawBulletShape(c,408,62,combo.bullet,-0.17,2,16,'#e8cf9a');
+    c.fillStyle=gr;c.fillRect(0,0,1280,210);
+    drawBgPreviewDecor(c,1280,210,combo.bg,th);
+    drawTrailShape(c,430,152,1060,72,combo.trail,3,'#e8cf9a',10);
+    drawBulletShape(c,1092,68,combo.bullet,-0.17,2,16,'#e8cf9a');
     const cs=skinItem('char',combo.char);
-    drawPreviewChar(c,cs.img?120:130,cs.img?132:(cs.anime?104:98),
-      cs.img?1.8:(cs.anime?3.4:3.6),combo); }
-  for(const pack of SET_PACKS.slice(0,5)){
+    drawPreviewChar(c,cs.img?250:260,cs.img?142:(cs.anime?118:112),
+      cs.img?1.5:(cs.anime?3.4:3.6),combo); }
+  const title=document.getElementById('shopLineupTitle');
+  const titles={setpack:'一式ラインナップ',char:'スキン',weapon:'武器スキン',kill:'エフェクト',bg:'背景'};
+  if(title)title.textContent=titles[lockerTab]||'本日のラインナップ';
+  if(lockerTab!=='setpack'&&SKIN_CATS[lockerTab]){
+    // スキン／武器／エフェクト／その他タブは、そのカテゴリの商品を並べる
+    // （旧版はどのタブでも一式5件のままで、選択と購入バーが食い違っていた）
+    const cat=lockerTab;
+    const items=cat==='char'
+      ?[...SKIN_CATS.char].sort((a,b)=>(b.img?1:0)-(a.img?1:0))
+      :SKIN_CATS[cat];
+    for(const item of items){
+      const owned=settings.ownedSkins[cat].includes(item.id);
+      const equipped=settings.skins[cat]===item.id;
+      const btn=document.createElement('button');
+      btn.className='shopCard'+((lockerPreview&&lockerPreview[cat]===item.id)?' selected':'');
+      btn.dataset.cat=cat;btn.dataset.skinId=item.id;
+      const cv2=document.createElement('canvas');cv2.width=352;cv2.height=224;btn.appendChild(cv2);
+      const label=document.createElement('b');label.textContent=item.label;btn.appendChild(label);
+      const sub=document.createElement('div');
+      sub.className=owned?'owned':'price';
+      sub.textContent=(skinRarity(item)?skinRarity(item)+'・':'')+(equipped?'装備中':owned?'所有済み':
+        item.reward?item.reward:item.price+'コイン');
+      btn.appendChild(sub);
+      if(!owned){ const lk=document.createElement('span');lk.className='lockBadge';
+        lk.textContent=item.reward?'🔒 '+item.reward+'（未入手）':'🔒 未所持';btn.appendChild(lk); }
+      btn.addEventListener('pointerdown',e=>{
+        e.preventDefault();
+        lockerPreview[cat]=item.id;
+        renderLocker();
+        if(cat==='weapon'&&weaponSoundId(item.id))playSfx('shoot',{weapon:item.id});
+        else if(cat==='kill'&&item.id!=='none')playSfx('killMotion',{kill:item.id});
+        else playSfx('ui');
+      });
+      wrap.appendChild(btn);
+      drawSkinCard(cv2,cat,item);
+    }
+    return;
+  }
+  for(const pack of SET_PACKS){
     const btn=document.createElement('button');
     btn.className='shopCard'+(lockerTab==='setpack'&&lockerSelectedPack===pack.id?' selected':'');
     btn.dataset.pack=pack.id;
@@ -18084,10 +18168,11 @@ function renderShopLineup(){
     const label=document.createElement('b');label.textContent=pack.label;btn.appendChild(label);
     const sub=document.createElement('div');
     sub.className=(setPackEquipped(pack)||setPackOwned(pack))?'owned':'price';
-    sub.textContent=setPackEquipped(pack)?'一式装備中':setPackOwned(pack)?'所有済み':'1,000コイン';
+    sub.textContent=setPackEquipped(pack)?'一式装備中':setPackOwned(pack)?'所有済み':
+      pack.notForSale?(pack.badge||'限定')+'・販売なし':'1,000コイン';
     btn.appendChild(sub);
     if(!setPackOwned(pack)){ const lk=document.createElement('span');lk.className='lockBadge';
-      lk.textContent='🔒 未所持';btn.appendChild(lk); }
+      lk.textContent=pack.notForSale?'🔒 '+(pack.badge||'限定')+'（販売なし）':'🔒 未所持';btn.appendChild(lk); }
     btn.addEventListener('pointerdown',e=>{ e.preventDefault();selectShopPack(pack); });
     wrap.appendChild(btn);
     drawSetPackCard(cv2,pack);
