@@ -1929,7 +1929,7 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-all-chars-new</span><span id="lobbyNewsText">全キャラを新しいイラスト絵柄へ作り直しました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-arm-hitbox</span><span id="lobbyNewsText">腕の判定を見た目に合わせました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -2274,12 +2274,12 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2026.12.31-all-chars-new"></script>
-<script src="anime-atlas-hq.js?v=v2026.12.31-all-chars-new"></script>
-<script src="anime-idle-hq.js?v=v2026.12.31-all-chars-new"></script>
+<script src="anime-atlas.js?v=v2027.01.01-arm-hitbox"></script>
+<script src="anime-atlas-hq.js?v=v2027.01.01-arm-hitbox"></script>
+<script src="anime-idle-hq.js?v=v2027.01.01-arm-hitbox"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-all-chars-new';
+const BUILD_VERSION='v2027.01.01-arm-hitbox';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -8725,11 +8725,39 @@ const OPENING_GUARD=1.0; // ラウンド開始直後の無敵時間（秒）
 // 残像は判定に入れない。しゃがみ／スライディングで見た目が低く
 // なったら判定も低くする。弾側は白い芯の半径分だけ広げる。
 const BULLET_CORE_RADIUS=3;
+// 腕の判定（2027-01-01 本人指摘「まだ腕の判定が変」）。
+// 統一したライフル両手持ちでは前腕と前手が胴体の矩形（x+5〜x+32）より
+// 前へ約10px出ているのに、判定は胴体だけだったため、腕や手に当たって
+// 見える弾がすり抜けていた。矩形を横へ広げると武器や空気まで当たるので、
+// 肩から前手までの腕に沿った線分（半径4.2pxのカプセル）を判定に足す。
+// 武器自体は従来どおり判定に入れない。腕の高さはキャラ・モーションで
+// 違うため、描画と同じ手位置データから線分を作る。サーバー
+// （relay-worker）も同じ手位置表と計算を使う。
+function fighterArmSegment(f,x,y){
+  const px=x===undefined?f.x:x, py=y===undefined?f.y:y;
+  // 腕の高さはキャラとモーションで大きく違う（手位置データ基準）。
+  // 描画と同じ手位置データ（ANIME_HAND_DATA＋コマ別補正）から、
+  // 肩→前手の線分を作る。コマは状態から代表コマを選ぶ。
+  const skin=skinItem('char',f.skinChar);
+  const d=ANIME_HAND_DATA[skin.img]||{base:[0.682,0.55]};
+  const col=f.slideT>0?33:f.crouch?24:(f.dashT>0||f.strafeT>0)?29:
+    !f.ground?(f.vy<-70?18:21):(Math.abs(f.vx)>42?6:0);
+  const off=(ANIME_HAND_COL_OFFSET[skin.img]||[])[col]||[0,0];
+  const handX=(d.base[0]+off[0])*74-18;                 // キャラ左端からの手中心
+  const handY=(d.base[1]+off[1])*74-20.26+
+    (f.ground&&!(f.slideT>0)?5:0)+(col===6?1.5:0);     // 地上描画の浮き分
+  const face=f.face<0?-1:1;
+  const mx=v=>face>0?px+v:px+38-v;                      // 左向きは左右反転
+  return {x1:mx(21),y1:py+handY+0.5,x2:mx(handX+10),y2:py+handY+3.2,r:4.2};
+}
 function fighterHitbox(f,x,y){
   const px=x===undefined?f.x:x, py=y===undefined?f.y:y;
   if(f.slideT>0)return {x:px-2,y:py+16,w:42,h:34}; // 低く横に伸びた姿勢
   if(f.crouch)return {x:px+4,y:py+12,w:30,h:40};    // しゃがんだ姿勢
   return {x:px+5,y:py+4,w:27,h:50};                 // 立ち／空中（見た目の胴体）
+}
+function fighterHitboxes(f,x,y){
+  return [fighterHitbox(f,x,y),fighterArmSegment(f,x,y)];
 }
 // 天井（上限ライン）: 画面上端（y=0）よりずっと上（y=-200）に置く。
 // キャラ全体がこの線より上へ出たら上画面外（下端 f.y+f.h が線未満）。
@@ -12693,15 +12721,36 @@ function bulletHitsFighter(b,f){
   const prevRect=fighterHitbox(f,f.prevX===undefined?f.x:f.prevX,
     f.prevY===undefined?f.y:f.prevY);
   const r=BULLET_CORE_RADIUS;
-  return segRectHit(b.px-prevRect.x,b.py-prevRect.y,b.x-rect.x,b.y-rect.y,
-    {x:-r,y:-r,w:rect.w+r*2,h:rect.h+r*2});
+  if(segRectHit(b.px-prevRect.x,b.py-prevRect.y,b.x-rect.x,b.y-rect.y,
+    {x:-r,y:-r,w:rect.w+r*2,h:rect.h+r*2}))return true;
+  // 腕（肩→前手の線分）。キャラの移動を差し引いた相対座標で見る。
+  const arm=fighterArmSegment(f);
+  const ox=f.x,oy=f.y;
+  return segSegDist(b.px-(f.prevX===undefined?f.x:f.prevX),
+    b.py-(f.prevY===undefined?f.y:f.prevY),b.x-ox,b.y-oy,
+    arm.x1-ox,arm.y1-oy,arm.x2-ox,arm.y2-oy)<=arm.r+r;
 }
 function bulletGrazeDistance(b,f){
   const rect=fighterHitbox(f);
   const prevRect=fighterHitbox(f,f.prevX===undefined?f.x:f.prevX,
     f.prevY===undefined?f.y:f.prevY);
-  return segRectDist(b.px-prevRect.x,b.py-prevRect.y,b.x-rect.x,b.y-rect.y,
+  const torsoDist=segRectDist(b.px-prevRect.x,b.py-prevRect.y,b.x-rect.x,b.y-rect.y,
     {x:0,y:0,w:rect.w,h:rect.h});
+  const arm=fighterArmSegment(f);
+  const armDist=Math.max(0,segSegDist(
+    b.px-(f.prevX===undefined?f.x:f.prevX),
+    b.py-(f.prevY===undefined?f.y:f.prevY),b.x-f.x,b.y-f.y,
+    arm.x1-f.x,arm.y1-f.y,arm.x2-f.x,arm.y2-f.y)-arm.r);
+  return Math.min(torsoDist,armDist);
+}
+// 弾の1点から判定（胴体＋腕）の縁までの距離。ギリギリ回避の確定判定用。
+function bulletEdgeDistanceAt(bx,by,f,ox,oy){
+  const rect=fighterHitbox(f,ox,oy);
+  const torsoDist=segRectDist(bx-rect.x,by-rect.y,bx-rect.x,by-rect.y,
+    {x:0,y:0,w:rect.w,h:rect.h});
+  const arm=fighterArmSegment(f,ox,oy);
+  const armDist=Math.max(0,segSegDist(bx,by,bx,by,arm.x1,arm.y1,arm.x2,arm.y2)-arm.r);
+  return Math.min(torsoDist,armDist);
 }
 function updateBullets(dt){
   grazeCd=Math.max(0,grazeCd-dt);
@@ -12751,14 +12800,10 @@ function updateBullets(dt){
           const speed=Math.hypot(b.vx,b.vy)||1;
           const cx=target.x+target.w/2,cy=target.y+target.h/2;
           const passedCenter=((b.x-cx)*b.vx+(b.y-cy)*b.vy)/speed>=0;
-          const rect=fighterHitbox(target);
-          const prevRect=fighterHitbox(target,
+          const startEdgeDist=bulletEdgeDistanceAt(b.px,b.py,target,
             target.prevX===undefined?target.x:target.prevX,
             target.prevY===undefined?target.y:target.prevY);
-          const startEdgeDist=segRectDist(b.px-prevRect.x,b.py-prevRect.y,
-            b.px-prevRect.x,b.py-prevRect.y,{x:0,y:0,w:rect.w,h:rect.h});
-          const endEdgeDist=segRectDist(b.x-rect.x,b.y-rect.y,
-            b.x-rect.x,b.y-rect.y,{x:0,y:0,w:rect.w,h:rect.h});
+          const endEdgeDist=bulletEdgeDistanceAt(b.x,b.y,target,target.x,target.y);
           const passedClosest=endEdgeDist>edgeDist+0.5&&endEdgeDist>=startEdgeDist;
           if(edgeDist>BULLET_CORE_RADIUS&&edgeDist<=edgeLimit&&(passedCenter||passedClosest)){
             b.grazed=true;b.harmlessTo=target;
@@ -16243,6 +16288,10 @@ function drawFighter(f){
     const hb=fighterHitbox(f),r=BULLET_CORE_RADIUS+2;
     ctx.strokeStyle='rgba(141,245,255,.85)';ctx.lineWidth=3;
     roundRect(hb.x-r,hb.y-r,hb.w+r*2,hb.h+r*2,13);ctx.stroke();
+    const arm=fighterArmSegment(f); // 腕の判定も同じ輪郭で見せる
+    ctx.lineCap='round';ctx.lineWidth=(arm.r+r)*2;
+    ctx.globalAlpha=0.35;ctx.beginPath();ctx.moveTo(arm.x1,arm.y1);
+    ctx.lineTo(arm.x2,arm.y2);ctx.stroke();ctx.globalAlpha=1;
   }
   // name + dash cooldown pip
   const hudLift=charSkin.img?28:(charSkin.anime?24:20); // 拡大した元スキンでも名前が頭に被らない
@@ -19027,7 +19076,7 @@ window.OneHitArena={
     p2:{name:p2.name,score:p2.score,x:p2.x,y:p2.y,vx:p2.vx,vy:p2.vy,alive:p2.alive,jumpCount:p2.jumpCount,wallJumpCount:p2.wallJumpCount,dashStock:p2.dashStock,crouch:p2.crouch,slideT:p2.slideT,ground:p2.ground,fastFall:p2.fastFall,momentumT:p2.momentumT,strafeT:p2.strafeT,strafeCount:p2.strafeCount,dashReverseCount:p2.dashReverseCount||0,dashReverseWindowT:+(p2.dashReverseWindowT||0).toFixed(2),counterCd:p2.counterCd,counterT:p2.counterT,counterFxT:p2.counterFxT||0,counterCount:p2.counterCount,jumpBuf:+p2.jumpBuf.toFixed(2),dashBuf:+p2.dashBuf.toFixed(2),shootBuf:+p2.shootBuf.toFixed(2),strafeBufT:+p2.strafeBufT.toFixed(2)},
     bulletSpeed:currentBulletSpeed(),
     bullets:bullets.map(b=>({id:b.id,x:b.x,y:b.y,vx:b.vx,vy:b.vy,speed:b.speed||Math.hypot(b.vx,b.vy),age:b.age,grazed:b.grazed,harmlessTo:b.harmlessTo?b.harmlessTo.name:null,countered:!!b.countered,counterSplit:!!(b.counterSplit||b.countered)})),
-    hitbox:{bulletCoreRadius:BULLET_CORE_RADIUS,p1:fighterHitbox(p1),p2:fighterHitbox(p2)},
+    hitbox:{bulletCoreRadius:BULLET_CORE_RADIUS,p1:fighterHitbox(p1),p2:fighterHitbox(p2),p1Boxes:fighterHitboxes(p1),p2Boxes:fighterHitboxes(p2)},
     counter:{window:COUNTER_WINDOW,radius:COUNTER_RADIUS,cooldown:COUNTER_COOLDOWN,inputBuffer:COUNTER_INPUT_BUFFER,p1Cd:+p1.counterCd.toFixed(2),p2Cd:+p2.counterCd.toFixed(2),p1T:+p1.counterT.toFixed(2),p2T:+p2.counterT.toFixed(2),p1Buf:+p1.counterBufT.toFixed(2),p2Buf:+p2.counterBufT.toFixed(2)},
     slowmo,frameError,training,fightAge}),
   spawnBullet:(x,y,vx,vy,ownerIdx)=>{
