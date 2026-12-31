@@ -1147,6 +1147,30 @@ body.portraitRotated #lobbyPanel #lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn){fon
   background:#24292b;color:var(--wa-paper);border:1px solid var(--wa-border);
 }
 
+
+#lobbyPanel #lobbyModes #lobbyQuickBtn{
+  grid-column:1/-1;
+  background:#963f37!important;border-color:#b35a4e!important;border-left:4px solid #dd9c8d!important;
+  color:#fff0e3;font-weight:850;
+  min-height:clamp(42px,6.6cqw,86px);
+  font-size:clamp(17px,2.65cqw,34px)!important;
+  padding:5px 11px;
+}
+#lobbyPanel #lobbyModes #lobbyQuickBtn small{display:block;color:#ffded3;font-size:clamp(9px,1.26cqw,13px);}
+#lobbyPanel #lobbyModes #lobbyRoomBtn{order:0;}
+#lobbyCpuOptions{grid-column:1/-1;box-sizing:border-box;border:1px solid var(--wa-border);background:var(--wa-surface);border-radius:2px;}
+#lobbyCpuOptions summary{
+  cursor:pointer;min-height:25px;padding:4px 8px;box-sizing:border-box;
+  font-size:clamp(11px,1.67cqw,18px);font-weight:700;color:var(--wa-paper);line-height:1.4;
+}
+#lobbyCpuOptions summary:focus-visible{outline:2px solid var(--wa-paper);outline-offset:1px;}
+#lobbyCpuControls{display:grid;gap:5px;padding:2px 7px 7px;}
+#lobbyPanel #lobbyModes #lobbyCpuOptions #lobbyCpuBtn{
+  background:#363032!important;border:1px solid #805a51!important;
+  border-radius:2px;color:#fff0e3;min-height:26px;font-size:clamp(12px,1.55cqw,16px);padding:4px 7px;
+}
+#lobbyPanel #lobbyModes #lobbyCpuOptions #lobbyCpuBtn small{display:none;}
+
 </style>
 </head>
 <body>
@@ -1195,12 +1219,18 @@ body.portraitRotated #lobbyPanel #lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn){fon
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.31-score-readability</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.31-quick-match</div>
         </div>
       </div>
       <div id="lobbyMain">
         <div id="lobbyModes">
           <h3>対戦モード</h3>
+          <button class="lobbyModeBtn" id="lobbyQuickBtn">クイックマッチ<small>オンライン対戦</small></button>
+          <button class="lobbyModeBtn" id="lobbyRankedBtn">ランクマッチ<small>レート戦</small></button>
+          <button class="lobbyModeBtn" id="lobbyRoomBtn">プライベート<small>コードで対戦</small></button>
+          <details id="lobbyCpuOptions">
+            <summary>CPU戦</summary>
+            <div id="lobbyCpuControls">
           <button class="lobbyModeBtn" id="lobbyCpuBtn">CPU戦<small>1発で死ぬ。避けて当てる</small></button>
           <div id="lobbyDiffRow">
             <button class="smallBtn diffBtn" data-diff="lv1"><b>Lv1</b>はじめのCPU</button>
@@ -1210,14 +1240,6 @@ body.portraitRotated #lobbyPanel #lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn){fon
             <button class="smallBtn diffBtn" data-diff="lv5"><b>Lv5</b>最強CPU</button>
           </div>
           <div id="lobbyDiffDesc">Lv1 はじめのCPU：弾が飛んでくる。ほぼ当たらない</div>
-          <button class="lobbyModeBtn" id="lobbyQuickBtn">クイックマッチ<small>すぐ対戦</small></button>
-          <button class="lobbyModeBtn" id="lobbyRankedBtn">ランクマッチ<small>レート戦</small></button>
-          <button class="lobbyModeBtn" id="lobbyRoomBtn">プライベート<small>コードで対戦</small></button>
-          <button class="lobbyModeBtn" id="lobbyPracticeBtn">訓練場<small>キャラコン練習</small></button>
-          <button class="lobbyModeBtn" id="lobbySpectateBtn">観戦<small>CPU同士を見る</small></button>
-          <button class="lobbyModeBtn" id="lobbyBattlePassBtn">バトルパス<small id="lobbyBpSub">未解放（準備中）</small></button>
-          <button class="lobbyModeBtn" id="lobbyLockerBtn">スキン／ショップ<small>着せ替え・購入</small></button>
-          <button class="lobbyModeBtn" id="lobbySetPackBtn">一式パック<small>まとめてそろう</small></button>
       <div class="btnRow" id="trainCountRow">
         <button class="smallBtn trainCountBtn" data-count="100">100試合</button>
         <button class="smallBtn trainCountBtn" data-count="1000">1000試合</button>
@@ -1226,6 +1248,14 @@ body.portraitRotated #lobbyPanel #lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn){fon
       </div>
       <div id="trainProgressWrap" class="hidden"><div id="trainProgressBar"></div></div>
       <div id="trainStatus"></div>
+            </div>
+          </details>
+          <button class="lobbyModeBtn" id="lobbyPracticeBtn">訓練場<small>キャラコン練習</small></button>
+          <button class="lobbyModeBtn" id="lobbySpectateBtn">観戦<small>CPU同士を見る</small></button>
+          <button class="lobbyModeBtn" id="lobbyBattlePassBtn">バトルパス<small id="lobbyBpSub">未解放（準備中）</small></button>
+          <button class="lobbyModeBtn" id="lobbyLockerBtn">スキン／ショップ<small>着せ替え・購入</small></button>
+          <button class="lobbyModeBtn" id="lobbySetPackBtn">一式パック<small>まとめてそろう</small></button>
+
         </div>
         <div id="lobbyCenter">
           <canvas id="lobbyPreview" width="1000" height="680"></canvas>
@@ -1544,7 +1574,7 @@ body.portraitRotated #lobbyPanel #lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn){fon
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-score-readability';
+const BUILD_VERSION='v2026.12.31-quick-match';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
