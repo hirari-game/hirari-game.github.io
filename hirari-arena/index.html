@@ -1195,7 +1195,7 @@ body.portraitRotated #lobbyPanel #lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn){fon
           <span class="lobbyPill" id="lobbyCoins">コイン 300</span>
           <button class="lobbyPill" id="lobbyAccountBtn" style="cursor:pointer;color:#8df5ff;border-color:rgba(141,245,255,.6);background:rgba(80,200,255,.14)">アカウント登録（任意）</button>
           <button class="lobbyPill green" id="lobbyPreregCount" style="cursor:pointer">事前登録 … 人</button>
-          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.31-visual-refresh</div>
+          <div id="buildVersion" style="font-size:10px;color:#8df5ff;font-weight:bold">v2026.12.31-score-readability</div>
         </div>
       </div>
       <div id="lobbyMain">
@@ -1544,7 +1544,7 @@ body.portraitRotated #lobbyPanel #lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn){fon
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-visual-refresh';
+const BUILD_VERSION='v2026.12.31-score-readability';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -15140,7 +15140,7 @@ function drawMatchScore(){
   const rectX=cx-plateWidth/2;
   ctx.save();
   ctx.fillStyle='rgba(17,19,20,.92)';
-  ctx.fillRect(rectX,top,plateWidth,49);
+  ctx.fillRect(rectX,top,plateWidth,53);
   ctx.fillStyle=left;ctx.fillRect(rectX,top,plateWidth/2-36,2);
   ctx.fillStyle=right;ctx.fillRect(cx+36,top,plateWidth/2-36,2);
   ctx.textBaseline='middle';
@@ -15151,13 +15151,14 @@ function drawMatchScore(){
   ctx.fillText(p2.name,rectX+plateWidth-12,23,148);
   for(let i=0;i<WIN_SCORE;i++){
     ctx.fillStyle=i<p1.score?left:'#465054';
-    ctx.fillRect(rectX+12+i*18,38,13,4);
+    ctx.fillRect(rectX+12+i*21,39,16,7);
     ctx.fillStyle=i<p2.score?right:'#554a4a';
-    ctx.fillRect(rectX+plateWidth-25-i*18,38,13,4);
+    ctx.fillRect(rectX+plateWidth-28-i*21,39,16,7);
   }
-  ctx.font='800 27px system-ui,sans-serif';ctx.textAlign='center';
-  ctx.fillStyle='#f0eade';
-  ctx.fillText(p1.score+' : '+p2.score,cx,31);
+  ctx.font='900 36px system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillStyle=left;ctx.fillText(String(p1.score),cx-32,29,42);
+  ctx.fillStyle=right;ctx.fillText(String(p2.score),cx+32,29,42);
+  ctx.fillStyle='#91999b';ctx.fillRect(cx-1,19,2,20);
   if(mode==='online'||stream||mode==='player'||mode==='spectate'||recordMode){
     let label='';
     if(mode==='online'){
@@ -15174,7 +15175,7 @@ function drawMatchScore(){
       label='Lv'+def.lv+' '+def.name;
     }
     ctx.font='600 11px system-ui,sans-serif';
-    ctx.fillStyle='#d2d0ca';ctx.fillText(label,cx,49,151);
+    ctx.fillStyle='#d2d0ca';ctx.fillText(label,cx,52,151);
   }
   ctx.restore();
 }
