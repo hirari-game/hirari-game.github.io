@@ -1615,7 +1615,7 @@ body.portraitRotated #lockerRight{grid-template-columns:clamp(110px,20cqw,170px)
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-jelly-anim-fix</span><span id="lobbyNewsText">武器の透けとクラゲ少女の動きを直し、止まっている時は静止画になりました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-weapon-opaque2</span><span id="lobbyNewsText">武器の透けをさらに直しました。武器本体は完全不透明です</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -1953,10 +1953,10 @@ body.portraitRotated #lockerRight{grid-template-columns:clamp(110px,20cqw,170px)
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2026.12.31-jelly-anim-fix"></script>
+<script src="anime-atlas.js?v=v2026.12.31-weapon-opaque2"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-jelly-anim-fix';
+const BUILD_VERSION='v2026.12.31-weapon-opaque2';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -4576,7 +4576,9 @@ function clipAnimeHand(c,skin,rect,pose){
   if(skin.img==='img_jellyfish')
     c.ellipse(hand.x-r.size*0.038,hand.y-r.size*0.008,r.size*0.048,r.size*0.028,-0.10,0,7);
   else
-    c.ellipse(hand.x-r.size*0.038,hand.y-r.size*0.008,r.size*0.050,r.size*0.056,-0.18,0,7); // 手位置データは指先基準なので拳中心へ寄せる
+    // 拳だけを前面に出す。楕円が大きいと元絵の銃の残り（手の上の飾り等）まで
+    // 武器の上に描き直され、武器が透けて二重に見える（2026-12-31 本人指摘）
+    c.ellipse(hand.x-r.size*0.038,hand.y+r.size*0.010,r.size*0.044,r.size*0.030,-0.18,0,7); // 手位置データは指先基準なので拳中心へ寄せる
   c.clip();
 }
 function clipAnimeArm(c,skin,rect,pose,bodyCut){
@@ -14487,14 +14489,37 @@ function drawAnimeCharacter(c,skin,anim,legSwing,sliding,airPose){
   c.restore();
 }
 
+// 武器画像の半透明ピクセルを不透明化する（2026-12-31 本人指摘「まだちょっと透けてる」）。
+// 元絵は本体の内側にもアルファ150〜250の半透明部分があり、後ろのキャラや背景が
+// 透けて見えていた。アルファを2倍に底上げし（128以上は完全不透明）、輪郭の
+// アンチエイリアスだけ半透明を残す。色は変えない。結果はキャッシュする。
+const SOLID_WEAPON_CACHE=new WeakMap();
+function solidWeaponImage(im){
+  if(!im||!im.complete||!im.naturalWidth)return im;
+  let cv=SOLID_WEAPON_CACHE.get(im);
+  if(cv)return cv;
+  try{
+    cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
+    const g=cv.getContext('2d');g.drawImage(im,0,0);
+    const d=g.getImageData(0,0,cv.width,cv.height),px=d.data;
+    for(let i=3;i<px.length;i+=4){
+      const a=px[i];
+      px[i]=a<12?0:Math.min(255,a*2);
+    }
+    g.putImageData(d,0,0);
+  }catch(e){ return im; }
+  SOLID_WEAPON_CACHE.set(im,cv);
+  return cv;
+}
 function drawWeaponShape(c,skin,gripColor){
   const w=skin||WEAPON_SKINS[0];
-  c.save();c.globalAlpha=1; // 前の演出の透明度を引き継いで武器が消えないように
+  c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over'; // 前の演出の透明度を引き継いで武器が消えないように
   if(w.shape==='img'&&w.img){
     // 3D武器4種（横向きに焼いた絵。キャラとは別スキン）
-    const im=WEAPON_IMGS[w.img];
-    if(im&&im.complete&&im.naturalWidth){
-      c.shadowColor=w.tip;c.shadowBlur=6+Math.sin(timeMs/180)*2;
+    const im=solidWeaponImage(WEAPON_IMGS[w.img]);
+    if(im&&(im.naturalWidth||im.width)){
+      // 発光する影は武器が透けて見える原因になるため、暗い小さい影だけにする
+      c.shadowColor='rgba(8,6,20,.45)';c.shadowBlur=2.5;c.shadowOffsetX=0.8;c.shadowOffsetY=1.2;
       if(w.id==='newyear_hagoita')c.drawImage(im,-11.6,-14.5,50,29.9); // A案を他武器と同じ横向き・コンパクトな比率で、編み込みグリップ中心を手元へ
       else if(w.id==='jellyfish_coral'){
         c.drawImage(im,-13.4,-4.1,54,17.3);
@@ -14516,8 +14541,8 @@ function drawWeaponShape(c,skin,gripColor){
   if(w.shape==='cb01'){
     // CB-01サイバーブラスター（3Dモデルを横向きに焼いた絵。キャラとは別スキン）
     if(CB01_IMG.complete&&CB01_IMG.naturalWidth){
-      c.shadowColor='#6d8aa6';c.shadowBlur=6+Math.sin(timeMs/180)*2;
-      c.drawImage(CB01_IMG,-8,-8,42,32);
+      c.shadowColor='rgba(8,6,20,.45)';c.shadowBlur=2.5;c.shadowOffsetX=0.8;c.shadowOffsetY=1.2;
+      c.drawImage(solidWeaponImage(CB01_IMG),-8,-8,42,32);
     }else{ c.fillStyle='#eef0f2';roundRectOn(c,0,-4.6,28,9.2,3.6);c.fill();
       c.fillStyle='#23262c';roundRectOn(c,2,3,7,9.5,2);c.fill(); }
     c.restore();return;
@@ -14528,8 +14553,8 @@ function drawWeaponShape(c,skin,gripColor){
     // 読み込み前は下のCanvas描画にフォールバックする。
     if(typeof TROPHY_PISTOL_IMG!=='undefined'&&TROPHY_PISTOL_IMG.complete&&TROPHY_PISTOL_IMG.naturalWidth){
       const dopaImg=(typeof dopaModeOn==='function'&&dopaModeOn());
-      c.shadowColor='rgba(255,190,60,.55)';c.shadowBlur=(dopaImg?8:4)+Math.sin(timeMs/200)*1.5;
-      c.drawImage(TROPHY_PISTOL_IMG,-4.4,-4.5,50,24.1);
+      c.shadowColor='rgba(8,6,20,.45)';c.shadowBlur=2.5;c.shadowOffsetX=0.8;c.shadowOffsetY=1.2;
+      c.drawImage(solidWeaponImage(TROPHY_PISTOL_IMG),-4.4,-4.5,50,24.1);
       c.shadowBlur=0;
       for(let i=0;i<3;i++){
         const tw=0.5+0.5*Math.sin(timeMs/260+i*2.1);
