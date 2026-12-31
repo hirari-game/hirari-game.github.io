@@ -1929,7 +1929,7 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-unified-grip</span><span id="lobbyNewsText">主力4体の持ち方をライフル両手持ちに統一しました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-hand-contour</span><span id="lobbyNewsText">手パーツを指と袖の輪郭で切り取り直しました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -2274,11 +2274,11 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2026.12.31-unified-grip"></script>
-<script src="anime-atlas-hq.js?v=v2026.12.31-unified-grip"></script>
+<script src="anime-atlas.js?v=v2026.12.31-hand-contour"></script>
+<script src="anime-atlas-hq.js?v=v2026.12.31-hand-contour"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-unified-grip';
+const BUILD_VERSION='v2026.12.31-hand-contour';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -4888,12 +4888,18 @@ function animeArmPolygon(skin,rect,pose,bodyCut){
 function clipAnimeHand(c,skin,rect,pose){
   const r=rect||ANIME_HITBOX_RECT;
   const hand=animeHandPos(skin,r,pose);
+  // 手は丸で切り取らない（2026-12-31 本人指摘「てを丸で切り取らないで ちゃんと切り取って」）。
+  // 前腕から指先へ細くなる多角形で範囲を決め、実際の外形は元イラストの
+  // アルファ輪郭（指・袖）に任せる。手位置データは指先基準なので拳中心へ寄せる。
+  const cx=hand.x-r.size*0.040,cy=hand.y+r.size*0.018;
+  const pts=[[-0.082,-0.026],[-0.045,-0.040],[0.012,-0.038],[0.042,-0.020],
+             [0.052,0.004],[0.038,0.028],[-0.008,0.040],[-0.058,0.034],[-0.086,0.014]];
   c.beginPath();
-  // クラゲ少女は両手が上下に分かれているので、下の拳だけを前面に出す。
-  // 従来の大きな楕円だと上の手まで前面に複製され、手が二重に見えていた。
-    // 拳だけを前面に出す。楕円が大きいと元絵の銃の残り（手の上の飾り等）まで
-    // 武器の上に描き直され、武器が透けて二重に見える（2026-12-31 本人指摘）
-    c.ellipse(hand.x-r.size*0.040,hand.y+r.size*0.018,r.size*0.034,r.size*0.021,-0.18,0,7); // 手位置データは指先基準なので拳中心へ寄せる
+  pts.forEach(([dx,dy],i)=>{
+    const x=cx+dx*r.size,y=cy+dy*r.size;
+    if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
+  });
+  c.closePath();
   c.clip();
 }
 // イラスト分解: 手パーツだけを切り分ける（2026-12-31 本人指示「イラストを分解して作って」）。
@@ -4908,14 +4914,30 @@ function gripHandPoint(skin,rect,pose,front){
   const dx=front?d[0]:d[2]+0.018, dy=front?d[1]:d[3]+0.042;
   return {x:hand.x+dx*rect.size,y:hand.y+dy*rect.size+rect.size*0.004,tilt:front?-0.08:-0.55};
 }
-function clipAnimeHandPart(c,skin,rect,pose,front){
+// 手パーツは丸で切り取らない（2026-12-31 本人指摘「てを丸で切り取らないで ちゃんと切り取って」）。
+// 主力4体の待機コマから、手・指・手袋・袖口の色と元イラストのアルファ輪郭で
+// 切り分けたパーツ（後ろ手／前手）を使う。胴・顔・髪の断片は含めていない。
+// 生成: work/hand-contour/build_hand_atlas.py（セル112x80、アンカー58,40）
+const HAND_PARTS_IMG=new Image();
+HAND_PARTS_IMG.src='data:image/webp;base64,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';
+const HAND_PARTS_ROW={img_silver:0,img_magical:1,img_witch:2,img_jellyfish:3};
+function drawContourHandPart(c,skin,rect,pose,front,target){
+  const row=HAND_PARTS_ROW[skin&&skin.img];
+  if(row===undefined||!HAND_PARTS_IMG.complete||!HAND_PARTS_IMG.naturalWidth||!target)return false;
   const r=rect||ANIME_HITBOX_RECT;
-  const pt=gripHandPoint(skin,r,pose,front);
-  if(!pt){clipAnimeHand(c,skin,r,pose);return;}
-  c.beginPath();
-  // 手首側（左）まで含めた楕円で、手パーツだけを切り取る
-  c.ellipse(pt.x-r.size*0.010,pt.y,front?r.size*0.046:r.size*0.042,r.size*0.034,pt.tilt,0,7);
-  c.clip();
+  const col=(pose&&typeof pose.col==='number')?pose.col:0;
+  // モーションに合わせた手首の向き（待機・走りは基準、ダッシュは前傾、スライドは後傾）
+  const colTilt=(col>=28&&col<=31)?-0.10:(col>=32&&col<=34)?0.16:(col>=23&&col<=27)?0.05:(col>=35&&col<=36)?-0.04:0;
+  const angle=((pose&&pose.unifiedGrip)?pose.unifiedGrip.angle:0)+((pose&&pose.wrot)||0)+colTilt;
+  const scale=r.size/416;
+  c.save();
+  c.translate((pose&&pose.wx)||0,(pose&&pose.wy)||0); // 武器の揺れ・反動に追従
+  c.translate(target.x,target.y);
+  c.rotate(angle);
+  c.globalAlpha=1;c.globalCompositeOperation='source-over';
+  c.drawImage(HAND_PARTS_IMG,(front?112:0),row*80,112,80,-58*scale,-40*scale,112*scale,80*scale);
+  c.restore();
+  return true;
 }
 function clipAnimeArm(c,skin,rect,pose,bodyCut){
   const r=rect||ANIME_HITBOX_RECT;
@@ -5030,18 +5052,16 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
   // 手前レイヤーは武器の揺れ・反動（wx,wy）に追従させ、グリップから離れないようにする。
   // ただしクラゲ少女は拳をずらすと袖から離れて二重に見えるため、拳は元の位置に固定し
   // 武器の揺れ・反動だけを拳の中で受ける。
-  if(layer==='hand'||layer==='handFront'||layer==='handRear'){c.translate(p.wx||0,p.wy||0);if(layer==='hand')clipAnimeHand(c,skin,r,p);else{
-    // 統一持ち方: 手パーツを切り取って共通グリップ位置へ移す（イラスト分解）
+  if(layer==='handFront'||layer==='handRear'){
+    // 統一持ち方: 輪郭で切り分けた手パーツを共通グリップ位置へ重ねる。
+    // 丸いクリップで元絵を切り抜く形は使わない。
     const front=layer==='handFront';
-    if(p.unifiedGrip){
-      const orig=gripHandPoint(skin,r,p,front);
-      const tgt=front?p.unifiedGrip.front:p.unifiedGrip.rear;
-      c.beginPath();
-      c.ellipse(tgt.x-r.size*0.010,tgt.y,front?r.size*0.052:r.size*0.048,r.size*0.038,front?-0.08:-0.55,0,7);
-      c.clip();
-      if(orig)c.translate(tgt.x-orig.x,tgt.y-orig.y);
-    }else clipAnimeHandPart(c,skin,r,p,front);
-  }}
+    const tgt=p.unifiedGrip?(front?p.unifiedGrip.front:p.unifiedGrip.rear):gripHandPoint(skin,r,p,front);
+    drawContourHandPart(c,skin,r,p,front,tgt);
+    c.restore();
+    return true;
+  }
+  if(layer==='hand'){c.translate(p.wx||0,p.wy||0);clipAnimeHand(c,skin,r,p);}
   // クラゲ少女は体を欠けさせない。全身→銃→下腕の順で、上の腕は銃の後ろ、
   // 下の腕は銃の前という前後関係だけを作る（切り抜くと胴側に隙間が出る）。
   else if(layer)clipAnimeArm(c,skin,r,p,layer==='body');
