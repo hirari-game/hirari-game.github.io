@@ -1416,6 +1416,86 @@ body.portraitRotated #lockerBody{grid-template-columns:minmax(0,52fr) minmax(0,4
   #shopLineup{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
+
+/* ===== ロッカー／ショップ分離（2026-12-31 本人指示「やっぱり分ける」） =====
+   上部タブで別画面に切替。ロッカー=左カテゴリ/中央プレビュー/右カード格子。
+   ショップ=左カテゴリ/右PICK UP+ラインナップ+バトルパス。価格はコインのみ。 */
+#lockerBody{grid-template-columns:minmax(0,1fr)}
+#lockerPanel[data-screen="locker"] #lockerRight{display:none}
+#lockerPanel[data-screen="shop"] #lockerLeft{display:none}
+#lockerLeft{overflow:hidden}
+#lockerMain{grid-template-columns:auto minmax(0,1fr) minmax(240px,35%);grid-template-rows:minmax(0,1fr)}
+#lockerCatNav{grid-column:1;grid-row:1;overflow-y:auto}
+#lockerPreviewBox{grid-column:2;grid-row:1}
+#lockerBottom{grid-column:3;grid-row:1;display:flex;flex-direction:column;min-height:0;
+  background:rgba(240,234,222,.06);border:1px solid #34393c;border-radius:10px;
+  padding:clamp(6px,1cqw,14px)}
+#lockerGrid{flex:1;min-height:0;grid-auto-flow:row;grid-auto-columns:auto;
+  grid-template-columns:repeat(3,minmax(0,1fr));overflow-x:hidden;overflow-y:auto;
+  align-content:start;padding-right:4px}
+#lockerOwnedCount{text-align:center;color:#b8b5af;font-weight:700;
+  font-size:clamp(10px,1.25cqw,18px);padding-top:6px}
+#lockerPreviewSubRow{display:flex;gap:8px;justify-content:center;margin-top:6px}
+#lockerPreviewSubRow .smallBtn{font-size:clamp(10px,1.25cqw,18px);padding:6px 18px}
+#lockerPreviewBox.previewZoom #lockerPreview{outline:2px solid #d98a7d;outline-offset:-2px}
+#lockerRight{display:grid;grid-template-columns:clamp(150px,18cqw,270px) minmax(0,1fr);
+  grid-template-rows:auto auto minmax(0,1fr) auto minmax(0,1fr) auto auto;
+  column-gap:clamp(10px,1.8cqw,28px);overflow:hidden}
+#lockerRight .lockerHeadTitle{grid-area:1/1}
+#lockerRight .lockerHeadSub{grid-area:2/1}
+#shopTabs{grid-area:3/1;flex-direction:column;flex-wrap:nowrap;align-self:start;margin-bottom:0}
+.shopTabBtn{text-align:left}
+#lockerFootRow{grid-area:7/1;flex-direction:column;align-items:stretch;justify-content:flex-end;margin-top:0}
+#lockerFootRow .smallBtn{width:100%}
+#shopPickup{grid-area:1/2/4/3;align-self:start}
+#shopPickupCanvas{height:clamp(110px,19cqw,270px)}
+#shopLineupTitle{grid-area:4/2}
+#shopLineup{grid-area:5/2;grid-template-columns:repeat(4,minmax(0,1fr));
+  overflow-y:auto;align-content:start;padding-right:4px;min-height:0}
+#shopActionRow{grid-area:6/2;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-top:clamp(6px,1cqw,14px)}
+#shopSelectedName{font-weight:800;font-size:clamp(11px,1.5cqw,21px)}
+#shopActionBtn{padding:clamp(6px,.9cqw,13px) clamp(18px,2.6cqw,38px);
+  font-size:clamp(12px,1.55cqw,22px);font-weight:900;color:#fff0e3;background:#8c443c;
+  border:1px solid #c96a5e;border-radius:7px;cursor:pointer}
+#shopActionBtn:disabled{background:#2c3033;border-color:#43484b;color:#9aa0a3;cursor:default}
+#shopStatus{color:#a8c7a0;font-weight:700;font-size:clamp(10px,1.2cqw,16px)}
+#shopBattlePass{grid-area:7/2}
+@media (max-height:500px){
+  #shopPickupCanvas{height:64px}
+  #lockerOwnedCount{font-size:10px;padding-top:3px}
+  #lockerPreviewSubRow{margin-top:3px}
+  #lockerPreviewSubRow .smallBtn{font-size:10px;padding:3px 12px}
+  #shopActionBtn{font-size:12px;padding:4px 18px}
+  #shopSelectedName{font-size:12px}
+}
+@media (max-width:760px){
+  #shopLineup{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #lockerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+
+.shopCard canvas{height:clamp(64px,9.5cqw,145px);object-fit:cover}
+body.portraitRotated .lockerHeadSub,body.portraitRotated #lockerNote{display:none}
+body.portraitRotated .lockerHeadTitle{font-size:17px}
+body.portraitRotated #lockerMain{grid-template-columns:auto minmax(0,1fr) minmax(0,34%);gap:6px}
+body.portraitRotated #lockerPanel .lockerTab{font-size:10px;padding:3px 7px}
+body.portraitRotated #lockerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.portraitRotated #lockerPanel .skinCard{font-size:9px;padding:3px}
+body.portraitRotated #lockerAuraRow{display:none}
+body.portraitRotated #lockerPreviewName{font-size:12px;margin-top:2px}
+body.portraitRotated #lockerActionBtn{font-size:12px;padding:4px 18px;margin-top:2px}
+body.portraitRotated #lockerStatus{display:none}
+body.portraitRotated .lockerFilterBtn{font-size:10px;padding:3px 8px}
+body.portraitRotated #lockerSortNote{display:none}
+body.portraitRotated #shopPickupCanvas{height:56px}
+body.portraitRotated #shopLineup{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.portraitRotated .shopCard{font-size:9px;padding:3px}
+body.portraitRotated .shopCard canvas{height:44px}
+body.portraitRotated #shopBattlePass{padding:5px 10px}
+body.portraitRotated #shopBattlePass b{font-size:14px}
+body.portraitRotated #lockerRight{grid-template-columns:clamp(110px,20cqw,170px) minmax(0,1fr)}
+
 </style>
 </head>
 <body>
@@ -1535,7 +1615,7 @@ body.portraitRotated #lockerBody{grid-template-columns:minmax(0,52fr) minmax(0,4
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-locker-shop</span><span id="lobbyNewsText">ロッカーとショップをリフレッシュしました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-locker-shop-split</span><span id="lobbyNewsText">ロッカーとショップを別画面にしました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -1725,7 +1805,7 @@ body.portraitRotated #lockerBody{grid-template-columns:minmax(0,52fr) minmax(0,4
         <button class="smallBtn" id="settingsCloseBtn" style="font-size:13px;padding:7px 26px">閉じる</button>
       </div>
     </div>
-    <div id="lockerPanel" class="hidden">
+    <div id="lockerPanel" class="hidden" data-screen="locker">
       <div id="lockerTopBar">
         <div id="lockerLogo">HIRARI<i></i><small>1 BULLET = DEATH</small></div>
         <nav id="lockerTopNav" aria-label="メインメニュー">
@@ -1762,6 +1842,7 @@ body.portraitRotated #lockerBody{grid-template-columns:minmax(0,52fr) minmax(0,4
               <canvas id="lockerPreview" width="1000" height="680"></canvas>
               <div id="lockerPreviewName"></div>
               <button id="lockerActionBtn">装備する</button>
+              <div id="lockerPreviewSubRow"><button class="smallBtn" id="lockerFavoriteBtn">☆ お気に入り</button><button class="smallBtn" id="lockerPreviewBtn">⛶ プレビュー</button></div>
               <div id="lockerAuraRow">
                 <button class="smallBtn" id="tournamentAuraBtn">大会オーラ：大会スキン装備で使える</button>
                 <button class="smallBtn" id="jellyfishAuraBtn">クラゲオーラ：クラゲ少女装備で使える</button>
@@ -1776,6 +1857,7 @@ body.portraitRotated #lockerBody{grid-template-columns:minmax(0,52fr) minmax(0,4
                 <span id="lockerSortNote">レアリティ順</span>
               </div>
               <div id="lockerGrid"></div>
+              <div id="lockerOwnedCount"></div>
             </div>
           </div>
         </section>
@@ -1796,6 +1878,7 @@ body.portraitRotated #lockerBody{grid-template-columns:minmax(0,52fr) minmax(0,4
           </button>
           <div id="shopLineupTitle">本日のラインナップ</div>
           <div id="shopLineup"></div>
+          <div id="shopActionRow"><span id="shopSelectedName"></span><button id="shopActionBtn" type="button">装備する</button><span id="shopStatus"></span></div>
           <button id="shopBattlePass" type="button">
             <b>🎫 バトルパス</b><span>未解放（準備中）・購入はできません</span><em>準備中 ›</em>
           </button>
@@ -1870,10 +1953,10 @@ body.portraitRotated #lockerBody{grid-template-columns:minmax(0,52fr) minmax(0,4
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2026.12.31-locker-shop"></script>
+<script src="anime-atlas.js?v=v2026.12.31-locker-shop-split"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-locker-shop';
+const BUILD_VERSION='v2026.12.31-locker-shop-split';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -16413,7 +16496,7 @@ document.getElementById('preregEmail').addEventListener('keydown',e=>{
 bindTitleTap('lockerCloseBtn',()=>closeLocker());
 bindTitleTap('lockerCloseTopBtn',()=>closeLocker());
 document.querySelectorAll('.lockerTab').forEach(b=>b.addEventListener('pointerdown',e=>{
-  e.preventDefault();lockerTab=b.dataset.cat;
+  e.preventDefault();setLockerScreen('locker');lockerTab=b.dataset.cat;
   if(lockerTab==='setpack'){
     if(!lockerSelectedPack)lockerSelectedPack=(SET_PACKS.find(p=>setPackEquipped(p))||SET_PACKS[0]).id;
     lockerPreview=Object.assign({},settings.skins,setPackById(lockerSelectedPack).items);
@@ -16423,11 +16506,25 @@ document.querySelectorAll('.lockerTab').forEach(b=>b.addEventListener('pointerdo
 document.getElementById('lockerActionBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();lockerAction();
 });
+{ const sb=document.getElementById('shopActionBtn');
+  if(sb)sb.addEventListener('pointerdown',e=>{ e.preventDefault();lockerAction();
+    const st=document.getElementById('lockerStatus');const ss=document.getElementById('shopStatus');
+    if(ss&&st)ss.textContent=st.textContent; }); }
+{ const fb=document.getElementById('lockerFavoriteBtn');
+  if(fb)fb.addEventListener('pointerdown',e=>{ e.preventDefault();
+    const key=lockerTab==='setpack'?('setpack:'+lockerSelectedPack)
+      :(lockerTab+':'+((lockerPreview||settings.skins)[lockerTab]));
+    if(lockerFavorites.has(key))lockerFavorites.delete(key);else lockerFavorites.add(key);
+    fb.textContent=(lockerFavorites.has(key)?'★':'☆')+' お気に入り';playSfx('ui'); }); }
+{ const pb=document.getElementById('lockerPreviewBtn');
+  if(pb)pb.addEventListener('pointerdown',e=>{ e.preventDefault();
+    const box=document.getElementById('lockerPreviewBox');
+    if(box)box.classList.toggle('previewZoom');drawLockerPreview();playSfx('ui'); }); }
 document.querySelectorAll('.lockerNavBtn').forEach(b=>b.addEventListener('pointerdown',e=>{
   e.preventDefault();const nav=b.dataset.nav;
   if(nav==='home'||nav==='play'){ closeLocker();return; }
-  if(nav==='locker'){ lockerTab='char';lockerPreview=Object.assign({},settings.skins);renderLocker(false);playSfx('ui');return; }
-  if(nav==='shop'){ lockerTab='setpack';
+  if(nav==='locker'){ setLockerScreen('locker');lockerTab='char';lockerPreview=Object.assign({},settings.skins);renderLocker(false);playSfx('ui');return; }
+  if(nav==='shop'){ setLockerScreen('shop');lockerTab='setpack';
     if(!lockerSelectedPack)lockerSelectedPack=(SET_PACKS.find(p=>setPackEquipped(p))||SET_PACKS[0]).id;
     lockerPreview=Object.assign({},settings.skins,setPackById(lockerSelectedPack).items);
     renderLocker(false);playSfx('ui');return; }
@@ -16437,7 +16534,7 @@ document.querySelectorAll('.lockerNavBtn').forEach(b=>b.addEventListener('pointe
   if(nav==='settings'){ closeLocker();openSettings();return; }
 }));
 document.querySelectorAll('.shopTabBtn').forEach(b=>b.addEventListener('pointerdown',e=>{
-  e.preventDefault();lockerTab=b.dataset.shopCat;
+  e.preventDefault();setLockerScreen('shop');lockerTab=b.dataset.shopCat;
   if(lockerTab==='setpack'){
     if(!lockerSelectedPack)lockerSelectedPack=(SET_PACKS.find(p=>setPackEquipped(p))||SET_PACKS[0]).id;
     lockerPreview=Object.assign({},settings.skins,setPackById(lockerSelectedPack).items);
@@ -16856,6 +16953,12 @@ function drawBulletShape(c,x,y,id,angle,t,r,color){
 }
 // ---------- スキンロッカー／ショップ画面 ----------
 let lockerOpen=false,lockerTab='char',lockerPreview=null,lockerFilter='all';
+let lockerScreen='locker';const lockerFavorites=new Set();
+function setLockerScreen(screen){ lockerScreen=screen==='shop'?'shop':'locker';
+  const panel=document.getElementById('lockerPanel');
+  if(panel)panel.dataset.screen=lockerScreen;
+  document.querySelectorAll('.lockerNavBtn').forEach(b=>
+    b.classList.toggle('active',b.dataset.nav===lockerScreen)); }
 function drawPreviewChar(c,x,y,scale,combo){
   const cs=skinItem('char',combo.char),ws=skinItem('weapon',combo.weapon);
   c.save();c.translate(x,y);c.scale(scale,scale);
@@ -17486,6 +17589,10 @@ function drawLockerPreview(){
         item.reward?item.reward+'（未入手）':'購入して装備（'+item.price+'コイン）';
     }
   }
+  { const sb=document.getElementById('shopActionBtn');
+    const sn=document.getElementById('shopSelectedName');
+    if(sb&&btn){ sb.textContent=btn.textContent;sb.disabled=btn.disabled; }
+    if(sn&&nameEl)sn.textContent=nameEl.textContent; }
   const coinsEl=document.getElementById('lockerCoins');
   if(coinsEl)coinsEl.textContent=coinsLabel();
   syncTournamentAuraUi();syncJellyfishAuraUi();
@@ -17566,6 +17673,11 @@ function renderLocker(keepScroll){
   document.querySelectorAll('.lockerFilterBtn').forEach(b=>
     b.classList.toggle('active',b.dataset.filter===lockerFilter));
   renderShopLineup();
+  { const oc=document.getElementById('lockerOwnedCount');
+    if(oc){ if(lockerTab==='setpack'){
+        oc.textContent='所持 '+SET_PACKS.filter(p=>setPackOwned(p)).length+' / '+SET_PACKS.length;
+      }else{ const items=SKIN_CATS[lockerTab]||[];
+        oc.textContent='所持 '+items.filter(i=>settings.ownedSkins[lockerTab].includes(i.id)).length+' / '+items.length; } } }
   const grid=document.getElementById('lockerGrid');if(!grid)return;
   grid.innerHTML='';
   if(lockerTab==='setpack'){
@@ -17642,7 +17754,7 @@ function renderLocker(keepScroll){
   restoreScroll();requestAnimationFrame(restoreScroll);
 }
 function selectShopPack(pack){
-  lockerTab='setpack';lockerSelectedPack=pack.id;
+  setLockerScreen('shop');lockerTab='setpack';lockerSelectedPack=pack.id;
   lockerPreview=Object.assign({},settings.skins,pack.items);
   renderLocker(false);playSfx('ui');
 }
@@ -17687,7 +17799,7 @@ function renderShopLineup(){
 }
 let lockerAnimTimer=null;
 function openLocker(scrollCoinPack){
-  lockerOpen=true;lockerPreview=Object.assign({},settings.skins);
+  lockerOpen=true;setLockerScreen(scrollCoinPack?'shop':'locker');lockerPreview=Object.assign({},settings.skins);
   if(scrollCoinPack){ lockerTab='setpack';
     lockerSelectedPack=(SET_PACKS.find(p=>setPackEquipped(p))||SET_PACKS[0]).id;
     lockerPreview=Object.assign({},settings.skins,setPackById(lockerSelectedPack).items); }
