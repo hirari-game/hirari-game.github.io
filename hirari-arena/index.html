@@ -1643,6 +1643,21 @@ body.portraitRotated #settingsPanel .volRow{font-size:14px;min-height:39px}
 body.portraitRotated #lockerRight #shopPickup{order:2;margin-top:5px}
 body.portraitRotated #lockerRight #lockerFootRow{order:3}
 
+@media(min-width:1000px) and (min-height:511px) and (orientation:landscape){
+  #lockerPanel[data-screen="shop"] #lockerRight{gap:8px;padding-block:10px 14px}
+  #lockerRight #shopPickupCanvas{height:clamp(74px,7.3cqw,112px);object-fit:cover;object-position:50% 48%}
+  #lockerRight #shopPickupInfo{right:10px;bottom:7px}
+  #lockerRight #shopPickupInfo b{font-size:clamp(17px,2.15cqw,27px)}
+  #lockerPanel[data-screen="shop"] #lockerRight #shopLineup{
+    grid-template-columns:repeat(5,minmax(0,1fr));gap:9px
+  }
+  #lockerRight .shopCard{padding:7px;gap:5px}
+  #lockerRight .shopCard canvas{height:clamp(105px,11.7cqw,162px);background:#15191a}
+  #lockerRight .shopCard b{font-size:clamp(15px,1.55cqw,20px);line-height:1.25}
+  #lockerRight #shopActionRow{margin-top:1px}
+}
+
+/* desktop-shop-wide */
 </style>
 </head>
 <body>
@@ -1762,7 +1777,7 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-shop-only</span><span id="lobbyNewsText">バトルパスとキャラ画質を直しました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-shop-pc</span><span id="lobbyNewsText">バトルパスとキャラ画質を直しました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -2111,7 +2126,7 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
 <script src="anime-atlas-hq.js?v=v2026.12.31-weapon-revert"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-shop-only';
+const BUILD_VERSION='v2026.12.31-shop-pc';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
