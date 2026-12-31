@@ -1809,6 +1809,56 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
 #lobbyPanel #lobbyCarousel i.on,#lobbyNews b {background:var(--hirari-gold);border-color:var(--hirari-gold)}
 #lobbyPanel #lobbyCharName {font-size:clamp(14px,1.8cqw,25px)}
 
+/* ===== CPU戦パネル整理（2027-01-01） =====
+   開いたら左列いっぱいの幅に広げ、行を押し下げて左列だけスクロールさせる。
+   半分幅のままLvボタンと鍛える行が下のボタンへ重なる崩れをなくす。 */
+#lobbyPanel #lobbyModes{min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+#lobbyPanel #lobbyModes:has(>#lobbyCpuOptions[open]){align-content:start}
+#lobbyPanel #lobbyModes:has(>#lobbyCpuOptions[open])>*{grid-row:auto}
+#lobbyPanel #lobbyCpuOptions[open]{grid-column:1/-1}
+#lobbyPanel #lobbyCpuOptions[open] summary{border-bottom:1px solid var(--hirari-rule)}
+#lobbyPanel #lobbyCpuControls{gap:6px;padding:7px 8px 8px;min-width:0}
+#lobbyPanel #lobbyModes #lobbyCpuOptions #lobbyCpuBtn{
+  width:100%;min-height:clamp(30px,4.2cqw,44px);
+  font-size:clamp(13px,1.8cqw,19px);text-align:center;white-space:nowrap;
+}
+#lobbyPanel #lobbyDiffRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#lobbyPanel #lobbyDiffRow .diffBtn{
+  min-width:0;min-height:clamp(30px,4cqw,42px);padding:3px 2px;
+  font-size:clamp(9px,1.2cqw,12px);line-height:1.25;white-space:normal;overflow-wrap:anywhere;
+}
+#lobbyPanel #lobbyDiffRow .diffBtn b{display:block;font-size:clamp(12px,1.6cqw,16px);white-space:nowrap}
+#lobbyPanel #lobbyDiffDesc{
+  font-size:clamp(10px,1.3cqw,13px);line-height:1.35;text-align:center;
+  white-space:normal;overflow:visible;text-overflow:clip;min-height:0;
+}
+#lobbyPanel #lobbyModes #trainCountRow{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);
+  gap:4px;margin:0;padding:6px;justify-content:stretch;
+}
+#lobbyPanel #lobbyModes #trainCountRow .smallBtn{
+  min-width:0;min-height:clamp(26px,3.4cqw,36px);padding:3px 4px;
+  font-size:clamp(10px,1.35cqw,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#lobbyPanel #lobbyModes #trainProgressWrap{width:100%;margin:0}
+#lobbyPanel #lobbyModes #trainStatus{font-size:clamp(9px,1.2cqw,12px);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+@media(max-height:450px){
+  #lobbyPanel #lobbyCpuControls{gap:4px;padding:5px 6px 6px}
+  #lobbyPanel #lobbyModes #lobbyCpuOptions #lobbyCpuBtn{min-height:28px;font-size:13px}
+  #lobbyPanel #lobbyDiffRow .diffBtn{min-height:28px;font-size:9px;padding:2px 1px}
+  #lobbyPanel #lobbyDiffRow .diffBtn b{font-size:12px}
+  #lobbyPanel #lobbyDiffDesc{font-size:10px}
+  #lobbyPanel #lobbyModes #trainCountRow{padding:4px}
+  #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height:24px;font-size:10px;padding:2px 3px}
+}
+body.portraitRotated #lobbyPanel #lobbyCpuControls{gap:4px;padding:5px 6px 6px}
+body.portraitRotated #lobbyPanel #lobbyModes #lobbyCpuOptions #lobbyCpuBtn{min-height:28px;font-size:13px}
+body.portraitRotated #lobbyPanel #lobbyDiffRow .diffBtn{min-height:28px;font-size:9px;padding:2px 1px}
+body.portraitRotated #lobbyPanel #lobbyDiffRow .diffBtn b{font-size:12px}
+body.portraitRotated #lobbyPanel #lobbyDiffDesc{font-size:10px;white-space:normal;overflow:visible;text-overflow:clip}
+body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow{padding:4px}
+body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height:24px;font-size:10px;padding:2px 3px}
+#lobbyPanel .cpuSubLabel{font-size:clamp(9px,1.2cqw,12px);color:var(--hirari-muted);letter-spacing:.08em;margin-top:2px}
 
 </style>
 </head>
@@ -1878,6 +1928,7 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
             <button class="smallBtn diffBtn" data-diff="lv5"><b>Lv5</b>最強CPU</button>
           </div>
           <div id="lobbyDiffDesc">Lv1 はじめのCPU：弾が飛んでくる。ほぼ当たらない</div>
+          <div class="cpuSubLabel">CPU学習</div>
       <div class="btnRow" id="trainCountRow">
         <button class="smallBtn trainCountBtn" data-count="100">100試合</button>
         <button class="smallBtn trainCountBtn" data-count="1000">1000試合</button>
@@ -1929,7 +1980,7 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-newyear-weapon01</span><span id="lobbyNewsText">腕のイラストを輪郭どおりに直しました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-cpu-lobby-fix</span><span id="lobbyNewsText">CPU戦の表示を整理しました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -2274,12 +2325,12 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2027.01.01-newyear-weapon01"></script>
-<script src="anime-atlas-hq.js?v=v2027.01.01-newyear-weapon01"></script>
-<script src="anime-idle-hq.js?v=v2027.01.01-newyear-weapon01"></script>
+<script src="anime-atlas.js?v=v2027.01.01-cpu-lobby-fix"></script>
+<script src="anime-atlas-hq.js?v=v2027.01.01-cpu-lobby-fix"></script>
+<script src="anime-idle-hq.js?v=v2027.01.01-cpu-lobby-fix"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.01-newyear-weapon01';
+const BUILD_VERSION='v2027.01.01-cpu-lobby-fix';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -16992,6 +17043,16 @@ document.querySelectorAll('.diffBtn').forEach(btn=>{
     playSfx('ui');
   });
 });
+{ // CPU戦パネルを開いたら、左列の中でパネル全体が見える位置へ寄せる
+  const cpuOptions=document.getElementById('lobbyCpuOptions');
+  if(cpuOptions)cpuOptions.addEventListener('toggle',()=>{
+    if(!cpuOptions.open)return;
+    requestAnimationFrame(()=>{
+      const modes=document.getElementById('lobbyModes');
+      if(modes)modes.scrollTop=Math.max(0,modes.scrollTop+cpuOptions.getBoundingClientRect().top-modes.getBoundingClientRect().top-4);
+    });
+  });
+}
 document.querySelectorAll('.trainCountBtn').forEach(btn=>{
   let lastAt=-1000,lastPointerAt=-10000;
   const handler=e=>{
