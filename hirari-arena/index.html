@@ -1697,6 +1697,115 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
 @media(min-width:1000px) and (max-width:1199px) and (min-height:511px) and (orientation:landscape){
   #lockerPanel[data-screen="shop"] #lockerRight #shopLineup{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
+/* HIRARI visual system */
+#game {
+  --hirari-base:#141a20;
+  --hirari-panel:#202a32;
+  --hirari-inset:#182127;
+  --hirari-rule:#46555e;
+  --hirari-ink:#f3eee3;
+  --hirari-muted:#b9c3c7;
+  --hirari-gold:#e3c18b;
+  --hirari-blue:#a5cad8;
+}
+#lobbyPanel,#lockerPanel,#settingsPanel,#accountPanel,#preregPanel,#keyBindPanel,
+#layoutPanel,#battlePassPanel,#lobbyMatchBar,#endPanel,#langPickerBox {
+  background:var(--hirari-base)!important;color:var(--hirari-ink);
+  border-color:var(--hirari-rule);box-shadow:none;
+}
+#lobbyPanel #lobbyHead,#lobbyPanel #lobbyFoot,#lockerTopBar,
+.hirariPanelHead {border-color:var(--hirari-rule)}
+#lobbyPanel #lobbyHead h2::after {
+  width:2px;height:105%;top:0;background:var(--hirari-gold);
+}
+#lobbyPanel .logoTitle,#lockerLogo {
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:700;letter-spacing:.1em;color:var(--hirari-ink);text-shadow:none;
+}
+#lobbyPanel #lobbyCenter {
+  background:var(--hirari-inset);border:1px solid var(--hirari-rule);border-radius:4px;
+}
+#lobbyPanel #lobbyCharName {border-color:var(--hirari-gold);color:var(--hirari-ink)}
+#lobbyPanel #lobbyModes .lobbyModeBtn,#lobbyCpuOptions,
+#lobbyPanel #lobbyAccountBtn,#lockerPanel .lockerTab,
+#lockerRight .shopTabBtn,#settingsPanel .smallBtn,#settingsPanel select {
+  background:var(--hirari-panel)!important;border-color:var(--hirari-rule)!important;
+  color:var(--hirari-ink);border-radius:4px;box-shadow:none;text-shadow:none;
+}
+#lobbyPanel #lobbyModes #lobbyQuickBtn {
+  background:#62434b!important;border-color:#ac7c83!important;
+  box-shadow:inset 3px 0 var(--hirari-gold);
+}
+#lobbyPanel #lobbyModes #lobbyRankedBtn {box-shadow:inset 3px 0 var(--hirari-blue)}
+#lobbyPanel #lobbyModes small,#lobbyCpuOptions summary::after {color:var(--hirari-muted)}
+#lockerTopBar,#lockerLeft,#lockerRight,#settingsBody {background:var(--hirari-base)}
+#lockerTopNav .lockerNavBtn small {display:none}
+#lockerTopNav .lockerNavBtn.active,#lockerPanel .lockerTab.active,
+#lockerRight .shopTabBtn.active {
+  background:#34313a!important;color:var(--hirari-ink)!important;
+  border-color:#ae8a71!important;box-shadow:inset 0 -2px var(--hirari-gold);
+}
+#lockerPanel .skinCard,#lockerRight .shopCard,#lockerPreviewBox,#settingsBody>div {
+  background:var(--hirari-panel);color:var(--hirari-ink);border:1px solid var(--hirari-rule);
+  border-radius:4px;box-shadow:none;
+}
+#lockerPanel .skinCard.selected,#lockerRight .shopCard.selected {
+  background:#34313a;border-color:var(--hirari-gold);box-shadow:inset 0 -2px var(--hirari-gold);
+}
+#lockerRight .shopCard canvas,#lockerPanel .skinCard canvas {background:var(--hirari-inset);border-radius:2px}
+#shopPickupTag,#lockerActionBtn,#shopActionBtn,#endPanel #rematchBtn {
+  background:var(--hirari-gold)!important;color:#252018!important;
+  border-color:var(--hirari-gold)!important;text-shadow:none;box-shadow:none;border-radius:4px;
+}
+#shopActionBtn:disabled,#lockerActionBtn:disabled {
+  background:var(--hirari-inset)!important;color:var(--hirari-muted)!important;
+  border-color:var(--hirari-rule)!important;
+}
+#shopLineupTitle::before,#settingsBody h3,#lockerCoins {color:var(--hirari-gold)}
+#settingsBody .volRow,#settingsBody h3 {letter-spacing:.02em}
+#settingsPanel .volRow input {accent-color:var(--hirari-gold)}
+#settingsPanel .volVal {color:var(--hirari-gold)}
+#game :is(button,a,input,select,summary):focus-visible {
+  outline:2px solid var(--hirari-blue);outline-offset:2px;
+}
+@media(hover:hover) {
+  #lobbyPanel #lobbyModes .lobbyModeBtn:hover,#lockerRight .shopCard:hover,
+  #lockerPanel .skinCard:hover,#lockerRight .shopTabBtn:hover {
+    border-color:var(--hirari-gold)!important;transform:none;
+  }
+}
+@media(min-width:1000px) and (min-height:511px) and (orientation:landscape) {
+  #lockerPanel[data-screen="shop"] #lockerRight {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(188px,24%);
+    grid-template-rows:repeat(7,auto);
+    grid-template-areas:"heading heading" "intro intro" "tabs tabs" "action action"
+                        "label pickup" "catalog pickup" "foot foot";
+    align-content:start;align-items:start;gap:10px 18px;
+    width:min(100%,1440px);box-sizing:border-box;margin-inline:auto;
+  }
+  #lockerPanel[data-screen="shop"] #lockerRight>* {width:100%;margin-inline:0}
+  #lockerRight .lockerHeadTitle {grid-area:heading}
+  #lockerRight .lockerHeadSub {grid-area:intro}
+  #lockerRight #shopTabs {grid-area:tabs;position:static;border-bottom:1px solid var(--hirari-rule);background:transparent}
+  #lockerRight #shopLineupTitle {grid-area:label}
+  #lockerRight #shopPickup {grid-area:pickup;margin:0;background:var(--hirari-inset);border-color:var(--hirari-rule);border-radius:4px}
+  #lockerRight #shopPickupCanvas {height:auto;aspect-ratio:5/4;object-fit:contain}
+  #lockerRight #shopPickupInfo {position:static;display:block;max-width:none;text-align:left;padding:10px 12px}
+  #lockerRight #shopPickupInfo b {font-size:18px}
+  #lockerPanel[data-screen="shop"] #lockerRight #shopLineup {
+    grid-area:catalog;grid-template-columns:repeat(auto-fill,minmax(133px,1fr));gap:9px;
+  }
+  #lockerRight .shopCard b,#lockerRight .shopCard .price,#lockerRight .shopCard .owned {
+    white-space:normal;overflow-wrap:anywhere;
+  }
+  #lockerRight #shopActionRow {grid-area:action;position:static;background:var(--hirari-panel);border-color:var(--hirari-rule)}
+  #lockerRight #lockerFootRow {grid-area:foot}
+}
+
+#lobbyPanel #lobbyModes #lobbyBattlePassBtn {font-size:clamp(10px,1.23cqw,17px)}
+#lobbyPanel #lobbyCarousel i.on,#lobbyNews b {background:var(--hirari-gold);border-color:var(--hirari-gold)}
+#lobbyPanel #lobbyCharName {font-size:clamp(14px,1.8cqw,25px)}
+
 </style>
 </head>
 <body>
@@ -1816,7 +1925,7 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-shop-pc-fix</span><span id="lobbyNewsText">ショップのPC表示を直しました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2026.12.31-formal</span><span id="lobbyNewsText">画面デザインを更新しました</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
@@ -2165,7 +2274,7 @@ body.portraitRotated #lockerRight #lockerFootRow{order:3}
 <script src="anime-atlas-hq.js?v=v2026.12.31-shop-pc-fix"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2026.12.31-shop-pc-fix';
+const BUILD_VERSION='v2026.12.31-formal';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -15880,14 +15989,10 @@ function drawVsBanner(){
 function drawMatchScore(){
   const stream=mode==='spectate'&&streamMode;
   const cx=W/2;
-  const pink='#d99a8c',paper='#f0eade',muted='#b8b5af';
+  const gold='#e3c18b',blue='#a5cad8',paper='#f3eee3',muted='#b9c3c7';
   ctx.save();
-  ctx.fillStyle='rgba(20,22,24,.94)';ctx.fillRect(0,0,W,66);
-  ctx.fillStyle='#3a3f42';ctx.fillRect(0,66,W,1.5);
-  // diagonal accents toward the centre, as in the reference
-  ctx.strokeStyle='rgba(201,106,94,.85)';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(cx-118,0);ctx.lineTo(cx-82,66);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(cx+118,0);ctx.lineTo(cx+82,66);ctx.stroke();
+  ctx.fillStyle='#141a20';ctx.fillRect(0,0,W,66);
+  ctx.fillStyle='#46555e';ctx.fillRect(0,66,W,1.5);
   const portrait=(f,x,flip)=>{
     ctx.save();
     ctx.beginPath();ctx.rect(x,6,74,54);ctx.clip();
@@ -15908,24 +16013,25 @@ function drawMatchScore(){
   ctx.fillText(skinItem('char',p1.skinChar).label+'  '+p1.name,92,33,190);
   ctx.textAlign='right';
   ctx.fillText(skinItem('char',p2.skinChar).label+'  '+p2.name,W-92,33,190);
-  // score squares (WIN_SCORE pips) above each bar, toward the centre
-  for(let i=0;i<WIN_SCORE;i++){
-    const lx=cx-96-(WIN_SCORE-1-i)*19, rx=cx+84+i*19;
-    ctx.fillStyle=i<p1.score?pink:'rgba(240,234,222,.14)';
-    ctx.fillRect(lx,13,12,12);
-    ctx.strokeStyle='rgba(240,234,222,.55)';ctx.lineWidth=1;ctx.strokeRect(lx,13,12,12);
-    ctx.fillStyle=i<p2.score?pink:'rgba(240,234,222,.14)';
-    ctx.fillRect(rx,13,12,12);ctx.strokeRect(rx,13,12,12);
-  }
-  // slanted pink bars
-  ctx.fillStyle=pink;
-  ctx.beginPath();ctx.moveTo(92,47);ctx.lineTo(cx-76,47);ctx.lineTo(cx-64,58);ctx.lineTo(104,58);ctx.closePath();ctx.fill();
-  ctx.beginPath();ctx.moveTo(W-92,47);ctx.lineTo(cx+76,47);ctx.lineTo(cx+64,58);ctx.lineTo(W-104,58);ctx.closePath();ctx.fill();
+  const wins=(fighter,x,color)=>{
+    ctx.fillStyle='#202a32';ctx.fillRect(x-39,5,78,56);
+    ctx.fillStyle=color;ctx.fillRect(x-39,5,78,2);
+    ctx.textAlign='center';ctx.fillStyle=paper;ctx.font='800 34px system-ui,sans-serif';
+    ctx.fillText(String(fighter.score),x,27);
+    const step=Math.min(11,66/WIN_SCORE);
+    for(let i=0;i<WIN_SCORE;i++){
+      const left=x+(i-WIN_SCORE/2)*step+1;
+      ctx.fillStyle=i<fighter.score?color:'#46555e';
+      ctx.fillRect(left,51,step-2,5);
+    }
+  };
+  wins(p1,cx-109,gold);
+  wins(p2,cx+109,blue);
   // centre round + elapsed seconds (display only; no timer rule added)
   ctx.textAlign='center';ctx.fillStyle=paper;
   ctx.font='700 11px system-ui,sans-serif';
   ctx.fillText('ROUND '+(p1.score+p2.score+1),cx,14);
-  ctx.font='900 34px system-ui,sans-serif';
+  ctx.font='700 23px system-ui,sans-serif';
   ctx.fillText(String(Math.min(99,Math.floor(fightAge))),cx,42);
   let label='';
   if(mode==='online'){
