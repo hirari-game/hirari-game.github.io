@@ -1557,6 +1557,52 @@ body.portraitRotated .bpLv{min-height:27px;font-size:11px}
 body.portraitRotated .bpCell{min-height:27px;padding:2px 8px;font-size:11px}
 body.portraitRotated .bpClaim{padding:3px 9px;font-size:10px}
 body.portraitRotated #bpNote{padding:5px 12px 7px;font-size:10px}
+#settingsPanel{inset:0;transform:none;width:100%;height:100%;max-height:100%;box-sizing:border-box;padding:clamp(9px,1.7cqw,22px);text-align:left;background:#161819;box-shadow:none}
+#settingsPanel:not(.hidden){display:flex;flex-direction:column;gap:7px}
+#settingsPanel{overflow:hidden}
+.hirariPanelHead{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #484b4c;padding-bottom:6px;flex:none}
+#lockerPanel .hirariPanelHead h2,#settingsPanel .hirariPanelHead h2{margin:0;font:800 clamp(16px,2.4cqw,29px) system-ui,sans-serif;color:#f0eade}
+#lockerCloseTopBtn,#settingsPanel #settingsCloseBtn{position:static;background:#282c2e!important;color:#f0eade;border:1px solid #595d5e!important;border-radius:3px;padding:5px 12px!important;min-height:28px;white-space:nowrap}
+.hirariHeadActions{display:flex;align-items:center;gap:8px}
+#settingsBody{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1;min-height:0;touch-action:pan-y;padding:1px 5px 5px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
+#settingsBody>div{min-width:0;background:#202325;border:1px solid #43484b;padding:8px;border-radius:3px}
+#settingsPanel h3{color:#f0eade;margin:0 0 6px;font:750 clamp(12px,1.85cqw,19px) system-ui,sans-serif;border-bottom:1px solid #484b4c;padding-bottom:5px}
+#settingsPanel .volRow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.55fr) 42px;gap:6px;align-items:center;min-height:30px;font-size:clamp(10px,1.42cqw,15px);margin:2px 0}
+#settingsPanel .volRow label{min-width:0;text-align:left;overflow-wrap:anywhere}
+#settingsPanel .volRow input{width:100%;height:28px;accent-color:#e2a092}
+#settingsPanel .volVal{min-width:0;text-align:right;color:#f2c2b5;font-variant-numeric:tabular-nums}
+#settingsPanel .btnRow{justify-content:flex-start;gap:5px}
+#settingsPanel .smallBtn,#settingsPanel select{font-size:clamp(10px,1.43cqw,15px);min-height:28px;padding:4px 8px;border-radius:3px;max-width:100%}
+#settingsBody .settingsAudio{grid-row:span 2}
+#settingsBody .settingsHint{font-size:clamp(10px,1.3cqw,14px);color:#c4c6c4;line-height:1.4}
+#lockerPanel[data-screen="shop"] #lockerRight{
+  display:flex;flex-direction:column;gap:7px;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y
+}
+#lockerRight .lockerHeadTitle{font-size:clamp(19px,3cqw,31px);line-height:1.12}
+#lockerRight .lockerHeadSub{font-size:clamp(11px,1.5cqw,15px);margin:0;color:#e0d9cd}
+#lockerRight #shopTabs{
+  flex-direction:row;flex-wrap:nowrap;display:flex;align-self:stretch;gap:5px;
+  overflow-x:auto;flex:none;padding:1px 1px 4px;scrollbar-width:thin
+}
+#lockerRight .shopTabBtn{flex:none;white-space:nowrap;min-height:29px;padding:4px 8px;font-size:clamp(11px,1.55cqw,16px)}
+#lockerRight #shopPickup{width:100%;flex:none}
+#lockerRight #shopPickupCanvas{height:clamp(80px,12cqw,159px)}
+#shopPickupInfo{max-width:79%;padding:5px 8px;background:#17191cef;border-radius:2px}
+#shopPickupInfo b{font-size:clamp(14px,2.55cqw,28px);overflow-wrap:anywhere}
+#shopPickupInfo span{font-size:clamp(11px,1.55cqw,16px)}
+#lockerRight #shopLineupTitle{margin:2px 0;font-size:clamp(14px,1.9cqw,21px)}
+#lockerRight #shopLineup{flex:none;overflow:visible;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(112px,19cqw)),1fr));gap:7px;padding:2px}
+#lockerRight .shopCard{display:flex;flex-direction:column;min-width:0;text-align:left;line-height:1.3;padding:5px;font-size:clamp(11px,1.6cqw,17px);overflow-wrap:anywhere}
+#lockerRight .shopCard canvas{object-fit:contain;width:100%;height:clamp(46px,8cqw,112px)}
+#lockerRight .shopCard span,#lockerRight .shopCard small{white-space:normal;overflow:visible;text-overflow:clip;font-size:clamp(10px,1.42cqw,15px)}
+#lockerRight #shopActionRow{position:static;flex:none;margin:0;z-index:3;padding:6px;background:#1b1e20;border-top:1px solid #5c5653;gap:6px}
+#shopActionBtn{min-height:31px;margin-left:auto}
+#lockerRight #shopBattlePass,#lockerRight #lockerFootRow{flex:none}
+#lockerRight #lockerFootRow{flex-direction:row;justify-content:flex-start}
+#lockerRight #lockerFootRow .smallBtn{width:auto}
+
+
 </style>
 </head>
 <body>
@@ -1769,15 +1815,9 @@ body.portraitRotated #bpNote{padding:5px 12px 7px;font-size:10px}
       </div>
     </div>
     <div id="settingsPanel" class="hidden">
-      <h2>設定</h2>
-      <h3>言語 / Language</h3>
-      <div class="btnRow" id="langRow">
-        <button class="smallBtn langBtn" data-lang="ja">日本語</button>
-        <button class="smallBtn langBtn" data-lang="en">English</button>
-        <button class="smallBtn langBtn" data-lang="ko">한국어</button>
-        <button class="smallBtn langBtn" data-lang="zh">中文</button>
-      </div>
-      <h3>音量</h3>
+      <div class="hirariPanelHead"><h2>設定</h2><button class="smallBtn" id="settingsCloseBtn" style="font-size:13px;padding:7px 26px">閉じる</button></div>
+      <div id="settingsBody">
+<div class="settingsAudio">      <h3>音量</h3>
       <div class="volRow">
         <label for="bgmVolumeRange">BGM音量</label>
         <input type="range" id="bgmVolumeRange" min="0" max="150" step="5" value="100">
@@ -1803,24 +1843,35 @@ body.portraitRotated #bpNote{padding:5px 12px 7px;font-size:10px}
         <input type="range" id="footstepVolumeRange" min="0" max="150" step="5" value="100">
         <span class="volVal" id="footstepVolumeVal">100%</span>
       </div>
-      <h3>スティック感度</h3>
+</div>
+<div>      <h3>言語 / Language</h3>
+      <div class="btnRow" id="langRow">
+        <button class="smallBtn langBtn" data-lang="ja">日本語</button>
+        <button class="smallBtn langBtn" data-lang="en">English</button>
+        <button class="smallBtn langBtn" data-lang="ko">한국어</button>
+        <button class="smallBtn langBtn" data-lang="zh">中文</button>
+      </div>
+</div>
+<div>      <h3>スティック感度</h3>
       <div class="volRow">
         <label for="stickSensitivityRange">感度</label>
         <input type="range" id="stickSensitivityRange" min="60" max="220" step="10" value="130">
         <span class="volVal" id="stickSensitivityVal">130%</span>
       </div>
-      <h3>カメラ</h3>
+</div>
+<div>      <h3>カメラ</h3>
       <div class="volRow">
         <label for="camFollowRange">視点の寄せ</label>
         <input type="range" id="camFollowRange" min="0" max="150" step="10" value="100">
         <span class="volVal" id="camFollowVal">100%</span>
       </div>
-      <div id="dopaModeNote">自キャラの立ち位置へ視点を寄せて、スマホの指やボタンと重なりにくくする。0%で従来の固定視点。</div>
-      <h3>演出</h3>
+      <div class="settingsHint">自キャラの立ち位置へ視点を寄せて、スマホの指やボタンと重なりにくくする。0%で従来の固定視点。</div>
+</div>
+<div>      <h3>演出</h3>
       <div class="btnRow">
         <button class="smallBtn" id="dopaModeToggle" aria-label="ドパモード切り替え">ドパモード：オフ（目に優しい）</button>
       </div>
-      <div id="dopaModeNote">通常はフラッシュ・揺れ・集中線を弱め。オンで今までの強い演出に戻る。</div>
+      <div id="dopaModeNote" class="settingsHint">通常はフラッシュ・揺れ・集中線を弱め。オンで今までの強い演出に戻る。</div>
       <div class="btnRow">
         <button class="smallBtn" id="muteToggle">ミュート：オフ</button>
         <button class="smallBtn" id="soundToggle">効果音：オン</button>
@@ -1833,7 +1884,8 @@ body.portraitRotated #bpNote{padding:5px 12px 7px;font-size:10px}
           <option value="100">100ms</option>
         </select>
       </div>
-      <h3>BGM・マップ</h3>
+</div>
+<div>      <h3>BGM・マップ</h3>
       <div class="btnRow" id="titleSettingsRow">
         <button class="smallBtn" id="resetLearnBtn">学習リセット</button>
         <button class="smallBtn" id="jumpBtnToggle">ジャンプボタン：表示</button>
@@ -1853,17 +1905,18 @@ body.portraitRotated #bpNote{padding:5px 12px 7px;font-size:10px}
         <div id="bgmCredit"></div>
         <div id="bgmStatus" style="margin-top:2px;font-size:10px;color:#ffe9a8;font-weight:bold"></div>
       </div>
-      <h3>画面</h3>
+</div>
+<div>      <h3>画面</h3>
       <div class="btnRow" id="settingsDisplayRow">
         <button class="smallBtn" id="settingsFullscreenBtn" aria-label="全画面表示の切り替え">全画面</button>
       </div>
-      <h3>規約</h3>
+</div>
+<div>      <h3>規約</h3>
       <div class="btnRow" id="settingsTermsRow">
         <a class="smallBtn" href="terms.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">利用規約</a>
         <a class="smallBtn" href="privacy.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">プライバシーポリシー</a>
       </div>
-      <div class="btnRow" style="margin-top:12px">
-        <button class="smallBtn" id="settingsCloseBtn" style="font-size:13px;padding:7px 26px">閉じる</button>
+</div>
       </div>
     </div>
     <div id="lockerPanel" class="hidden" data-screen="locker">
