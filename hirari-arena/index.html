@@ -1603,6 +1603,36 @@ body.portraitRotated #bpNote{padding:5px 12px 7px;font-size:10px}
 #lockerRight #lockerFootRow .smallBtn{width:auto}
 
 
+/* Compact landscape screens are limited by height, including the rotated phone view. */
+#lockerRight .shopCard b,#lockerRight .shopCard .price,#lockerRight .shopCard .owned{font-size:clamp(14px,1.9cqw,20px);white-space:normal}
+#lockerRight .shopCard{font-size:clamp(14px,1.85cqw,19px)}
+#lockerRight .shopCard span,#lockerRight .shopCard small{font-size:clamp(12px,1.65cqw,16px)}
+#lockerRight #shopPickupInfo span{font-size:clamp(13px,1.8cqw,17px)}
+#lockerRight .shopTabBtn{font-size:clamp(13px,1.65cqw,17px);min-height:35px}
+#settingsPanel .volRow{font-weight:600}
+@media(max-height:510px){
+  #lockerPanel[data-screen="shop"] #lockerRight #shopLineup{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #lockerRight .lockerHeadSub{display:none}
+  #lockerRight #shopPickupCanvas{height:55px}
+  #lockerRight .shopCard{display:grid;grid-template-columns:minmax(55px,34%) minmax(0,1fr);grid-template-rows:auto auto;align-items:center;padding:7px}
+  #lockerRight .shopCard canvas{grid-column:1;grid-row:1/3;height:52px}
+  #lockerRight .shopCard canvas ~ *{grid-column:2}
+  #lockerRight .shopCard b,#lockerRight .shopCard span{font-size:14px!important}
+  #settingsPanel #settingsBody{grid-template-columns:minmax(0,1fr)}
+  #settingsBody .settingsAudio{grid-row:auto}
+  #settingsPanel #settingsBody>div{padding:9px 11px}
+  #settingsPanel .volRow{font-size:14px;grid-template-columns:minmax(100px,1.25fr) minmax(44px,2fr) 49px;min-height:39px}
+  #settingsPanel .smallBtn,#settingsPanel select{font-size:13px;min-height:34px}
+}
+body.portraitRotated #lockerPanel[data-screen="shop"] #lockerRight #shopLineup{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.portraitRotated #lockerRight .lockerHeadSub{display:none}
+body.portraitRotated #lockerRight .shopCard{display:grid;grid-template-columns:minmax(55px,34%) minmax(0,1fr);grid-template-rows:auto auto;align-items:center;padding:7px;font-size:14px}
+body.portraitRotated #lockerRight .shopCard canvas{grid-column:1;grid-row:1/3;height:52px}
+body.portraitRotated #lockerRight .shopCard canvas ~ *{grid-column:2;font-size:14px}
+body.portraitRotated #settingsPanel #settingsBody{grid-template-columns:minmax(0,1fr)}
+body.portraitRotated #settingsPanel .volRow{font-size:14px;min-height:39px}
+
+/* readable-shop-v2 */
 </style>
 </head>
 <body>
