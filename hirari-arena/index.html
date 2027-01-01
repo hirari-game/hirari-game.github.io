@@ -2077,7 +2077,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-slide-frames</span><span id="lobbyNewsText">定時対戦会は毎週土曜20:00〜21:00（クイックマッチ）</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-slide-fixed-grip</span><span id="lobbyNewsText">定時対戦会は毎週土曜20:00〜21:00（クイックマッチ）</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbySpectateBtn">観戦</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
@@ -2494,12 +2494,12 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2027.01.01-slide-frames"></script>
-<script src="anime-atlas-hq.js?v=v2027.01.01-slide-frames"></script>
-<script src="anime-idle-hq.js?v=v2027.01.01-slide-frames"></script>
+<script src="anime-atlas.js?v=v2027.01.01-slide-fixed-grip"></script>
+<script src="anime-atlas-hq.js?v=v2027.01.01-slide-fixed-grip"></script>
+<script src="anime-idle-hq.js?v=v2027.01.01-slide-fixed-grip"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.01-slide-frames';
+const BUILD_VERSION='v2027.01.01-slide-fixed-grip';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -4907,15 +4907,40 @@ img_champion:[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0016,0.0078],
 
 };
 // Slide images come from independent crouch, glide and recovery drawings.
+const SLIDE_TWEEN_IMAGE=new Image();
+SLIDE_TWEEN_IMAGE.src='slide-fixed-grip.webp?v=v2027.01.01-slide-fixed-grip';
+const SLIDE_TWEEN_FRAMES=[
+  {from:24,to:32,t:1/3},{from:24,to:32,t:2/3},
+  {from:32,to:27,t:1/3},{from:32,to:27,t:2/3},
+];
 function slideGripColumn(col){
   return col===32?24:col===34?27:col;
+}
+function slidePoseValue(values,col,fallback){
+  const mid=SLIDE_TWEEN_FRAMES[col-38];
+  if(!mid)return values[slideGripColumn(col)]||fallback;
+  const a=values[mid.from===32?33:mid.from]||fallback;
+  const b=values[mid.to===32?33:mid.to]||fallback;
+  return a.map((value,i)=>value+(b[i]-value)*mid.t);
+}
+const SLIDE_FIXED_GRIPS={"img_silver":[0.67985,0.55745],"img_magical":[0.6619,0.57645],"img_witch":[0.6796,0.6736],"img_idol":[0.68035,0.6934],"img_hero":[0.681,0.68625],"img_ruby":[0.67975,0.54225],"img_rei":[0.67955,0.645],"img_sora":[0.68,0.6249],"img_kon":[0.6798,0.61975],"img_xmas":[0.6792,0.716],"img_aurora":[0.67985,0.6832],"img_crown":[0.6812,0.70625],"img_newyear":[0.655,0.67],"img_jellyfish":[0.66785,0.59865],"img_standard":[0.72265,0.7201],"img_mint":[0.68025,0.72405],"img_sunset":[0.7845,0.7082],"img_grape":[0.68505,0.75195],"img_gold":[0.70075,0.7397],"img_shadow":[0.70995,0.74175],"img_ninja":[0.68,0.7042],"img_panda":[0.67975,0.6589],"img_champion":[0.68105,0.6975],"img_seifuku":[0.67955,0.69195],"img_mahou":[0.68055,0.6569],"img_hero_n":[0.68,0.71305],"img_maid":[0.6811,0.61435],"img_idol_n":[0.6798,0.65905],"img_witch_n":[0.6813,0.64615],"img_gakuran":[0.6592,0.657],"img_miko":[0.67965,0.70575]};
+const SLIDE_FRAME_ORDER=[32,38,39,33,40,41,34];
+function drawSlideTween(c,row,col,r,offsetX=0,offsetY=0){
+  const frame=SLIDE_FRAME_ORDER.indexOf(col);
+  if(frame<0||!SLIDE_TWEEN_IMAGE.naturalWidth)return false;
+  const size=256;
+  c.drawImage(SLIDE_TWEEN_IMAGE,frame*size,row*size,size,size,
+    r.x+offsetX,r.y+offsetY,r.size,r.size);
+  return true;
 }
 function animeHandPos(skin,rect,pose){
   const r=rect||ANIME_HITBOX_RECT;
   const d=skin&&ANIME_HAND_DATA[skin.img];
   if(!d)return {x:r.x+0.682*r.size,y:r.y+0.490*r.size};
   const col=pose&&typeof pose.col==='number'?pose.col:0;
-  const off=(ANIME_HAND_COL_OFFSET[skin.img]||[])[slideGripColumn(col)]||[0,0];
+  const locked=pose&&pose.state==='slide'&&SLIDE_TWEEN_IMAGE.naturalWidth&&SLIDE_FIXED_GRIPS[skin.img];
+  if(locked)return {x:r.x+locked[0]*r.size,y:r.y+locked[1]*r.size};
+  const off=slidePoseValue(ANIME_HAND_COL_OFFSET[skin.img]||[],col,[0,0]);
   return {x:r.x+(d.base[0]+off[0])*r.size,y:r.y+(d.base[1]+off[1])*r.size};
 }
 // 両腕で構える4体か(グリップを両手の中心に合わせるため武器を少し上げる)
@@ -5188,7 +5213,16 @@ function animeCol(p,isNew4,skinImg){
     // 21落下 22急落下 23-25しゃがみ 26-27着地 28-31ダッシュ 32-34スライド 35-37射撃
     if(p.ground&&p.state!=='slide'&&p.state!=='dash'&&p.shootAge>=0&&p.shootAge<0.28)
       return p.shootAge<0.07?35:p.shootAge<0.16?36:37;
-    if(p.state==='slide')return p.slideT>0.33?32:p.slideT>0.09?33:34;
+    if(p.state==='slide'){
+      if(!SLIDE_TWEEN_IMAGE.naturalWidth)return p.slideT>0.33?32:p.slideT>0.09?33:34;
+      if(p.slideT>.374)return 32;
+      if(p.slideT>.334)return 38;
+      if(p.slideT>.294)return 39;
+      if(p.slideT>.114)return 33;
+      if(p.slideT>.076)return 40;
+      if(p.slideT>.038)return 41;
+      return 34;
+    }
     if(p.state==='dash')return 28+Math.floor((p.now||0)*18)%4;
     if(p.state==='jump'||p.state==='backjump')
       return (p.takeoffAge>=0&&p.takeoffAge<0.10)?17:(p.vy<-360?18:19);
@@ -5338,7 +5372,7 @@ function clipAnimeHand(c,skin,rect,pose){
 function gripHandPoint(skin,rect,pose,front){
   const cols=ANIME_GRIP_HANDS[skin.img];if(!cols)return null;
   const col=(pose&&typeof pose.col==='number')?pose.col:0;
-  const d=cols[Math.max(0,Math.min(37,slideGripColumn(col)))];
+  const d=slidePoseValue(cols,col,[0,0,0,0]);
   const hand=animeHandPos(skin,rect,pose);
   const dx=front?d[0]:d[2]+0.018, dy=front?d[1]:d[3]+0.042;
   return {x:hand.x+dx*rect.size,y:hand.y+dy*rect.size+rect.size*0.004,tilt:front?-0.08:-0.55};
@@ -5506,7 +5540,9 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
   // （2027-01-01 本人指示）。腰(コマ内比率0.66)より下は重み0で脚・靴を
   // 地面に残し、0.52より上は重み1で頭・肩・腕を一体で動かす。
   // 武器・両手・顔は drawIllustHeldWeapon 側で同じ変換を受ける。
-  const drawFrame=(srcX,offX,offY)=>{
+  const drawFrame=(frame,offX,offY)=>{
+    if(drawSlideTween(c,row,frame,r,offX,offY))return;
+    const srcX=hq4?frame*srcFrame:idleHq?sx:(ANIME_ATLAS_COL[frame]??0)*ANIME_FRAME;
     const us=p.upperSync;
     if(!us||(!us.x&&!us.y&&!us.rot)){
       c.drawImage(srcImg,srcX,sy,srcFrame,srcFrame,r.x+offX,r.y+offY,r.size,r.size);
@@ -5526,21 +5562,20 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
   if(p.ghost>0.15&&!(mode==='spectate'&&streamMode)){
     for(let i=2;i>=1;i--){
       c.save();c.globalAlpha=0.15*p.ghost/i;
-      drawFrame(sx,p.ghostX*i,p.ghostY*i);
+      drawFrame(col,p.ghostX*i,p.ghostY*i);
       c.restore();
     }
   }
   // 状態が変わった直後は前のコマから薄く重ねて、絵が跳ばないようにする
   if(typeof p.colFrom==='number'&&p.colFrom!==col&&p.colBlend<1){
-    const fromX=hq4?p.colFrom*srcFrame:(ANIME_ATLAS_COL[p.colFrom]??0)*ANIME_FRAME;
     c.save();c.globalAlpha=1-p.colBlend;
-    drawFrame(fromX,0,0);
+    drawFrame(p.colFrom,0,0);
     c.restore();
     c.save();c.globalAlpha=p.colBlend;
-    drawFrame(sx,0,0);
+    drawFrame(col,0,0);
     c.restore();
   }else{
-    drawFrame(sx,0,0);
+    drawFrame(col,0,0);
   }
   c.restore();
   return true;
@@ -5766,7 +5801,7 @@ function drawAnimeFace(c,skin,pose,rect){
   const p=pose||idleAnimePose(performance.now()/1000);
   const col=(typeof p.col==='number')?p.col:animeCol(p,false,skin&&skin.img);
   const r=rect||ANIME_HITBOX_RECT;
-  const off=(ANIME_FACE_COL_OFFSET[skin.img]||[])[slideGripColumn(col)]||[0,0];
+  const off=slidePoseValue(ANIME_FACE_COL_OFFSET[skin.img]||[],col,[0,0]);
   const cx=r.x+(d.c[0]+off[0])*r.size,cy=r.y+(d.c[1]+off[1])*r.size;
   c.save();
   c.beginPath();c.ellipse(cx,cy,d.r[0]*r.size,d.r[1]*r.size,0,0,7);c.clip();
@@ -5777,7 +5812,7 @@ function drawAnimeFace(c,skin,pose,rect){
   const idleHq=col===0&&ANIME_IDLE_HQ_IMG.complete&&ANIME_IDLE_HQ_IMG.naturalWidth;
   const srcFrame=hq4||idleHq?416:ANIME_FRAME;
   const atlasCol=ANIME_ATLAS_COL[col]??0;
-  c.drawImage(hq4?ANIME_ATLAS_HQ4:idleHq?ANIME_IDLE_HQ_IMG:ANIME_ATLAS,hq4?col*srcFrame:idleHq?(row%8)*416:atlasCol*ANIME_FRAME,hq4?hq4Row*ANIME_HQ4_FRAME:idleHq?Math.floor(row/8)*416:row*ANIME_FRAME,srcFrame,srcFrame,r.x,r.y,r.size,r.size);
+  if(!drawSlideTween(c,row,col,r))c.drawImage(hq4?ANIME_ATLAS_HQ4:idleHq?ANIME_IDLE_HQ_IMG:ANIME_ATLAS,hq4?col*srcFrame:idleHq?(row%8)*416:atlasCol*ANIME_FRAME,hq4?hq4Row*ANIME_HQ4_FRAME:idleHq?Math.floor(row/8)*416:row*ANIME_FRAME,srcFrame,srcFrame,r.x,r.y,r.size,r.size);
   c.restore();
 }
 // 武器ローカル座標でのグリップ中心（drawWeaponShape の原点基準）。
@@ -5889,7 +5924,9 @@ function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   drawIllustHeldWeaponInner(c,charSkin,weaponSkin,p,r,scaleMul);
 }
 function drawIllustHeldWeaponInner(c,charSkin,weaponSkin,pose,rect,scaleMul){
-  const p=pose||idleAnimePose(performance.now()/1000);
+  const p=pose&&pose.state==='slide'&&SLIDE_TWEEN_IMAGE.naturalWidth
+    ? {...pose,wx:0,wy:0,wrot:0}
+    : pose||idleAnimePose(performance.now()/1000);
   const r=rect||ANIME_HITBOX_RECT;
   const hd=readyHdArt(charSkin);
   if(hd){
@@ -17154,13 +17191,16 @@ function drawFighter(f){
       bob:pose.bob*ANIME_DRAW_SCALE+(f.ground&&!sliding?5:0),kickX:pose.kickX*ANIME_DRAW_SCALE,
       hairLag:pose.hairLag*ANIME_DRAW_SCALE,airTrail:pose.airTrail*ANIME_DRAW_SCALE,
       ghostX:pose.ghostX*ANIME_DRAW_SCALE,ghostY:pose.ghostY*ANIME_DRAW_SCALE};
+    if(charPose.state==='slide'&&SLIDE_TWEEN_IMAGE.naturalWidth){
+      charPose.lean=0;charPose.sx=1;charPose.sy=1;charPose.kickX=0;charPose.bob=0;
+    }
     ctx.save();applyAnimePose(ctx,charPose);
     if(!drawAnimeIllust(ctx,charSkin,f.anim,charPose,null,'body')){
       ctx.fillStyle=bodyColor;ctx.beginPath();ctx.ellipse(0,0,14,21,0,0,7);ctx.fill();
     }
     // イラストの銃は消してあるので、武器スキンの銃を手に持たせて表示する
     const hand=animeHandPos(charSkin,null,pose);
-    ctx.save();ctx.translate(hand.x,hand.y);ctx.scale(1/pose.sx,1/pose.sy);ctx.translate(-hand.x,-hand.y);
+    ctx.save();ctx.translate(hand.x,hand.y);ctx.scale(1/charPose.sx,1/charPose.sy);ctx.translate(-hand.x,-hand.y);
     drawIllustHeldWeapon(ctx,charSkin,skinItem('weapon',f.skinWeapon),pose,null,74/60);
     ctx.restore();
     ctx.restore();
