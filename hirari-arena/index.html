@@ -2104,7 +2104,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-landscapes</span><span id="lobbyNewsText">定時対戦会は毎週土曜20:00〜21:00（クイックマッチ）</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-fighter110</span><span id="lobbyNewsText">定時対戦会は毎週土曜20:00〜21:00（クイックマッチ）</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbySpectateBtn">観戦</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
@@ -17804,7 +17804,10 @@ function drawFighter(f){
     ctx.restore();ctx.globalAlpha=1;
   }
   ctx.save();ctx.translate(cx,cy);
-  if(mode==='spectate'&&streamMode){ ctx.translate(0,-5);ctx.scale(1.20,1.20); } // 配信用だけ大きく（判定不変）
+  if(!(mode==='spectate'&&streamMode)){
+    // Scale the entire fighter and weapon around the feet, in render space only.
+    ctx.translate(0,f.h/2);ctx.scale(1.10,1.10);ctx.translate(0,-f.h/2);
+  }else{ ctx.translate(0,-5);ctx.scale(1.20,1.20); } // 配信用だけ大きく（判定不変）
   if(f.skinAura&&f.skinAura!=='none'){ ctx.save();ctx.scale(0.82,0.82);drawAura(ctx,f.skinAura,timeMs/1000);ctx.restore(); } // 大会オーラ（体の後ろ）
   const sliding=f.slideT>0;
   // 後ろジャンプ判定（見た目だけ。向いている方向と逆へ空中移動中）
@@ -17976,7 +17979,7 @@ function drawFighter(f){
     ctx.lineTo(arm.x2,arm.y2);ctx.stroke();ctx.globalAlpha=1;
   }
   const sig=f===p1?duelGold:duelBlue;
-  ctx.save();ctx.translate(cx,f.y-(charSkin.img?25:20));
+  ctx.save();ctx.translate(cx,f.y-(charSkin.img?25:20)-(mode==='spectate'&&streamMode?0:6));
   ctx.fillStyle='rgba(24,26,32,.86)';ctx.fillRect(-24,-6,48,12);
   for(let i=0;i<2;i++){
     ctx.fillStyle=i<f.dashStock?sig:'#505968';
