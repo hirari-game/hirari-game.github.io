@@ -1197,7 +1197,7 @@ body.portraitRotated #lobbyPanel #lobbyModes .lobbyModeBtn:not(#lobbyCpuBtn){fon
 #lobbyCpuOptions summary{position:relative;list-style:none;cursor:pointer;min-height:clamp(30px,5cqw,72px);box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:clamp(4px,.7cqw,10px) clamp(8px,1.1cqw,16px) clamp(4px,.7cqw,10px) clamp(34px,4.6cqw,66px);font-size:clamp(12px,1.9cqw,26px);font-weight:800;color:#f0eade;line-height:1.15;}
 #lobbyCpuOptions summary::-webkit-details-marker{display:none;}
 #lobbyCpuOptions summary::before{content:"";position:absolute;left:clamp(8px,1.3cqw,20px);top:50%;width:clamp(16px,2.4cqw,34px);height:clamp(16px,2.4cqw,34px);transform:translateY(-50%);background-repeat:no-repeat;background-position:center;background-size:contain;}
-#lobbyCpuOptions summary::after{content:"練習・AIと対戦";font-size:clamp(8px,1.15cqw,15px);font-weight:500;color:#b8b5af;margin-top:2px;}
+#lobbyCpuOptions summary::after{content:"Lv1〜5に挑戦";font-size:clamp(8px,1.15cqw,15px);font-weight:500;color:#b8b5af;margin-top:2px;}
 #lobbyCpuControls{padding:2px 8px 8px;}
 #lobbyPracticeBtn{grid-column:1/3;order:5;}
 #lobbySpectateBtn{grid-column:3/5;order:6;}
@@ -1895,10 +1895,6 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
 #recordCurrentRecord{color:#b8b5af;margin-top:2px}
 .rankTierList{display:grid;grid-template-columns:1fr auto;gap:7px 18px;font-size:clamp(12px,1.45cqw,17px)}
 .rankTierList span{font-weight:800;letter-spacing:.06em}.rankTierList b{color:#b8b5af;font-weight:600}
-.recordRoadmap{grid-column:1/-1}.recordRoadmap ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:0}
-.recordRoadmap li{background:#26292c;border:1px solid #43484b;border-left:3px solid #8c443c;border-radius:6px;padding:11px}
-.recordRoadmap li b{display:block;margin-bottom:6px}.recordRoadmap li span{color:#d8d2c7;line-height:1.5;font-size:clamp(11px,1.25cqw,14px)}
-.recordNoPay{margin:12px 0 0;color:#e2a091!important;font-weight:800}
 #lockerPanel .lockerTab,#lockerRight .shopTabBtn{font-size:clamp(11px,1.35cqw,15px)!important;min-height:34px;padding:6px 10px!important;white-space:nowrap}
 #lockerPanel .lockerTab.active,#lockerRight .shopTabBtn.active{background:#8c443c!important;border-color:#b35a4e!important;color:#fff0e3!important;box-shadow:none!important}
 #lockerPanel .skinCard,#lockerRight .shopCard{position:relative;background:#232628!important;border:1px solid #43484b!important;color:#f0eade!important;border-radius:6px!important;box-shadow:none!important}
@@ -1916,6 +1912,15 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
 #lockerActionBtn,#shopActionBtn{background:#8c443c!important;border:1px solid #b35a4e!important;color:#fff0e3!important;border-radius:6px!important;box-shadow:none!important}
 #lockerActionBtn:disabled,#shopActionBtn:disabled{background:#26292c!important;border-color:#43484b!important;color:#9a9a94!important}
 #endPanel{align-items:center;gap:8px!important;width:min(720px,96%)!important}
+#endSummary{flex:0 0 100%;order:-3;background:rgba(23,25,27,.92);border:1px solid #565d60;border-radius:7px;padding:8px 14px;text-align:center;color:#f0eade}
+#endSummary:empty{display:none}
+#endSummary b{display:block;font-size:clamp(17px,2.4cqw,24px);letter-spacing:.04em}
+#endSummary span{display:block;font-size:clamp(11px,1.5cqw,15px);color:#cfc9bd;margin-top:2px;line-height:1.45}
+#endPanel:has(#endSummary:not(:empty)){top:63%}
+#endPanel:has(#endSummary:not(:empty)) #rematchBtn{min-height:50px;font-size:clamp(20px,2.6cqw,26px)!important}
+.recordStats .rankTierList{grid-template-columns:8.5em 1fr}.recordStats .rankTierList span{white-space:nowrap}.recordStats .rankTierList b{text-align:right}
+.recordTiers{grid-column:1/-1}.recordTiers .rankTierList{grid-template-columns:1fr auto 1fr auto}
+#firstPracticeCpuBtn{position:absolute;z-index:12;left:50%;bottom:12%;transform:translateX(-50%);padding:14px 34px;font-size:19px;font-weight:900;color:#fff0e3;background:#8c443c;border:2px solid #c96a5e;border-radius:999px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #rematchStatus:empty{display:none}#rematchStatus{flex:0 0 100%;order:-2;text-align:center;color:#f0eade;font-size:clamp(13px,1.7cqw,18px);font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.8);min-height:1.3em}
 #endPanel #rematchBtn{order:-1;flex:1 1 100%;min-height:clamp(58px,8cqw,76px);font-size:clamp(23px,3.2cqw,32px)!important;background:#8c443c!important;border:1px solid #c96a5e!important;color:#fff0e3!important;border-radius:7px!important}
 #endPanel button:not(#rematchBtn){min-height:42px;font-size:15px!important;background:#26292c!important;border:1px solid #43484b!important;color:#f0eade!important;border-radius:6px!important}
@@ -1927,7 +1932,7 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
  #lobbyPanel #lobbyModes #lobbyChallengeBtn{padding-left:38px!important}
  #lobbyNewsText{display:block!important;max-width:30vw}
  #lobbyLangBtn{display:none!important}
- .recordGrid{grid-template-columns:1fr 1fr}.recordRoadmap ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .recordGrid{grid-template-columns:1fr 1fr}
  #recordPanel{inset:2% 3%;padding:8px 10px}.recordHead{padding-bottom:6px;margin-bottom:8px}.recordHead h2{font-size:22px}.recordGrid{gap:8px}.recordCard{padding:8px 10px}.recordCard p{font-size:11px;line-height:1.4}#recordCurrentRank{font-size:26px}
  #endPanel #rematchBtn{min-height:54px;font-size:23px!important}
 }
@@ -1935,6 +1940,17 @@ body.portraitRotated #lobbyPanel #lobbyModes #lobbyRankedBtn{min-height:36px!imp
 body.portraitRotated #lobbyPanel #lobbyModes #lobbyChallengeBtn{padding-left:38px!important}
 body.portraitRotated #lobbyNewsText{display:block!important;max-width:30vw}
 body.portraitRotated #lobbyLangBtn{display:none!important}
+
+/* 終了画面: 試合結果に応じて主ボタンを切り替える（勝ち=次のLv / 惜敗=もう一度 / 大敗=同じLv再戦＋Lv下げ） */
+#endPanel button.endPrimary,#endPanel #nextLevelBtn.endPrimary,#endPanel #rematchBtn.endPrimary{order:-1!important;flex:1 1 100%!important;min-height:clamp(58px,8cqw,76px)!important;font-size:clamp(23px,3.2cqw,32px)!important;font-weight:900;background:#8c443c!important;border:1px solid #c96a5e!important;color:#fff0e3!important;border-radius:7px!important}
+#endPanel button.endProminent,#endPanel #lowerLevelBtn.endProminent,#endPanel #endPracticeBtn.endProminent{order:0!important;flex:1 1 44%!important;min-height:54px!important;font-size:clamp(17px,2.2cqw,21px)!important;font-weight:900;background:#963f37!important;border:1px solid #b35a4e!important;color:#fff0e3!important;border-radius:7px!important}
+#endPanel #rematchBtn:not(.endPrimary):not(.endProminent){order:0!important;flex:1 1 auto!important;min-height:42px!important;font-size:15px!important;font-weight:700;background:#26292c!important;border:1px solid #43484b!important;color:#f0eade!important}
+#endPanel:has(#endSummary:not(:empty)) button.endPrimary{min-height:54px!important;font-size:clamp(21px,2.8cqw,28px)!important}
+@media(max-height:450px){
+ #endPanel button.endPrimary{min-height:52px!important;font-size:22px!important}
+ #endPanel button.endProminent{min-height:46px!important;font-size:16px!important}
+ #endPanel #rematchBtn:not(.endPrimary):not(.endProminent){min-height:40px!important}
+}
 
 </style>
 </head>
@@ -1989,13 +2005,13 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
       <div id="lobbyMain">
         <div id="lobbyModes">
           <h3>対戦モード</h3>
-          <button class="lobbyModeBtn" id="lobbyQuickBtn">クイックマッチ<small id="weeklyEventQuick">オンラインで今すぐ対戦／定時対戦会 毎週土曜20:00〜21:00</small></button>
-          <button class="lobbyModeBtn" id="lobbyRankedBtn">ランクマッチ<small>ログイン必須・実力を競い、ランクを上げる</small></button>
-          <button class="lobbyModeBtn" id="lobbyRoomBtn">友達と対戦<small>プライベートルーム・招待リンク</small></button>
+          <button class="lobbyModeBtn" id="lobbyQuickBtn">クイックマッチ<small id="weeklyEventQuick">オンラインで今すぐ対戦</small></button>
+          <button class="lobbyModeBtn" id="lobbyRankedBtn">ランクマッチ<small>ログイン必須・ランクを上げる</small></button>
+          <button class="lobbyModeBtn" id="lobbyRoomBtn">友達と対戦<small>招待リンクで対戦</small></button>
           <details id="lobbyCpuOptions">
             <summary>CPU戦</summary>
             <div id="lobbyCpuControls">
-          <button class="lobbyModeBtn" id="lobbyCpuBtn">CPU戦<small>1発で死ぬ。避けて当てる</small></button>
+          <button class="lobbyModeBtn" id="lobbyCpuBtn">CPU戦<small>Lv1〜5に挑戦</small></button>
           <div id="lobbyDiffRow">
             <button class="smallBtn diffBtn" data-diff="lv1"><b>Lv1</b>はじめのCPU</button>
             <button class="smallBtn diffBtn" data-diff="lv2"><b>Lv2</b>ふつうのCPU</button>
@@ -2015,9 +2031,9 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
       <div id="trainStatus"></div>
             </div>
           </details>
-          <button class="lobbyModeBtn" id="lobbyPracticeBtn">訓練場<small>基本操作を練習</small></button>
-          <button class="lobbyModeBtn" id="lobbyChallengeBtn">チャレンジ<small>回避練習 HOPから開始</small></button>
-          <button class="lobbyModeBtn lobbyIconBtn" id="lobbyRecordBtn">戦績<small>ランク・収益化の道筋</small></button>
+          <button class="lobbyModeBtn" id="lobbyPracticeBtn">訓練場<small>自由に操作を練習</small></button>
+          <button class="lobbyModeBtn" id="lobbyChallengeBtn">チャレンジ<small>クリアでクラゲ少女一式を獲得</small></button>
+          <button class="lobbyModeBtn lobbyIconBtn" id="lobbyRecordBtn">戦績<small>対戦成績</small></button>
           <button class="lobbyModeBtn lobbyIconBtn" id="lobbyLockerBtn">ロッカー<small>スキン変更</small></button>
           <button class="lobbyModeBtn lobbyIconBtn" id="lobbySetPackBtn">ショップ<small>一式パック</small></button>
           <button class="lobbyModeBtn lobbyIconBtn" id="lobbySettingsBtn">設定<small>音量・言語</small></button>
@@ -2061,7 +2077,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-rank-jellyfish</span><span id="lobbyNewsText">更新：定時対戦会・再戦・最終撃破リプレイ・試着を追加／定時対戦会は毎週土曜20:00〜21:00（クイックマッチ）</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-run-sync</span><span id="lobbyNewsText">定時対戦会は毎週土曜20:00〜21:00（クイックマッチ）</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbySpectateBtn">観戦</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
@@ -2070,18 +2086,30 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
       </div>
     </div>
 
-    <div id="recordPanel" class="hidden" role="dialog" aria-label="戦績と収益化の道筋">
-      <div class="recordHead"><div><h2>戦績</h2><p>ランクと、今後の運営・収益化の道筋</p></div><button class="smallBtn" id="recordCloseBtn">閉じる</button></div>
+    <div id="recordPanel" class="hidden" role="dialog" aria-label="戦績">
+      <div class="recordHead"><div><h2>戦績</h2><p>ランクと対戦成績</p></div><button class="smallBtn" id="recordCloseBtn">閉じる</button></div>
       <div class="recordGrid">
         <section class="recordCard recordCurrent">
           <h3>現在のランク</h3>
           <div id="recordCurrentRank">BRONZE 1000</div>
-          <div id="recordCurrentRecord">0勝 0敗</div>
+          <div id="recordCurrentRecord">ランク戦 0勝 0敗</div>
           <p>Elo方式（K=32）。勝敗と相手レートで増減します。</p>
           <p>マッチング範囲：開始 ±100 → 10秒 ±200 → 20秒 ±350 → 30秒以降はさらに拡大。</p>
-          <p>ランク報酬は称号・バッジ・見た目など、性能に影響しないものだけに限定します。</p>
         </section>
-        <section class="recordCard">
+        <section class="recordCard recordStats">
+          <h3>対戦成績</h3>
+          <div class="rankTierList">
+            <span>勝率</span><b id="recordWinRate">—</b>
+            <span>勝敗数</span><b id="recordWinLoss">0勝 0敗</b>
+            <span>最高レート</span><b id="recordPeakRating">1000</b>
+            <span>最高連勝</span><b id="recordBestStreak">0連勝</b>
+            <span>ギリギリ回避</span><b id="recordGraze">0回</b>
+            <span>CPU最高撃破</span><b id="recordCpuBest">未撃破</b>
+            <span>チャレンジ</span><b id="recordChallenge">HOP 未クリア／BREAK 未クリア／HIRARI 未クリア</b>
+          </div>
+          <p>勝敗数・連勝はCPU戦とオンライン対戦の合計です。チャレンジを3面クリアするとクラゲ少女一式がそろいます。</p>
+        </section>
+        <section class="recordCard recordTiers">
           <h3>ランク帯</h3>
           <div class="rankTierList">
             <span>BRONZE</span><b>〜1099</b><span>SILVER</span><b>1100〜1299</b>
@@ -2089,16 +2117,6 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
             <span>DIAMOND</span><b>1700〜1899</b><span>MASTER</span><b>1900〜2099</b>
             <span>HIRARI</span><b>2100〜</b>
           </div>
-        </section>
-        <section class="recordCard recordRoadmap">
-          <h3>収益化の道筋</h3>
-          <ol>
-            <li><b>Phase 1（0〜100人）</b><span>無料体験と品質改善。まず遊べること、つながること、再戦したくなることを磨く。</span></li>
-            <li><b>Phase 2（100〜500人）</b><span>継続率を確認。定時対戦会と再戦導線で、戻ってくる理由を作る。</span></li>
-            <li><b>Phase 3（500〜1000人）</b><span>運営費を整理。サーバー費と更新頻度を見て、無理のない運営にする。</span></li>
-            <li><b>Phase 4（継続利用が安定）</b><span>正式版と外見商品を検討。性能は売らない。</span></li>
-          </ol>
-          <p class="recordNoPay">採用しないもの：性能課金／ランダム抽選／広告復活</p>
         </section>
       </div>
     </div>
@@ -2420,6 +2438,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
     <button id="stopBtn" class="hidden">ロビーへ</button>
     <div id="replayOverlay" class="hidden"><span>最終撃破リプレイ</span><button id="replaySkipBtn" type="button">スキップ</button></div>
     <div id="endPanel" class="hidden">
+      <div id="endSummary" aria-live="polite"></div>
       <div id="rematchStatus" aria-live="polite"></div>
       <div id="endXp" style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;font-size:15px;font-weight:bold;color:#ffe9a8;text-shadow:0 2px 8px rgba(0,0,0,.8)"></div>
       <div id="rankResult" class="hidden" style="position:absolute;left:50%;top:-54px;transform:translateX(-50%);white-space:nowrap;font-size:18px;font-weight:bold;color:#ffe259;text-shadow:0 2px 8px rgba(0,0,0,.8)"></div>
@@ -2427,11 +2446,13 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
       <button id="lowerLevelBtn" class="hidden">Lvを下げて再戦</button>
       <button id="rematchBtn">再戦</button>
       <button id="endPracticeBtn" class="hidden">訓練場で練習</button>
+      <button id="endFriendBtn" class="hidden">友達と対戦</button>
       <button id="rewardedBtn" class="hidden" style="display:none">広告を見て +100コイン</button>
       <button id="backTitleBtn">ロビーへ戻る</button>
       <button id="endPreregBtn" class="hidden" style="color:#08122e;background:linear-gradient(180deg,#8dffb0,#3ddc84);border:none">事前登録で特典</button>
       <div id="rewardedStatus"></div>
     </div>
+    <button id="firstPracticeCpuBtn" class="hidden">CPU戦へ挑む</button>
     <div id="practiceCenterControls" class="hidden">
       <button id="practiceTurretBtn" class="hidden">練習装置：オン</button>
       <button id="practiceDelayBtn" class="hidden">人工遅延：0ms</button>
@@ -2473,12 +2494,12 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2027.01.01-rank-jellyfish"></script>
-<script src="anime-atlas-hq.js?v=v2027.01.01-rank-jellyfish"></script>
-<script src="anime-idle-hq.js?v=v2027.01.01-rank-jellyfish"></script>
+<script src="anime-atlas.js?v=v2027.01.01-run-sync"></script>
+<script src="anime-atlas-hq.js?v=v2027.01.01-run-sync"></script>
+<script src="anime-idle-hq.js?v=v2027.01.01-run-sync"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.01-rank-jellyfish';
+const BUILD_VERSION='v2027.01.01-run-sync';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -3638,6 +3659,24 @@ const I18N={
 'ランクマッチ':['Ranked Match','랭크 매치','排位赛'],'すぐ相手を探す・レート戦':['Find an opponent now · Rated','바로 상대 찾기·레이팅전','立即寻找对手·积分赛'],
 'プライベート':['Private','프라이빗','私人房间'],'すぐ部屋作成／コード参加':['Create room / Join by code','바로 방 만들기 / 코드 참가','立即建房／用代码加入'],
 '訓練場':['Training','훈련장','训练场'],'キャラコン練習':['Practice movement','캐릭터 조작 연습','练习走位操作'],
+'オンラインで今すぐ対戦':['Play online now','온라인으로 바로 대전','立即在线对战'],
+'ログイン必須・ランクを上げる':['Login required · Raise your rank','로그인 필수 · 랭크 올리기','需要登录·提升段位'],
+'招待リンクで対戦':['Play via invite link','초대 링크로 대전','用邀请链接对战'],
+'Lv1〜5に挑戦':['Challenge Lv1-5','Lv1~5에 도전','挑战 Lv1~5'],
+'自由に操作を練習':['Practice movement freely','자유롭게 조작 연습','自由练习操作'],
+'チャレンジ':['Challenge','챌린지','挑战'],
+'クリアでクラゲ少女一式を獲得':['Clear to earn the Jellyfish Girl set','클리어하면 해파리 소녀 풀세트 획득','通关获得水母少女整套'],
+'戦績':['Record','전적','战绩'],'ランク・対戦成績':['Rank & match record','랭크·대전 성적','段位与对战成绩'],
+'ランクと対戦成績':['Rank and match record','랭크와 대전 성적','段位与对战成绩'],
+'現在のランク':['Current Rank','현재 랭크','当前段位'],'ランク帯':['Rank Tiers','랭크 구간','段位区间'],
+'対戦成績':['Match Record','대전 성적','对战成绩'],'勝率':['Win Rate','승률','胜率'],
+'勝敗数':['Wins / Losses','승패','胜负'],'最高レート':['Peak Rating','최고 레이팅','最高积分'],
+'最高連勝':['Best Win Streak','최고 연승','最高连胜'],'ギリギリ回避':['Close Dodges','아슬아슬 회피','惊险躲避'],
+'CPU最高撃破':['Best CPU Beaten','최고 CPU 격파','最高击败CPU'],
+'友達と対戦':['Play with a Friend','친구와 대전','和朋友对战'],
+'もう一度挑む':['Try Again','다시 도전','再挑战一次'],
+'CPU戦へ挑む':['Challenge the CPU','CPU전 도전','挑战CPU'],
+'初回練習':['First Practice','첫 연습','首次练习'],
 'チュートリアル':['Tutorial','튜토리얼','教程'],'ルールとカウンターだけ':['Just the rules & counter','규칙과 카운터만','只讲规则和反击'],
 '弾1発で即死。5本先取':['One bullet = instant KO. First to 5.','총알 한 발이면 즉사. 먼저 5점.','一发子弹即死。先得5分。'],
 '的を撃ってみよう':['Shoot the dummy','표적을 쏴보세요','试着射击靶子'],
@@ -4885,7 +4924,7 @@ function idleAnimePose(t){
   return {t,state:'idle',bob:0,lean:Math.sin(t*1.4)*0.012,sx:1-br*0.005,sy:1+br*0.010,
     anchorY:24,kickX:0,runPhase:t*2.1,legSwing:0,hairLag:Math.sin(t*2.1-0.7)*0.7,
     airTrail:0,ghost:0,ghostX:0,ghostY:0,wx:Math.sin(t*2.1-0.9)*0.5,wy:Math.sin(t*2.1-0.5)*0.7,
-    wrot:Math.sin(t*1.7-0.6)*0.035,muzzle:0,recoil:0,legPhase:0,
+    wrot:Math.sin(t*1.7-0.6)*0.035,muzzle:0,recoil:0,legPhase:0,upperSync:null,
     footF:{x:0,y:0,rot:0},footB:{x:0,y:0,rot:0}};
 }
 // 描画フレームで状態の切り替わり（着地・跳躍・射撃）だけを拾う。物理には触らない。
@@ -4995,11 +5034,22 @@ function animePose(f){
     p.bob=-flight*(1.1+1.3*k)+3.4; // 走りコマは靴底が待機より約2px高い分を下げる
     p.sy=1-0.040*sink*k+0.014*flight*k;
     p.sx=1+0.032*sink*k;
-    p.lean=(0.03+0.06*k)+Math.sin(2*ph)*0.010;
+    p.lean=(0.03+0.06*k)+Math.sin(2*ph)*0.020;
     p.legSwing=Math.sin(ph)*(1.6+1.8*k);
     p.hairLag=-1.5*k+Math.sin(2*ph-1.1)*0.6*k;
-    p.wx=Math.sin(2*ph-0.8)*0.8*k;p.wy=-flight*0.9*k+sink*0.4*k;
-    p.wrot=Math.sin(2*ph-0.8)*0.05*k-0.02;
+    // 上半身の同期（2027-01-01 本人指示「全キャラに走るアニメーション
+    // 上半身が同期してないから同期させて」）。シート絵の頭・肩の動きは
+    // キャラごとに位相がばらばらで小さいため、脚の位相(ph)に固定した
+    // 上半身の動きを描画側で足す。支持期(ph=0,pi)に沈んで前へ倒れ、
+    // 滞空(ph=pi/2,3pi/2)に浮く。肩の前後振りは脚と逆位相（腕振り）。
+    // 武器・両手・顔にも同じ変換を掛けて一体で動かす（drawIllustHeldWeapon）。
+    const runK=0.35+0.65*k; // 低速でも同期が見える下限
+    p.upperSync={x:-Math.sin(ph)*1.7*runK,y:Math.cos(2*ph)*1.9*runK,
+      rot:Math.sin(ph)*0.038*runK+Math.sin(2*ph)*0.012*runK};
+    // 武器の独立した揺れは上半身と位相がずれるため、走り中は上半身の
+    // 変換に任せ、ここでは脚と同位相の小さな傾きだけ残す。
+    p.wx=0;p.wy=0;
+    p.wrot=Math.sin(ph)*0.018*k-0.02;
   }
   if(skinItem('char',f.skinChar)?.img){
     // シートのコマ自体に姿勢が描かれているため、潰れ・傾きの変形を二重にかけない
@@ -5058,6 +5108,7 @@ function animePose(f){
     if(vis.lastState!==undefined&&vis.lastState!==p.state){
       vis.colFrom=vis.lastCol;vis.colChangeAt=now;
       vis.poseFrom=vis.shownPose?{...vis.shownPose}:null;vis.poseChangeAt=now;
+      vis.upperFrom=vis.shownUpper?{...vis.shownUpper}:{x:0,y:0,rot:0};
     }
     vis.lastState=p.state;vis.lastCol=col;
     p.col=col;p.colFrom=(vis.colFrom===undefined?col:vis.colFrom);
@@ -5068,6 +5119,19 @@ function animePose(f){
         for(const key of ['bob','lean','sx','sy','anchorY','kickX','hairLag','airTrail','wx','wy','wrot'])
           if(typeof vis.poseFrom[key]==='number')p[key]=vis.poseFrom[key]+(p[key]-vis.poseFrom[key])*bk;
       }else vis.poseFrom=null;
+    }
+    { // 上半身同期の入り・抜けも状態遷移で補間して跳ばせない
+      const tgt=p.upperSync||{x:0,y:0,rot:0};
+      if(vis.upperFrom){
+        const bk=smooth01((now-vis.poseChangeAt)/0.12);
+        if(bk<1)p.upperSync={x:vis.upperFrom.x+(tgt.x-vis.upperFrom.x)*bk,
+          y:vis.upperFrom.y+(tgt.y-vis.upperFrom.y)*bk,
+          rot:vis.upperFrom.rot+(tgt.rot-vis.upperFrom.rot)*bk};
+        else vis.upperFrom=null;
+      }
+      if(p.state!=='run'&&(!p.upperSync||(Math.abs(p.upperSync.x)<0.01&&Math.abs(p.upperSync.y)<0.01&&Math.abs(p.upperSync.rot)<0.001)))
+        p.upperSync=null;
+      vis.shownUpper=p.upperSync?{...p.upperSync}:{x:0,y:0,rot:0};
     }
     vis.shownPose={bob:p.bob,lean:p.lean,sx:p.sx,sy:p.sy,anchorY:p.anchorY,kickX:p.kickX,
       hairLag:p.hairLag,airTrail:p.airTrail,wx:p.wx,wy:p.wy,wrot:p.wrot};
@@ -5103,7 +5167,7 @@ function animePose(f){
   }
   if(p.state==='idle'&&shootAge>=0.34&&(now-vis.landAt)>=0.22&&f.counterT<=0){
     // 状態遷移の補間でも待機姿勢が揺れないよう、最後に静止姿勢へ固定する
-    p.col=0;p.colFrom=0;p.colBlend=1;p.bob=0;p.lean=0;p.sx=1;p.sy=1;p.hairLag=0;p.wx=0;p.wy=0;p.wrot=0;
+    p.col=0;p.colFrom=0;p.colBlend=1;p.bob=0;p.lean=0;p.sx=1;p.sy=1;p.hairLag=0;p.wx=0;p.wy=0;p.wrot=0;p.upperSync=null;
   }
   return p;
 }
@@ -5388,6 +5452,9 @@ function hdSpriteBounds(asset,rect){
   const width=height*asset.image.naturalWidth/asset.image.naturalHeight;
   return {x:rect.x+rect.size*.5-width*.5,y:rect.y+rect.size*.16,width,height};
 }
+// 38コマ番号→16コマアトラスの列（待機0・走り1-8・ジャンプ9・落下10・
+// しゃがみ11・着地12・ダッシュ13・スライド14・射撃15）
+const ANIME_ATLAS_COL=[0,0,0,0,0,1,2,3,4,5,6,7,8,0,0,0,0,9,9,9,10,10,10,11,11,11,12,12,13,13,13,13,14,14,14,15,15,0];
 function drawAnimeIllust(c,skin,anim,pose,rect,layer){
   const hd=readyHdArt(skin);
   if(hd){
@@ -5407,7 +5474,7 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
   const idleHq=col===0&&ANIME_IDLE_HQ_IMG.complete&&ANIME_IDLE_HQ_IMG.naturalWidth;
   const srcImg=hq4?ANIME_ATLAS_HQ4:idleHq?ANIME_IDLE_HQ_IMG:ANIME_ATLAS;
   const srcFrame=hq4||idleHq?416:ANIME_FRAME;
-  const atlasCol=[0,0,0,0,0,1,2,3,4,5,6,7,8,0,0,0,0,9,9,9,10,10,10,11,11,11,12,12,13,13,13,13,14,14,14,15,15,0][col]??0;
+  const atlasCol=ANIME_ATLAS_COL[col]??0;
   const sx=hq4?col*srcFrame:idleHq?(row%8)*416:atlasCol*ANIME_FRAME,sy=hq4?hq4Row*ANIME_HQ4_FRAME:idleHq?Math.floor(row/8)*416:row*ANIME_FRAME;
   c.save();
   // 手前レイヤーは武器の揺れ・反動（wx,wy）に追従させ、グリップから離れないようにする。
@@ -5431,24 +5498,45 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
     drawContourHandPart(c,skin,r,p,true,tgt);
     c.restore();return true;
   }
+  // 本体描画。走り中は腰から上だけ横帯ワープで脚の位相に同期させる
+  // （2027-01-01 本人指示）。腰(コマ内比率0.66)より下は重み0で脚・靴を
+  // 地面に残し、0.52より上は重み1で頭・肩・腕を一体で動かす。
+  // 武器・両手・顔は drawIllustHeldWeapon 側で同じ変換を受ける。
+  const drawFrame=(srcX,offX,offY)=>{
+    const us=p.upperSync;
+    if(!us||(!us.x&&!us.y&&!us.rot)){
+      c.drawImage(srcImg,srcX,sy,srcFrame,srcFrame,r.x+offX,r.y+offY,r.size,r.size);
+      return;
+    }
+    const unit=r.size/74,waistY=r.y+r.size*0.66,STRIPS=28;
+    for(let i=0;i<STRIPS;i++){
+      const v0=i/STRIPS,v1=(i+1)/STRIPS,vm=(v0+v1)/2;
+      const w=vm<=0.52?1:vm>=0.74?0:smooth01((0.74-vm)/0.22);
+      const dy=r.y+v0*r.size+offY;
+      const dx=r.x+offX+(us.x*w+us.rot*(waistY-(r.y+vm*r.size))*w)*unit;
+      c.drawImage(srcImg,srcX,sy+v0*srcFrame,srcFrame,(v1-v0)*srcFrame+srcFrame/STRIPS*0.18,
+        dx,dy+us.y*w*unit,r.size,(v1-v0)*r.size+0.5);
+    }
+  };
   // ダッシュ残像（本体より先に、薄く後ろへ）。配信用は残像なし（2026-12-26 本人指示）
   if(p.ghost>0.15&&!(mode==='spectate'&&streamMode)){
     for(let i=2;i>=1;i--){
       c.save();c.globalAlpha=0.15*p.ghost/i;
-      c.drawImage(srcImg,sx,sy,srcFrame,srcFrame,r.x+p.ghostX*i,r.y+p.ghostY*i,r.size,r.size);
+      drawFrame(sx,p.ghostX*i,p.ghostY*i);
       c.restore();
     }
   }
   // 状態が変わった直後は前のコマから薄く重ねて、絵が跳ばないようにする
   if(typeof p.colFrom==='number'&&p.colFrom!==col&&p.colBlend<1){
+    const fromX=hq4?p.colFrom*srcFrame:(ANIME_ATLAS_COL[p.colFrom]??0)*ANIME_FRAME;
     c.save();c.globalAlpha=1-p.colBlend;
-    c.drawImage(srcImg,p.colFrom*srcFrame,sy,srcFrame,srcFrame,r.x,r.y,r.size,r.size);
+    drawFrame(fromX,0,0);
     c.restore();
     c.save();c.globalAlpha=p.colBlend;
-    c.drawImage(srcImg,sx,sy,srcFrame,srcFrame,r.x,r.y,r.size,r.size);
+    drawFrame(sx,0,0);
     c.restore();
   }else{
-    c.drawImage(srcImg,sx,sy,srcFrame,srcFrame,r.x,r.y,r.size,r.size);
+    drawFrame(sx,0,0);
   }
   c.restore();
   return true;
@@ -5684,7 +5772,7 @@ function drawAnimeFace(c,skin,pose,rect){
   const hq4=hq4Row!==undefined&&ANIME_ATLAS_HQ4.complete&&ANIME_ATLAS_HQ4.naturalWidth;
   const idleHq=col===0&&ANIME_IDLE_HQ_IMG.complete&&ANIME_IDLE_HQ_IMG.naturalWidth;
   const srcFrame=hq4||idleHq?416:ANIME_FRAME;
-  const atlasCol=[0,0,0,0,0,1,2,3,4,5,6,7,8,0,0,0,0,9,9,9,10,10,10,11,11,11,12,12,13,13,13,13,14,14,14,15,15,0][col]??0;
+  const atlasCol=ANIME_ATLAS_COL[col]??0;
   c.drawImage(hq4?ANIME_ATLAS_HQ4:idleHq?ANIME_IDLE_HQ_IMG:ANIME_ATLAS,hq4?col*srcFrame:idleHq?(row%8)*416:atlasCol*ANIME_FRAME,hq4?hq4Row*ANIME_HQ4_FRAME:idleHq?Math.floor(row/8)*416:row*ANIME_FRAME,srcFrame,srcFrame,r.x,r.y,r.size,r.size);
   c.restore();
 }
@@ -5780,6 +5868,23 @@ function unifiedGripLayout(charSkin,weaponSkin,pose,rect){
   return {rear,front,angle,scale,baseX,baseY};
 }
 function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
+  const p=pose||idleAnimePose(performance.now()/1000);
+  const r=rect||ANIME_HITBOX_RECT;
+  // 走りの上半身同期: 本体の腰から上と同じ変換を武器・両手・顔にも掛け、
+  // 肩・腕・グリップが一体で脚の位相に付いてくるようにする。
+  if(p.upperSync&&(p.upperSync.x||p.upperSync.y||p.upperSync.rot)){
+    const unit=r.size/74,waistX=r.x+r.size*0.5,waistY=r.y+r.size*0.66;
+    c.save();
+    c.translate(waistX+p.upperSync.x*unit,waistY+p.upperSync.y*unit);
+    c.rotate(p.upperSync.rot);
+    c.translate(-waistX,-waistY);
+    try{ drawIllustHeldWeaponInner(c,charSkin,weaponSkin,p,r,scaleMul); }
+    finally{ c.restore(); }
+    return;
+  }
+  drawIllustHeldWeaponInner(c,charSkin,weaponSkin,p,r,scaleMul);
+}
+function drawIllustHeldWeaponInner(c,charSkin,weaponSkin,pose,rect,scaleMul){
   const p=pose||idleAnimePose(performance.now()/1000);
   const r=rect||ANIME_HITBOX_RECT;
   const hd=readyHdArt(charSkin);
@@ -6072,7 +6177,7 @@ function accountToken(){ try{ return localStorage.getItem(ACCOUNT_TOKEN_KEY)||''
 function accountSetStatus(msg){ const el=document.getElementById('accountStatus');if(el)el.textContent=msg||''; }
 function accountCollectSave(){
   return {coins:settings.coins,ownedSkins:settings.ownedSkins,skins:settings.skins,tournamentAuraOn:tournamentAuraOn(),jellyfishAuraOn:jellyfishAuraOn(),
-    bpXp:settings.bpXp||0,playerXp:playerXpTotal(),bpClaimed:settings.bpClaimed,
+    bpXp:settings.bpXp||0,playerXp:playerXpTotal(),bpClaimed:settings.bpClaimed,playerStats:playerStats(),
     rating:loadRating()};
 }
 function accountApplySave(save){
@@ -6087,6 +6192,11 @@ function accountApplySave(save){
  if(typeof save.tournamentAuraOn==='boolean')settings.tournamentAuraOn=save.tournamentAuraOn;
   if(typeof save.jellyfishAuraOn==='boolean')settings.jellyfishAuraOn=save.jellyfishAuraOn;
   settings.bpXp=Math.max(settings.bpXp||0,save.bpXp||0);
+  if(save.playerStats&&typeof save.playerStats==='object'){
+    const st=playerStats();
+    for(const k of ['wins','losses','bestStreak','grazes','bestCpuLevel','peakRating'])
+      st[k]=Math.max(st[k],save.playerStats[k]|0);
+  }
   settings.playerXp=Math.max(playerXpTotal(),save.playerXp||0);
   if(save.bpClaimed){
     if(!settings.bpClaimed)settings.bpClaimed={free:[],premium:[]};
@@ -8960,6 +9070,78 @@ let camCX=WORLD_CX,camCY=193.5,camBaseTop=-178; // 視点中心（自キャラ�
 // 上限ラインが見える形は維持する。
 const CAMERA_BASE_TOP=-178,CAMERA_BASE_BOTTOM=565;
 let fightAge=0; // fight開始からの経過秒
+// 試合内容の記録（終了画面の経緯表示用）。得点の変化から組み立てるので
+// CPU戦・オンライン（ゲスト／サーバー権威）のどれでも同じに数えられる。
+let matchTrack={history:[],grazes:0,lastScores:[0,0],counted:false,cpuLevel:0,replayPlayed:false};
+function resetMatchTrack(cpuLv){
+  matchTrack={history:[],grazes:0,lastScores:[0,0],counted:false,cpuLevel:cpuLv||0,replayPlayed:false};
+}
+function localFighter(){ return (mode==='online'&&typeof online!=='undefined'&&online.role==='guest')?p2:p1; }
+function trackScoreChanges(){
+  if(mode!=='player'&&mode!=='online')return;
+  if(recordMode)return;
+  const scores=[p1.score,p2.score];
+  if(scores[0]<matchTrack.lastScores[0]||scores[1]<matchTrack.lastScores[1]){
+    // スコアが戻った＝新しい試合が始まっている
+    resetMatchTrack(mode==='player'?cpuLevel():0);
+  }
+  while(matchTrack.lastScores[0]<scores[0]||matchTrack.lastScores[1]<scores[1]){
+    if(matchTrack.lastScores[0]<scores[0])matchTrack.lastScores[0]++;
+    else matchTrack.lastScores[1]++;
+    const me=localFighter()===p1?matchTrack.lastScores[0]:matchTrack.lastScores[1];
+    const opp=localFighter()===p1?matchTrack.lastScores[1]:matchTrack.lastScores[0];
+    matchTrack.history.push([me,opp]);
+  }
+}
+function playerStats(){
+  if(!settings.playerStats||typeof settings.playerStats!=='object'){
+    settings.playerStats={wins:0,losses:0,winStreak:0,bestStreak:0,
+      grazes:(typeof learn!=='undefined'&&learn.evade)?(learn.evade.graze|0):0,
+      bestCpuLevel:0,peakRating:0};
+  }
+  const st=settings.playerStats;
+  for(const k of ['wins','losses','winStreak','bestStreak','grazes','bestCpuLevel','peakRating'])
+    st[k]=Math.max(0,st[k]|0);
+  return st;
+}
+function recordMatchStats(meWon){
+  if(matchTrack.counted)return;
+  matchTrack.counted=true;
+  const st=playerStats();
+  if(meWon){ st.wins++; st.winStreak++; st.bestStreak=Math.max(st.bestStreak,st.winStreak); }
+  else{ st.losses++; st.winStreak=0; }
+  if(meWon&&mode==='player'&&matchTrack.cpuLevel>0)
+    st.bestCpuLevel=Math.max(st.bestCpuLevel,matchTrack.cpuLevel);
+  const rating=(typeof loadRating==='function')?loadRating().rating:0;
+  if(rating>st.peakRating)st.peakRating=rating;
+  storageSet(SETTINGS_KEY,settings);
+}
+function matchSummaryLines(meWon,me,opp){
+  const hist=matchTrack.history;
+  let headline;
+  const minDiff=hist.length?Math.min(...hist.map(([a,b])=>a-b)):me-opp;
+  const tiedLate=hist.some(([a,b],i)=>i>=4&&a===b);
+  if(meWon&&minDiff<=-2)headline='逆転勝ち！'+hist.find(([a,b])=>a-b===minDiff).join('-')+'から巻き返した';
+  else if(meWon&&opp===4)headline='接戦を制した！あと1本で負けていた';
+  else if(meWon&&opp===0)headline='完勝！1本も取られなかった';
+  else if(meWon)headline='勝利！';
+  else if(me===4&&tiedLate)headline='惜敗！追いついたのに最後の1本を取られた';
+  else if(me===4)headline='惜敗！あと1本だった';
+  else if(me===0)headline='完敗…まずは1本取ろう';
+  else if(minDiff<=-3&&me>=2)headline='追い上げたが届かなかった';
+  else headline='敗北…次は取り返そう';
+  let maxStreak=0,cur=0,prev=null;
+  for(const [a,b] of hist){
+    const mine=prev===null?a>0:a>prev[0];
+    cur=mine?cur+1:0; maxStreak=Math.max(maxStreak,cur); prev=[a,b];
+  }
+  const lines=[];
+  if(hist.length)lines.push('経緯 '+hist.map(([a,b])=>a+'-'+b).join(' → '));
+  lines.push('ギリギリ回避 '+matchTrack.grazes+'回・最大連続撃破 '+maxStreak+'本');
+  if(matchTrack.replayPlayed)
+    lines.push('最終撃破リプレイは直前に再生したよ');
+  return {headline,lines,maxStreak};
+}
 const WIN_SCORE=5;
 
 function makeFighter(x,color,dark,name,isCPU){
@@ -8985,7 +9167,7 @@ function resetPositions(){
   Object.assign(p2,{x:sp2.x,y:sp2.y,prevX:sp2.x,prevY:sp2.y,vx:0,vy:0,face:-1,alive:true,jumps:0,dashCd:0,shootCd:1.2,counterCd:0,counterT:0,counterFxT:0,counterBufT:0,dashBuf:0,shootBuf:0,strafeBufT:0,slideT:0,dashStock:2,dashRegenT:0,dropT:0,crouch:false,fastFall:false,momentumT:0,strafeT:0,strafeCd:0,strafeChain:0,strafeArmed:true,lastStrongMoveSign:0,prevMoveX:0,dashReverseWindowT:0,dashReversed:false,motionHist:[]});
   bullets=[];particles=[];killFx=[];fightAge=0;touch.shootQueued=false;touch.counterQueued=false;touch.counterStartQueued=false;
 }
-function hidePracticeControls(){for(const id of ['practiceTurretBtn','practiceDelayBtn','practiceSettingsBtn','practiceCenterControls']){const el=document.getElementById(id);if(el)el.classList.add('hidden');}}
+function hidePracticeControls(){for(const id of ['practiceTurretBtn','practiceDelayBtn','practiceSettingsBtn','practiceCenterControls','firstPracticeCpuBtn']){const el=document.getElementById(id);if(el)el.classList.add('hidden');}}
 function startMatch(){
   tryOnCombo=null;clearReplayState();hidePracticeControls();
   recordMode=false;recordAuto=false;
@@ -9205,6 +9387,19 @@ function startSpectate(stream,auto){
 // カウンター練習装置が一定間隔で撃ってくる弾をジャストで返す練習ができる。
 // 出した技の名前とやり方を画面に出すので、狙ってキャラコンを出せる。
 let practiceStats=null;      // {dummyHits,deaths,turretShots,techniques:{}}
+// 練習画面の種類。表示情報を混ぜないための正本。
+// 'free'=自由練習（訓練場） / 'first'=初回練習 / 'challenge'=チャレンジ
+let practiceKind='free';
+function syncPracticeControls(){
+  const free=practiceKind==='free', chal=practiceKind==='challenge';
+  const show=(id,on)=>{ const el=document.getElementById(id); if(el)el.classList.toggle('hidden',!on); };
+  show('practiceCenterControls',free||chal);
+  show('practiceTurretBtn',free);
+  show('practiceDelayBtn',free);
+  show('practiceSettingsBtn',free);
+  show('dodgePick',free||chal);
+  if(practiceKind!=='first')show('firstPracticeCpuBtn',false);
+}
 let practiceTurretT=0;       // 次の練習弾までの残り秒
 let practiceLastTech=null;   // {name,how,t} 直近に出した技
 let practicePrev=null;       // 技検出用の前フレーム状態
@@ -9268,6 +9463,7 @@ function setPracticeTech(name,how){
 }
 function detectPracticeTechnique(){
   if(mode!=='practice'||!practicePrev)return;
+  if(practiceKind!=='free'){ practicePrev=practiceSnapshot(); return; } // 応用技の案内は自由練習だけ
   const a=practicePrev;
   if(p1.counterCount>a.counterCount)
     setPracticeTech('ジャストカウンター',counterTutorialText()+'（成功で2発に分かれる）');
@@ -9315,6 +9511,7 @@ function respawnPracticeFighter(f){
     counterBufT:0,shootCd:f===p1?0:999,practiceInvulnT:0.8});
 }
 function startPractice(fromFirstLaunch){
+  if(typeof endDodge==='function')endDodge();
   tryOnCombo=null;clearReplayState();
   resetAllTouchInputs();
   applyMatchSkins(p1,true);
@@ -9328,6 +9525,7 @@ function startPractice(fromFirstLaunch){
   fightAge=2; // 開幕無敵の輪を出さず、すぐ練習できる
   roundState='fight';roundTimer=0;
   practiceStats={dummyHits:0,deaths:0,turretShots:0,techniques:{}};
+  practiceKind='free'; // 初回練習／チャレンジ側で直後に上書きする
   // チュートリアルは廃止（2026-12-28 本人指示）。常に自由練習の訓練場として開始する。
   const doTutorial=false;
   tutorialStep=-1;tutorialFirstLaunch=false;tutorialDoneT=0;
@@ -9343,11 +9541,7 @@ function startPractice(fromFirstLaunch){
   stopBtn.classList.remove('hidden');
   const turretBtn=document.getElementById('practiceTurretBtn');
   turretBtn.textContent='練習装置：'+(practiceTurretOn?'オン':'オフ');
-  // チュートリアル中は余計なボタンを出さない。訓練場では出す
-  turretBtn.classList.toggle('hidden',doTutorial);
-  document.getElementById('practiceDelayBtn').classList.toggle('hidden',doTutorial);
-  document.getElementById('practiceSettingsBtn').classList.toggle('hidden',doTutorial);
-  document.getElementById('practiceCenterControls').classList.toggle('hidden',doTutorial);
+  syncPracticeControls();
   updateBgm();
 }
 // チュートリアル進行（ルール→カウンター→おわり、それだけ）
@@ -9369,6 +9563,7 @@ function updateTutorial(dt){
   }
 }
 function enterFreePractice(){ // チュートリアル終了後はそのまま訓練場（自由練習）
+  practiceKind='free';
   tutorialStep=-1;tutorialFirstLaunch=false;
   settings.tutorialDone=true;storageSet(SETTINGS_KEY,settings);
   practiceTurretOn=true;practiceTurretT=1.2;practiceClearBullets=true;
@@ -9376,10 +9571,8 @@ function enterFreePractice(){ // チュートリアル終了後はそのまま�
   const stopBtn=document.getElementById('stopBtn');
   stopBtn.textContent='ロビーへ';stopBtn.classList.remove('hidden');
   const turretBtn=document.getElementById('practiceTurretBtn');
-  turretBtn.textContent='練習装置：オン';turretBtn.classList.remove('hidden');
-  document.getElementById('practiceDelayBtn').classList.remove('hidden');
-  document.getElementById('practiceSettingsBtn').classList.remove('hidden');
-  document.getElementById('practiceCenterControls').classList.remove('hidden');
+  turretBtn.textContent='練習装置：オン';
+  syncPracticeControls();
   if(typeof syncPracticeButtonLabel==='function')syncPracticeButtonLabel();
 }
 function finishTutorial(){
@@ -9390,6 +9583,7 @@ function skipTutorial(){
   enterFreePractice(); // スキップしても次回は出さず、そのまま訓練場
 }
 function updatePracticeTurret(dt){
+  if(practiceKind!=='free')return; // 初回練習・チャレンジは固定弾道だけ
   if(!practiceTurretOn){ practiceTurretT=Math.max(practiceTurretT,0.8);return; }
   practiceTurretT-=dt;
   if(practiceTurretT>0||!p1.alive)return;
@@ -9486,6 +9680,7 @@ function nextMatchFromEnd(){
 }
 let _endPanelShown=null;
 function syncEndPanel(){
+  trackScoreChanges();
   const show=(roundState==='over'&&!!winner&&!(mode==='spectate'&&streamMode)&&!(recordMode&&recordAuto)&&!replayBlocksEndPanel()); // 配信用は自動で次試合へ／最終撃破リプレイ中は終了画面を遅らせる
   if(show&&!_endPanelShown){
     const meWon=mode==='online'?(winner===(online.role==='host'?p1:p2)):(mode==='player'&&winner===p1);
@@ -9493,6 +9688,7 @@ function syncEndPanel(){
       if(bpUnlocked())settings.bpXp=(settings.bpXp||0)+xp; // 未解放の間はバトルパス経験値を貯めない
       settings.playerXp=playerXpTotal()+xp; storageSet(SETTINGS_KEY,settings);
       const ex=document.getElementById('endXp'); if(ex)ex.textContent='経験値 +'+xp+'（プレイヤーLv'+playerLevel()+(bpUnlocked()?'／バトルパスLv'+bpLevel():'')+'）'; }
+    if(mode==='player'||mode==='online')recordMatchStats(meWon);
     // デモ版: 試合勝利・報酬広告でのコイン取得なし。
     matchRewardClaimed=(mode==='spectate');
     setRewardedStatus('');
@@ -9505,20 +9701,50 @@ function syncEndPanel(){
   if(show){ const b=document.getElementById('rematchBtn');if(b)b.textContent='再戦';
     const pb=document.getElementById('endPreregBtn');
     if(pb)pb.classList.toggle('hidden',streamMode||syncPreregUi());
-    // CPU戦の終了導線: 勝ったら次のLvを主ボタンに、大敗したらLv下げ/訓練場を出す
+    // CPU戦の終了導線（結果別に主ボタンを切り替える）:
+    // 5-0〜5-4で勝ち→「次のLvに挑む」が主（Lv5制覇時は再戦が主）
+    // 3-5〜4-5で惜敗→「もう一度挑む」が主
+    // 0-5〜2-5で大敗→「同じLvで再戦」が主＋「Lvを下げて再戦」を目立たせる（Lv1では訓練場案内を目立たせる）
     const nextBtn=document.getElementById('nextLevelBtn');
     const lowerBtn=document.getElementById('lowerLevelBtn');
     const pracBtn=document.getElementById('endPracticeBtn');
     const isCpuMatch=(mode==='player'&&!recordMode);
     const meWonCpu=isCpuMatch&&winner===p1;
     const lv=cpuLevel();
-    const bigLoss=isCpuMatch&&!meWonCpu&&(p2.score-p1.score>=3||p1.score<=1);
+    const bigLoss=isCpuMatch&&!meWonCpu&&p1.score<=2;
     if(nextBtn){ nextBtn.classList.toggle('hidden',!(meWonCpu&&lv<5));
       if(meWonCpu&&lv<5)nextBtn.textContent='次：Lv'+(lv+1)+'に挑む'; }
     if(lowerBtn){ lowerBtn.classList.toggle('hidden',!(bigLoss&&lv>1));
       if(bigLoss&&lv>1)lowerBtn.textContent='Lvを下げて再戦（Lv'+(lv-1)+'）'; }
-    if(pracBtn)pracBtn.classList.toggle('hidden',!bigLoss);
-    if(b&&isCpuMatch)b.textContent=(meWonCpu&&lv<5)||bigLoss?'同じLvで再戦':'再戦';
+    if(pracBtn){ pracBtn.classList.toggle('hidden',!bigLoss);
+      pracBtn.textContent=(isCpuMatch&&!meWonCpu&&p1.score===0)?'訓練場で回避を練習':'訓練場で練習'; }
+    // 主ボタン／目立たせるボタンの割り当て
+    const endPanelEl=document.getElementById('endPanel');
+    for(const el of [b,nextBtn,lowerBtn,pracBtn])if(el)el.classList.remove('endPrimary','endProminent');
+    let endPrimaryId='rematchBtn';
+    if(meWonCpu&&lv<5&&nextBtn){ nextBtn.classList.add('endPrimary'); endPrimaryId='nextLevelBtn'; }
+    else if(b){ b.classList.add('endPrimary'); }
+    if(bigLoss){
+      if(lv>1&&lowerBtn)lowerBtn.classList.add('endProminent');
+      else if(pracBtn)pracBtn.classList.add('endProminent');
+    }
+    if(endPanelEl)endPanelEl.dataset.endPrimary=endPrimaryId;
+    // 試合内容の振り返り（惜敗・追いついた経緯・回避回数・連続撃破）
+    const summaryEl=document.getElementById('endSummary');
+    if(summaryEl){
+      if(mode==='player'||mode==='online'){
+        const meF=localFighter(),oppF=meF===p1?p2:p1;
+        const sum=matchSummaryLines(winner===meF,meF.score,oppF.score);
+        summaryEl.innerHTML='';
+        const head=document.createElement('b');head.textContent=sum.headline;summaryEl.appendChild(head);
+        for(const line of sum.lines){
+          const sp=document.createElement('span');sp.textContent=line;summaryEl.appendChild(sp);
+        }
+      }else summaryEl.innerHTML='';
+    }
+    const friendBtn=document.getElementById('endFriendBtn');
+    if(friendBtn)friendBtn.classList.toggle('hidden',!(mode==='player'&&!recordMode));
+    if(b&&isCpuMatch)b.textContent=meWonCpu?((lv<5)?'同じLvで再戦':'再戦'):(bigLoss?'同じLvで再戦':'もう一度挑む');
     updateRematchUi(true);
   }
 }
@@ -9542,6 +9768,11 @@ function rematchFromEnd(){
   else if(mode==='spectate')startSpectate(streamMode);
   else startMatch();
   syncEndPanel();
+}
+function friendFromEnd(){
+  if(mode!=='player')return;
+  stopToTitle();
+  lobbyToOnlinePanel('private');onlineCreateRoom(0);
 }
 function backToTitleFromEnd(){
   if(mode==='online')onlineLeave();else stopToTitle();
@@ -12143,7 +12374,7 @@ function startFinalReplay(now){
   const frames=replayReady.frames||[];
   replayReady=null;
   if(frames.length<2)return false;
-  replayFrames=frames;replayActive=true;replayStartedAt=now;replayFrameIndex=0;
+  replayFrames=frames;replayActive=true;replayStartedAt=now;replayFrameIndex=0;matchTrack.replayPlayed=true;
   replayDuration=Math.max(600,frames[frames.length-1].t-frames[0].t);
   const ov=document.getElementById('replayOverlay');
   if(ov)ov.classList.remove('hidden');
@@ -13570,6 +13801,9 @@ function updateBullets(dt){
             b.grazed=true;b.harmlessTo=target;
             if(simMode&&simShotStats)simShotStats.grazes++;
             if(!simMode&&mode==='player'&&target===p1)learn.evade.graze++;
+            if(!simMode&&(mode==='player'||mode==='online')&&target===localFighter()){
+              matchTrack.grazes++; playerStats().grazes++;
+            }
             if(grazeCd<=0){
               grazeCd=1.1;
               slowmo=Math.max(slowmo,dashing?0.5:0.32);
@@ -17120,7 +17354,7 @@ function drawFighter(f){
   }
 }
 function drawPracticeTurret(){
-  if(mode!=='practice')return;
+  if(mode!=='practice'||practiceKind!=='free')return; // 装置表示は自由練習だけ
   const t=PRACTICE_TURRET;
   const ang=Math.atan2((p1.y+p1.h/2)-t.y,(p1.x+p1.w/2)-t.x);
   const charging=practiceTurretOn&&practiceTurretT<0.6;
@@ -17287,6 +17521,20 @@ function drawMatchScore(){
 function drawHUD(){
   ctx.textAlign='center';
   if(mode==='practice'){
+    if(practiceKind==='challenge'){
+      const names=['HOP','BREAK','HIRARI'];
+      const rewards=['玉（泡玉）','弾道・背景','キャラ・武器・フィニッシュ'];
+      const d=(typeof dodgeChallenge!=='undefined')?dodgeChallenge:null;
+      const n=d?d.n:0;
+      ctx.font='bold 26px sans-serif';ctx.fillStyle='#ffe259';
+      ctx.fillText('チャレンジ '+(names[n]||''),W/2,40);
+      ctx.font='bold 15px sans-serif';ctx.fillStyle='#fff';
+      const cleared=(typeof dodgeClearedList==='function')?dodgeClearedList():[false,false,false];
+      ctx.fillText(names.map((nm,i)=>nm+(cleared[i]?' ✓':'')).join('　')+'　クリア報酬：'+(rewards[n]||''),W/2,64);
+      ctx.font='bold 20px sans-serif';ctx.fillStyle='#8df5ff';
+      ctx.fillText(d&&d.done?'結果は下のメニューから再挑戦できる':'下の地面で弾を避けろ',W/2,126);
+      return;
+    }
     if(tutorialStep>=0){
       ctx.font='bold 26px sans-serif';ctx.fillStyle='#ffe259';
       ctx.fillText('チュートリアル',W/2,44);
@@ -17332,11 +17580,11 @@ function drawHUD(){
       ctx.globalAlpha=a;
       ctx.font='bold 34px sans-serif';ctx.fillStyle='#8df5ff';
       ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=6;
-      ctx.strokeText(practiceLastTech.name,W/2,152);
-      ctx.fillText(practiceLastTech.name,W/2,152);
+      ctx.strokeText(practiceLastTech.name,W/2,214);
+      ctx.fillText(practiceLastTech.name,W/2,214);
       ctx.font='bold 14px sans-serif';ctx.fillStyle='#ffe9a8';
-      ctx.strokeText(practiceLastTech.how,W/2,176);
-      ctx.fillText(practiceLastTech.how,W/2,176);
+      ctx.strokeText(practiceLastTech.how,W/2,238);
+      ctx.fillText(practiceLastTech.how,W/2,238);
       ctx.globalAlpha=1;
     }
     if(frameError){
@@ -17482,7 +17730,10 @@ function draw(){
     if(sf===p1){ ctx.save();ctx.translate(online.selfOff.x,maxDrawOffY(p1,online.selfOff.y));drawFighter(p1);ctx.restore(); }
     else drawFighter(p1);
   }else drawFighter(p1);
-  if(mode==='online'&&online.role==='host'&&!online.serverAuth&&p2.alive&&(roundState==='fight'||roundState==='count')){
+  const hideDummy=mode==='practice'&&(practiceKind==='challenge'||
+    (practiceKind==='first'&&typeof firstPractice!=='undefined'&&firstPractice&&firstPractice.step<4));
+  if(hideDummy){ /* チャレンジ・初回練習の序盤は的を出さない */ }
+  else if(mode==='online'&&online.role==='host'&&!online.serverAuth&&p2.alive&&(roundState==='fight'||roundState==='count')){
     // ホスト画面の相手は入力が片道遅れて届くぶん過去の姿。速度で現在へ
     // 外挿して描く（見た目だけ。判定・物理はホスト確定のまま変えない）。
     const ahead=Math.min(0.08,onlineEffRtt()/2000);
@@ -18358,6 +18609,9 @@ document.getElementById('endPracticeBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();
   if(roundState!=='over')return;
   startPractice();syncEndPanel();
+});
+document.getElementById('endFriendBtn').addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();friendFromEnd();
 });
 document.getElementById('backTitleBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();backToTitleFromEnd();
@@ -19628,7 +19882,7 @@ function syncPracticeButtonLabel(){
   const state='training';
   if(btn.dataset.practiceLabel===state)return;
   btn.dataset.practiceLabel=state;
-  btn.innerHTML='訓練場<small>基本操作を練習</small>';
+  btn.innerHTML='訓練場<small>自由に操作を練習</small>';
   if(typeof applyLanguageToDom==='function')applyLanguageToDom(btn);
 }
 
@@ -19641,17 +19895,17 @@ function weeklyEventState(now){
   let add=(6-d.getDay()+7)%7;
   if(add===0&&d>=end)add=7;
   next.setDate(next.getDate()+add);
-  const label=active?'定時対戦会 開催中（21:00まで・クイックマッチ）'
-    :'定時対戦会 次回 '+(next.getMonth()+1)+'/'+next.getDate()+'（土）20:00〜21:00・クイックマッチ';
+  const label=active?'定時対戦会 開催中（21:00まで）'
+    :'定時対戦会 次回'+(next.getMonth()+1)+'/'+next.getDate()+'（土）20:00〜21:00';
   const shortLabel=active?'定時対戦会 開催中':'定時対戦会 '+(next.getMonth()+1)+'/'+next.getDate()+'土20時';
   return {active,next,label,shortLabel};
 }
 function syncWeeklyEventUi(){
   const st=weeklyEventState();
   const q=document.getElementById('weeklyEventQuick');
-  if(q)q.textContent='オンラインで今すぐ対戦／'+st.label;
+  if(q)q.textContent='オンラインで今すぐ対戦'; // 対戦会の日時はNEWSへ集約
   const n=document.getElementById('lobbyNewsText');
-  if(n)n.textContent='更新：再戦・リプレイ・試着／'+st.shortLabel;
+  if(n)n.textContent=st.label;
   return st;
 }
 setInterval(()=>{ if(typeof lobbyOpen!=='undefined'&&lobbyOpen)syncWeeklyEventUi(); },30000);
@@ -19669,7 +19923,20 @@ function openRecordPanel(){
   const cur=document.getElementById('recordCurrentRank');
   if(cur)cur.textContent=rankName(r.rating)+' '+r.rating;
   const rec=document.getElementById('recordCurrentRecord');
-  if(rec)rec.textContent=r.wins+'勝 '+r.losses+'敗';
+  if(rec)rec.textContent='ランク戦 '+r.wins+'勝 '+r.losses+'敗';
+  const st=playerStats();
+  if(r.rating>st.peakRating){ st.peakRating=r.rating; storageSet(SETTINGS_KEY,settings); }
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el)el.textContent=v; };
+  const games=st.wins+st.losses;
+  set('recordWinRate',games?Math.round(st.wins/games*100)+'%（'+games+'試合）':'—（まだ試合なし）');
+  set('recordWinLoss',st.wins+'勝 '+st.losses+'敗');
+  set('recordPeakRating',String(Math.max(st.peakRating,r.rating)));
+  set('recordBestStreak',st.bestStreak+'連勝');
+  set('recordGraze',st.grazes+'回');
+  set('recordCpuBest',st.bestCpuLevel?('Lv'+st.bestCpuLevel):'未撃破');
+  const cleared=dodgeClearedList();
+  const names=['HOP','BREAK','HIRARI'];
+  set('recordChallenge',names.map((nm,i)=>nm+(cleared[i]?' ✓クリア':' 未クリア')).join('／'));
   const panel=document.getElementById('recordPanel');
   if(panel)panel.classList.remove('hidden');
   playSfx('ui');
@@ -19981,7 +20248,7 @@ window.OneHitArena={
   ceilingY:CEILING_Y,
   camera:()=>({camTop,camScale,camLeft,camRight,camBottom,camCX,camCY,camFollow:settings.camFollow,viewWidth:camRight-camLeft,viewHeight:camBottom-camTop}),
   debugSet:(idx,patch)=>{ const f=idx===1?p2:p1; Object.assign(f,patch||{}); return true; },
-  poseState:()=>{const a=animePose(p1),b=animePose(p2);return {p1:{state:a.state,lean:+a.lean.toFixed(3),col:a.col,footF:a.footF,footB:a.footB},p2:{state:b.state,lean:+b.lean.toFixed(3),col:b.col}};},
+  poseState:()=>{const a=animePose(p1),b=animePose(p2);return {p1:{state:a.state,lean:+a.lean.toFixed(3),col:a.col,legPhase:+a.legPhase.toFixed(3),upperSync:a.upperSync,wx:a.wx,wy:a.wy,wrot:+a.wrot.toFixed(3),footF:a.footF,footB:a.footB},p2:{state:b.state,lean:+b.lean.toFixed(3),col:b.col,upperSync:b.upperSync}};},
   debugSetFightAge:(v)=>{ fightAge=v; return fightAge; },
   state:()=>({mode,roundState,winner:winner?winner.name:null,
     p1:{name:p1.name,score:p1.score,x:p1.x,y:p1.y,vx:p1.vx,vy:p1.vy,alive:p1.alive,jumpCount:p1.jumpCount,wallJumpCount:p1.wallJumpCount,dashStock:p1.dashStock,crouch:p1.crouch,slideT:p1.slideT,ground:p1.ground,fastFall:p1.fastFall,momentumT:p1.momentumT,strafeT:p1.strafeT,strafeCount:p1.strafeCount,dashReverseCount:p1.dashReverseCount||0,dashReverseWindowT:+(p1.dashReverseWindowT||0).toFixed(2),counterCd:p1.counterCd,counterT:p1.counterT,counterFxT:p1.counterFxT||0,counterCount:p1.counterCount,jumpBuf:+p1.jumpBuf.toFixed(2),dashBuf:+p1.dashBuf.toFixed(2),shootBuf:+p1.shootBuf.toFixed(2),strafeBufT:+p1.strafeBufT.toFixed(2)},
@@ -20309,6 +20576,7 @@ openLocker=function(){
 };
 const _startMatch=startMatch;
 startMatch=function(){
+  resetMatchTrack(cpuLevel());
   perfDiag.matchPrepT0=performance.now();
   const r=_startMatch.apply(this,arguments);
   perfDiag.matchPrep=Math.round(performance.now()-perfDiag.matchPrepT0);
@@ -20316,6 +20584,7 @@ startMatch=function(){
 };
 const _startOnlineMatch=startOnlineMatch;
 startOnlineMatch=function(){
+  resetMatchTrack(0);
   perfDiag.matchPrepT0=performance.now();
   const r=_startOnlineMatch.apply(this,arguments);
   perfDiag.matchPrep=Math.round(performance.now()-perfDiag.matchPrepT0);
@@ -20352,66 +20621,156 @@ onlineMatchmake=function(ranked){ trackEvent('queue_start'); return _onlineMatch
 // 訓練場の自由練習（応用項目）に残す。招待URLから入った場合は強制しない。
 const FIRST_PRACTICE_STEPS=[
   {main:'左右に動いてみよう',sub:'スティック／A・Dキーで移動',max:4},
-  {main:'一発で死ぬ。ジャンプで避けろ',sub:'スティック上はじき／ジャンプボタン',max:6},
-  {main:'ダッシュで射線から抜けろ',sub:'ダッシュボタン',max:6},
-  {main:'今度は君の番だ',sub:'的を撃ってみよう',max:7},
-  {main:'実戦形式で1本取ろう',sub:'弾を避けながら的を撃とう',max:7},
+  {main:'水平弾をジャンプで避けろ',sub:'弾が近づいたらジャンプ',max:6},
+  {main:'空中ダッシュで射線を抜けろ',sub:'ジャンプ → 空中でダッシュ',max:6},
+  {main:'ギリギリでかすめて避けろ',sub:'弾のすぐ近くを通ると成功',max:6},
+  {main:'避けながら的を撃て',sub:'弾を避けてから的を撃とう',max:6},
+  {main:'避けられた！',sub:'次はCPU戦に挑もう',max:5}, // 成功表示は「CPU戦へ挑む」を押す時間を確保（全体30秒上限は維持）
 ];
 let firstPractice=null; // {step,t,total,startX,baseHits,baseJump,baseDashStock}
 function firstPracticeActive(){ return !!firstPractice&&mode==='practice'; }
+function firstPracticeResetStep(fp){
+  fp.shots=0;fp.nextShotAt=0.7;fp.bullet=null;fp.dodged=false;
+  fp.airDash=false;fp.dashAt=-1;fp.successAt=-1;fp.minEdge=999;
+  fp.baseHits=p_practiceHits();fp.baseJump=p1.jumpCount;
+  fp.baseDashStock=p1.dashStock;fp.jumpedAt=-1;fp.dashUsed=false;
+  fp.startX=p1.x;fp.deathsBase=practiceStats?practiceStats.deaths:0;
+}
 function startFirstPractice(){
   closeLobby();
+  if(typeof endDodge==='function')endDodge();
   const wasDone=!!settings.tutorialDone;
   startPractice(true);
-  firstPractice={step:0,t:0,total:0,startX:p1.x,baseHits:practiceStats?p_practiceHits():0,
-    baseJump:p1.jumpCount,baseDashStock:p1.dashStock,jumpedAt:-1,dashUsed:false};
+  practiceKind='first';
+  firstPractice={step:0,t:0,total:0};
+  firstPracticeResetStep(firstPractice);
   tutorialStep=0;tutorialFirstLaunch=!wasDone;
   practiceTurretOn=false;practiceClearBullets=true;
+  mouseAim.seen=false;tapAim.active=false;tapAim.held=false; // ロビークリック位置の狙いを引き継がない
   const stopBtn=document.getElementById('stopBtn');
   stopBtn.textContent='スキップ';stopBtn.classList.remove('hidden');
-  for(const id of ['practiceTurretBtn','practiceDelayBtn','practiceSettingsBtn','practiceCenterControls'])
-    document.getElementById(id).classList.add('hidden');
+  syncPracticeControls();
   trackEvent('tutorial_start');
 }
 function p_practiceHits(){ return practiceStats?practiceStats.dummyHits:0; }
 function firstPracticeAdvance(){
   if(!firstPractice)return;
   firstPractice.step++;firstPractice.t=0;
-  firstPractice.startX=p1.x;firstPractice.baseHits=p_practiceHits();
-  firstPractice.baseJump=p1.jumpCount;firstPractice.baseDashStock=p1.dashStock;
-  firstPractice.jumpedAt=-1;firstPractice.dashUsed=false;
+  firstPracticeResetStep(firstPractice);
   if(firstPractice.step>=FIRST_PRACTICE_STEPS.length){ finishFirstPractice(true); return; }
   tutorialStep=firstPractice.step;
-  // 回避ステップは練習装置の弾を出す。射撃ステップは止める。実戦は出す。
-  practiceTurretOn=(firstPractice.step===1||firstPractice.step===2||firstPractice.step===4);
-  practiceTurretT=0.9;practiceClearBullets=true;
-  playSfx('go');
+  practiceTurretOn=false;practiceClearBullets=true;bullets=[];
+  if(firstPractice.step===3||firstPractice.step===4){
+    // 判定が安定する位置から始める（的と同じ地面・的の左）
+    const ds=practiceDummySpawn();
+    Object.assign(p2,{x:ds.x,y:ds.y,prevX:ds.x,prevY:ds.y,vx:0,vy:0,face:-1,alive:true});
+    Object.assign(p1,{x:ds.x-280,y:ds.y,prevX:ds.x-280,prevY:ds.y,vx:0,vy:0,face:1,alive:true,practiceInvulnT:0.5});
+    firstPractice.startX=p1.x;
+  }
+  const cpuBtn=document.getElementById('firstPracticeCpuBtn');
+  if(cpuBtn)cpuBtn.classList.toggle('hidden',firstPractice.step!==5);
+  if(firstPractice.step<5)playSfx('go');
 }
 function finishFirstPractice(completed){
   if(!firstPractice)return;
   firstPractice=null;tutorialStep=-1;tutorialFirstLaunch=false;
   settings.tutorialDone=true;storageSet(SETTINGS_KEY,settings);
   trackEvent(completed?'tutorial_complete':'tutorial_skip');
+  const cpuBtn=document.getElementById('firstPracticeCpuBtn');
+  if(cpuBtn)cpuBtn.classList.add('hidden');
   enterFreePractice();
-  practiceLastTech={name:completed?'準備完了。実戦へ':'訓練場',
-    how:'自由に動いて技を出そう。真ん中の装置の弾はジャストカウンターで返せる（応用練習）',t:0};
+  practiceLastTech={name:completed?'準備完了':'訓練場',
+    how:completed?'ロビーからCPU戦に挑もう。自由練習ではカウンターも練習できる'
+      :'自由に動いて技を出そう。真ん中の装置の弾はジャストカウンターで返せる（応用練習）',t:0};
+}
+function firstPracticeSpawnBullet(fp){
+  const cx=p1.x+p1.w/2;
+  const fromRight=cx<WORLD_CX;
+  const x=clamp(cx+(fromRight?430:-430),WALL_L+10,WALL_R-10);
+  const y=fp.step===3?p1.y+10:p1.y+p1.h*0.55;
+  const speed=fp.step===1?250:300;
+  const b={id:++bulletSeq,x,y,px:x,py:y,vx:(fromRight?-1:1)*speed,vy:0,
+    owner:p2,life:4,speed,age:0,threat:false,evadeCounted:false,
+    grazed:false,harmlessTo:null,firstPractice:true};
+  bullets.push(b);
+  fp.bullet=b;fp.shots++;
+  floaters.push({x:cx,y:p1.y-34,text:'弾が来る！',t:0,color:'#ffe259',size:30});
+  playSfx('shoot',{cpu:true,speed:0});
+}
+function firstPracticeSuccess(fp,text){
+  if(fp.successAt>=0)return;
+  fp.successAt=fp.t;
+  floaters.push({x:p1.x+p1.w/2,y:p1.y-40,text,t:0,color:'#8dffb0',size:38});
+  burst(p1.x+p1.w/2,p1.y+p1.h/2,'#8dffb0',18,240);
+  slowmo=Math.max(slowmo,0.22);
+  playSfx('go');
 }
 function updateFirstPractice(dt){
   if(!firstPracticeActive())return;
   const fp=firstPractice; fp.t+=dt;fp.total+=dt;
-  if(fp.total>=30){ finishFirstPractice(true); return; } // 30秒で必ず終わる
   const step=FIRST_PRACTICE_STEPS[fp.step];
+  if(fp.step<5&&fp.total>=28){ // 成功表示の2秒を残して30秒で必ず終わる
+    fp.step=5;fp.t=0;fp.total=28;tutorialStep=5;bullets=[];
+    const cpuBtn=document.getElementById('firstPracticeCpuBtn');
+    if(cpuBtn)cpuBtn.classList.remove('hidden');
+    return;
+  }
+  if(fp.successAt>=0){
+    if(fp.t-fp.successAt>=0.7)firstPracticeAdvance();
+    return;
+  }
   let done=false;
-  if(fp.step===0)done=Math.abs(p1.x-fp.startX)>70;
-  else if(fp.step===1){
+  if(fp.step===0){
+    done=Math.abs(p1.x-fp.startX)>70;
+    if(done)firstPracticeSuccess(fp,'動けた！');
+  }else if(fp.step===5){
+    done=fp.t>=step.max||fp.total>=30;
+    if(done)firstPracticeAdvance();
+    return;
+  }else{
     if(p1.jumpCount>fp.baseJump&&fp.jumpedAt<0)fp.jumpedAt=fp.t;
-    done=fp.jumpedAt>=0&&fp.t-fp.jumpedAt>0.8&&p1.alive;
-  }else if(fp.step===2){
-    if(p1.dashStock<fp.baseDashStock)fp.dashUsed=true;
-    done=fp.dashUsed&&fp.t>1.2&&p1.alive;
-  }else if(fp.step===3)done=p_practiceHits()>fp.baseHits;
-  else if(fp.step===4)done=p_practiceHits()>fp.baseHits;
-  if(done||fp.t>=step.max)firstPracticeAdvance();
+    if(p1.dashStock<fp.baseDashStock&&!fp.dashUsed){
+      fp.dashUsed=true;fp.dashAt=fp.t;fp.airDash=!p1.ground;
+    }
+    // 固定弾道の練習弾（水平・一定速度）。地面にいる時にだけ出すので
+    // 高さがぶれず、自分の操作で避けたことが分かる。
+    if(!fp.bullet&&fp.shots<3&&fp.t>=fp.nextShotAt&&p1.alive&&p1.ground)
+      firstPracticeSpawnBullet(fp);
+    const b=fp.bullet;
+    if(b){
+      if(Math.abs(b.x-(p1.x+p1.w/2))<70){
+        const top=p1.y+4,bottom=p1.y+54;
+        const edge=b.y<top?top-b.y:(b.y>bottom?b.y-bottom:0);
+        fp.minEdge=Math.min(fp.minEdge,edge);
+      }
+      const passed=(b.vx<0&&b.x<p1.x-16)||(b.vx>0&&b.x>p1.x+p1.w+16);
+      const gone=!bullets.includes(b);
+      if(fp.step===3&&(b.grazed||(passed&&fp.minEdge<=34&&(fp.jumpedAt>=0||fp.dashUsed)))){
+        firstPracticeSuccess(fp,'ギリギリ回避成功！');
+      }else if(passed&&p1.alive){
+        fp.bullet=null;
+        if(fp.step===1&&fp.jumpedAt>=0&&(!p1.ground||fp.t-fp.jumpedAt<1.0))
+          firstPracticeSuccess(fp,'ジャンプで避けた！');
+        else if(fp.step===2&&fp.airDash&&fp.t-fp.dashAt<1.4)
+          firstPracticeSuccess(fp,'空中ダッシュで抜けた！');
+        else if(fp.step===4){
+          fp.dodged=true;
+          if(p_practiceHits()>fp.baseHits)firstPracticeSuccess(fp,'避けて当てた！');
+          else floaters.push({x:p1.x+p1.w/2,y:p1.y-40,text:'避けた！次は的を撃て',t:0,color:'#8df5ff',size:30});
+        }else{
+          fp.nextShotAt=fp.t+0.9;
+          floaters.push({x:p1.x+p1.w/2,y:p1.y-40,
+            text:fp.step===3?'もっとギリギリで！':'もう一回！',t:0,color:'#ffe9a8',size:30});
+        }
+      }else if(gone){
+        // 被弾・足場で消えたら次の固定弾で再挑戦
+        fp.bullet=null;fp.nextShotAt=fp.t+0.9;
+      }
+    }
+    if(fp.step===4&&fp.dodged&&p_practiceHits()>fp.baseHits)
+      firstPracticeSuccess(fp,'避けて当てた！');
+  }
+  if(fp.successAt<0&&fp.t>=step.max)firstPracticeAdvance();
 }
 const _updateTutorial=updateTutorial;
 updateTutorial=function(dt){
@@ -20426,7 +20785,7 @@ skipTutorial=function(){
 const _startPractice=startPractice;
 startPractice=function(fromFirstLaunch){
   // 初回だけ30秒練習から始める。招待URL経由と2回目以降は自由練習。
-  if(!fromFirstLaunch&&!settings.tutorialDone&&!analyticsParams.get('join')&&!firstPractice){
+  if(!fromFirstLaunch&&!settings.tutorialDone&&!analyticsParams.get('join')&&!firstPractice&&!dodgeStarting){
     startFirstPractice(); return;
   }
   return _startPractice.apply(this,arguments);
@@ -20440,7 +20799,7 @@ drawHUD=function(){
     ctx.font='bold 26px sans-serif';ctx.fillStyle='#ffe259';
     ctx.fillText('初回練習',W/2,44);
     ctx.font='bold 15px sans-serif';ctx.fillStyle='#8df5ff';
-    ctx.fillText((fp.step+1)+' / '+FIRST_PRACTICE_STEPS.length+'　残り'+Math.max(0,Math.ceil(30-fp.total))+'秒',W/2,70);
+    ctx.fillText((fp.step+1)+' / '+FIRST_PRACTICE_STEPS.length,W/2,70);
     ctx.font='bold 34px sans-serif';ctx.fillStyle='#fff';
     ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=6;
     ctx.strokeText(step.main,W/2,152);ctx.fillText(step.main,W/2,152);
@@ -20450,6 +20809,10 @@ drawHUD=function(){
   }
   return _drawHUD.apply(this,arguments);
 };
+{ const cpuBtn=document.getElementById('firstPracticeCpuBtn');
+  if(cpuBtn)cpuBtn.addEventListener('pointerdown',e=>{ e.preventDefault();e.stopPropagation();
+    if(!firstPractice)return;
+    finishFirstPractice(true);startMatch();syncEndPanel(); }); }
 { const b=document.getElementById('firstPracticeBtn');
   if(b)b.addEventListener('pointerdown',e=>{ e.preventDefault();
     closeSettings();
@@ -20552,7 +20915,11 @@ if(window.OneHitArena){
     events:ANALYTICS_EVENTS.slice(),today:analyticsTodayText(),
     counts:analyticsLocalCounts()});
   window.OneHitArena.perfState=()=>Object.assign({},perfDiag);
-  window.OneHitArena.firstPracticeState=()=>firstPractice?Object.assign({},firstPractice):null;
+  window.OneHitArena.firstPracticeState=()=>firstPractice?Object.assign({},firstPractice,{bullet:undefined}):null;
+  window.OneHitArena.practiceKind=()=>practiceKind;
+  window.OneHitArena.playerStats=()=>Object.assign({},playerStats());
+  window.OneHitArena.matchTrackState=()=>({history:matchTrack.history.map(h=>h.slice()),
+    grazes:matchTrack.grazes,counted:matchTrack.counted,cpuLevel:matchTrack.cpuLevel});
   window.OneHitArena.startFirstPractice=()=>{ startFirstPractice(); return true; };
   window.OneHitArena.inviteState=()=>({code:online.code||'',expiresAt:inviteExpiresAt,url:inviteUrl()});
   window.OneHitArena.trackEvent=(e)=>trackEvent(e);
@@ -20570,6 +20937,7 @@ const DODGE_SETS=[
  [15,440,[[1,1],[2.6,-1,390],[3.5,-1],[5,1],[6.4,1,390],[7.5,-1],[9,1],[10.6,-1],[12,1]]]
 ];
 let dodgeChallenge=null;
+let dodgeStarting=false; // チャレンジ開始時に初回練習へ割り込ませない
 const dodgePick=document.createElement('select');
 dodgePick.id='dodgePick';
 dodgePick.style.cssText='font-size:16px;background:rgba(10,16,44,.78);color:#fff;padding:10px 14px;min-height:44px;border:2px solid rgba(141,245,255,.65);border-radius:999px;cursor:pointer';
@@ -20580,15 +20948,22 @@ document.getElementById('practiceCenterControls').appendChild(dodgePick);
 function endDodge(){
   if(!dodgeChallenge)return;
   applyMap(dodgeChallenge.old);dodgeChallenge=null;
+  if(practiceKind==='challenge')practiceKind='free';
   dodgePick.options[0].textContent='回避練習';
   document.getElementById('practiceTurretBtn').disabled=false;
+  if(mode==='practice')syncPracticeControls();
 }
 function beginDodge(n){
   endDodge();const old=currentMap.id;
   if(n>=0)applyMap('arena');
-  startPractice(false);
+  dodgeStarting=true;
+  try{ startPractice(false); }finally{ dodgeStarting=false; }
   if(n<0)return;
   dodgeChallenge={old,n,t:0,i:0,done:false};practiceTurretOn=false;
+  practiceKind='challenge';tutorialStep=-1;
+  const stopBtn=document.getElementById('stopBtn');
+  stopBtn.textContent='チャレンジをやめる';stopBtn.classList.remove('hidden');
+  syncPracticeControls();
   document.getElementById('practiceTurretBtn').disabled=true;
   document.getElementById('practiceTurretBtn').textContent='練習装置：オフ';
   Object.assign(p1,{x:490,y:468-p1.h,prevX:490,prevY:468-p1.h,vx:0,vy:0,face:1,practiceInvulnT:0});
