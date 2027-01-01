@@ -2077,7 +2077,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-run-sync</span><span id="lobbyNewsText">定時対戦会は毎週土曜20:00〜21:00（クイックマッチ）</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-slide-frames</span><span id="lobbyNewsText">定時対戦会は毎週土曜20:00〜21:00（クイックマッチ）</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbySpectateBtn">観戦</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
@@ -2494,12 +2494,12 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2027.01.01-run-sync"></script>
-<script src="anime-atlas-hq.js?v=v2027.01.01-run-sync"></script>
-<script src="anime-idle-hq.js?v=v2027.01.01-run-sync"></script>
+<script src="anime-atlas.js?v=v2027.01.01-slide-frames"></script>
+<script src="anime-atlas-hq.js?v=v2027.01.01-slide-frames"></script>
+<script src="anime-idle-hq.js?v=v2027.01.01-slide-frames"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.01-run-sync';
+const BUILD_VERSION='v2027.01.01-slide-frames';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -4906,12 +4906,16 @@ img_panda:[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[-0.0014,-0.0002],[
 img_champion:[[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0016,0.0078],[0.0016,0.013],[0.0009,0.0208],[0.0045,0.0078],[0.0034,0.0182],[0.001,0.0624],[0.0033,0.0207],[0.004,0.026],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0,0.0],[0.0045,0.0024],[0.0045,0.0024],[0.0045,0.0024],[0.0048,-0.0755],[0.0048,-0.0755],[0.0048,-0.0755],[0.0045,0.1067],[0.0045,0.1067],[0.0045,0.1067],[0.0043,0.1431],[0.0043,0.1431],[0.0037,0.1531],[0.0037,0.1531],[0.0037,0.1531],[0.0037,0.1531],[0.0022,0.1647],[0.0022,0.1647],[0.0022,0.1647],[0.004,0.152],[0.004,0.152],[0.0,0.0]],
 
 };
+// Slide images come from independent crouch, glide and recovery drawings.
+function slideGripColumn(col){
+  return col===32?24:col===34?27:col;
+}
 function animeHandPos(skin,rect,pose){
   const r=rect||ANIME_HITBOX_RECT;
   const d=skin&&ANIME_HAND_DATA[skin.img];
   if(!d)return {x:r.x+0.682*r.size,y:r.y+0.490*r.size};
   const col=pose&&typeof pose.col==='number'?pose.col:0;
-  const off=(ANIME_HAND_COL_OFFSET[skin.img]||[])[col]||[0,0];
+  const off=(ANIME_HAND_COL_OFFSET[skin.img]||[])[slideGripColumn(col)]||[0,0];
   return {x:r.x+(d.base[0]+off[0])*r.size,y:r.y+(d.base[1]+off[1])*r.size};
 }
 // 両腕で構える4体か(グリップを両手の中心に合わせるため武器を少し上げる)
@@ -5184,7 +5188,7 @@ function animeCol(p,isNew4,skinImg){
     // 21落下 22急落下 23-25しゃがみ 26-27着地 28-31ダッシュ 32-34スライド 35-37射撃
     if(p.ground&&p.state!=='slide'&&p.state!=='dash'&&p.shootAge>=0&&p.shootAge<0.28)
       return p.shootAge<0.07?35:p.shootAge<0.16?36:37;
-    if(p.state==='slide')return p.slideT>0.30?32:p.slideT>0.14?33:34;
+    if(p.state==='slide')return p.slideT>0.33?32:p.slideT>0.09?33:34;
     if(p.state==='dash')return 28+Math.floor((p.now||0)*18)%4;
     if(p.state==='jump'||p.state==='backjump')
       return (p.takeoffAge>=0&&p.takeoffAge<0.10)?17:(p.vy<-360?18:19);
@@ -5334,7 +5338,7 @@ function clipAnimeHand(c,skin,rect,pose){
 function gripHandPoint(skin,rect,pose,front){
   const cols=ANIME_GRIP_HANDS[skin.img];if(!cols)return null;
   const col=(pose&&typeof pose.col==='number')?pose.col:0;
-  const d=cols[Math.max(0,Math.min(37,col))];
+  const d=cols[Math.max(0,Math.min(37,slideGripColumn(col)))];
   const hand=animeHandPos(skin,rect,pose);
   const dx=front?d[0]:d[2]+0.018, dy=front?d[1]:d[3]+0.042;
   return {x:hand.x+dx*rect.size,y:hand.y+dy*rect.size+rect.size*0.004,tilt:front?-0.08:-0.55};
@@ -5454,7 +5458,7 @@ function hdSpriteBounds(asset,rect){
 }
 // 38コマ番号→16コマアトラスの列（待機0・走り1-8・ジャンプ9・落下10・
 // しゃがみ11・着地12・ダッシュ13・スライド14・射撃15）
-const ANIME_ATLAS_COL=[0,0,0,0,0,1,2,3,4,5,6,7,8,0,0,0,0,9,9,9,10,10,10,11,11,11,12,12,13,13,13,13,14,14,14,15,15,0];
+const ANIME_ATLAS_COL=[0,0,0,0,0,1,2,3,4,5,6,7,8,0,0,0,0,9,9,9,10,10,10,11,11,11,12,12,13,13,13,13,16,14,17,15,15,0];
 function drawAnimeIllust(c,skin,anim,pose,rect,layer){
   const hd=readyHdArt(skin);
   if(hd){
@@ -5762,7 +5766,7 @@ function drawAnimeFace(c,skin,pose,rect){
   const p=pose||idleAnimePose(performance.now()/1000);
   const col=(typeof p.col==='number')?p.col:animeCol(p,false,skin&&skin.img);
   const r=rect||ANIME_HITBOX_RECT;
-  const off=(ANIME_FACE_COL_OFFSET[skin.img]||[])[col]||[0,0];
+  const off=(ANIME_FACE_COL_OFFSET[skin.img]||[])[slideGripColumn(col)]||[0,0];
   const cx=r.x+(d.c[0]+off[0])*r.size,cy=r.y+(d.c[1]+off[1])*r.size;
   c.save();
   c.beginPath();c.ellipse(cx,cy,d.r[0]*r.size,d.r[1]*r.size,0,0,7);c.clip();
