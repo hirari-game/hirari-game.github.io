@@ -1868,6 +1868,74 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow{padding:4px}
 body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height:24px;font-size:10px;padding:2px 3px}
 #lobbyPanel .cpuSubLabel{font-size:clamp(9px,1.2cqw,12px);color:var(--hirari-muted);letter-spacing:.08em;margin-top:2px}
 
+
+/* ===== 9項目仕上げ（2027-01-01）: 黒・チャコール・くすんだ赤 ===== */
+#game{--hirari-base:#17191b;--hirari-panel:#232628;--hirari-inset:#1b1e20;--hirari-rule:#43484b;--hirari-ink:#f0eade;--hirari-muted:#b8b5af;--hirari-red:#8c443c;--hirari-red-border:#b35a4e;--hirari-owned:#8fbf9f;--hirari-unowned:#9a9a94}
+#lobbyPanel,#lockerPanel,#recordPanel{background:#17191b!important;color:var(--hirari-ink)}
+#lobbyPanel #lobbyModes .lobbyModeBtn,#lobbyCpuOptions,#lockerPanel .lockerTab,#lockerRight .shopTabBtn{background:#26292c!important;border:1px solid #43484b!important;color:#f0eade!important;border-radius:6px!important;box-shadow:none!important}
+#lobbyPanel #lobbyModes #lobbyQuickBtn{background:linear-gradient(90deg,#7c3b35,#8c443c)!important;border-color:#b35a4e!important;box-shadow:inset 3px 0 #d98a7d!important}
+#lobbyPanel #lobbyModes #lobbyRankedBtn{grid-column:1/3;grid-row:2;order:2;min-height:clamp(36px,5.8cqw,76px)!important;font-size:clamp(14px,2.15cqw,28px)!important}
+#lobbyPanel #lobbyModes #lobbyRoomBtn{grid-column:3/5;grid-row:2;order:3}
+#lobbyPanel #lobbyModes #lobbyCpuOptions{grid-column:1/-1;grid-row:3;order:4}
+#lobbyPanel #lobbyModes #lobbyPracticeBtn{grid-column:1/3;grid-row:4;order:5}
+#lobbyPanel #lobbyModes #lobbyChallengeBtn{grid-column:3/5;grid-row:4;order:6;padding-left:clamp(38px,5cqw,72px)!important}
+#lobbyPanel #lobbyModes #lobbyLockerBtn{order:7}#lobbyPanel #lobbyModes #lobbySetPackBtn{order:8}
+#lobbyPanel #lobbyModes #lobbyRecordBtn{order:9;grid-row:5}#lobbyPanel #lobbyModes #lobbySettingsBtn{order:10;grid-row:5}
+#lobbyChallengeBtn::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23f0eade'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M13%202%204%2014h6l-1%208%209-12h-6z'/%3E%3C/svg%3E")}
+#lobbyRecordBtn::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23f0eade'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M8%2021h8M12%2017v4M7%204h10v5a5%205%200%200%201-10%200zM7%206H4a3%203%200%200%200%203%203M17%206h3a3%203%200%200%201-3%203'/%3E%3C/svg%3E")}
+#lobbyNewsText{overflow:hidden;text-overflow:ellipsis}
+#recordPanel{position:absolute;z-index:30;inset:4% 5%;border:1px solid #43484b;border-radius:8px;padding:clamp(12px,2cqw,28px);overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.recordHead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid #43484b;padding-bottom:12px;margin-bottom:14px}
+.recordHead h2{margin:0;font-size:clamp(24px,3.4cqw,42px);letter-spacing:.08em}.recordHead p{margin:4px 0 0;color:#b8b5af;font-size:clamp(11px,1.35cqw,16px)}
+.recordGrid{display:grid;grid-template-columns:minmax(240px,.9fr) minmax(240px,1.1fr);gap:12px}
+.recordCard{background:#202325;border:1px solid #43484b;border-radius:7px;padding:14px 16px}
+.recordCard h3{margin:0 0 10px;font-size:clamp(15px,1.8cqw,21px);color:#e2a091}
+.recordCard p{color:#d8d2c7;line-height:1.55;font-size:clamp(11px,1.3cqw,15px)}
+#recordCurrentRank{font-size:clamp(28px,4cqw,48px);font-weight:900;letter-spacing:.04em}
+#recordCurrentRecord{color:#b8b5af;margin-top:2px}
+.rankTierList{display:grid;grid-template-columns:1fr auto;gap:7px 18px;font-size:clamp(12px,1.45cqw,17px)}
+.rankTierList span{font-weight:800;letter-spacing:.06em}.rankTierList b{color:#b8b5af;font-weight:600}
+.recordRoadmap{grid-column:1/-1}.recordRoadmap ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:0}
+.recordRoadmap li{background:#26292c;border:1px solid #43484b;border-left:3px solid #8c443c;border-radius:6px;padding:11px}
+.recordRoadmap li b{display:block;margin-bottom:6px}.recordRoadmap li span{color:#d8d2c7;line-height:1.5;font-size:clamp(11px,1.25cqw,14px)}
+.recordNoPay{margin:12px 0 0;color:#e2a091!important;font-weight:800}
+#lockerPanel .lockerTab,#lockerRight .shopTabBtn{font-size:clamp(11px,1.35cqw,15px)!important;min-height:34px;padding:6px 10px!important;white-space:nowrap}
+#lockerPanel .lockerTab.active,#lockerRight .shopTabBtn.active{background:#8c443c!important;border-color:#b35a4e!important;color:#fff0e3!important;box-shadow:none!important}
+#lockerPanel .skinCard,#lockerRight .shopCard{position:relative;background:#232628!important;border:1px solid #43484b!important;color:#f0eade!important;border-radius:6px!important;box-shadow:none!important}
+#lockerPanel .skinCard.ownedCard,#lockerRight .shopCard.ownedCard{border-color:#4f6b58!important;background:#222a25!important}
+#lockerPanel .skinCard.unownedCard,#lockerRight .shopCard.unownedCard{color:#c9c6bf!important;background:#202224!important}
+#lockerPanel .skinCard.selected,#lockerRight .shopCard.selected{border-color:#b35a4e!important;box-shadow:inset 0 -3px #8c443c!important;background:#2b2525!important}
+#lockerPanel .skinCard .owned,#lockerRight .shopCard .owned{color:var(--hirari-owned)!important;font-weight:800}
+#lockerPanel .skinCard .price,#lockerRight .shopCard .price{color:var(--hirari-unowned)!important}
+#lockerPanel .skinCard>div,#lockerRight .shopCard>b,#lockerRight .shopCard>div{font-size:clamp(11px,1.25cqw,14px);line-height:1.35}
+#lockerPanel .shopCard span.rarityBadge,#lockerPanel .skinCard span.rarityBadge{font-size:10px!important;padding:1px 6px!important;line-height:1.25!important}
+#lockerRight #shopActionRow{position:sticky;bottom:0;z-index:6;background:#1b1e20;border-top:1px solid #43484b}
+.rarityBadge{position:static;justify-self:start;align-self:start;display:inline-block;padding:1px 6px;border-radius:3px;background:#3a3f42;color:#f0eade;font-size:10px!important;font-weight:900;letter-spacing:.06em;line-height:1.25;pointer-events:none}
+.rarityBadge.rarity-R{background:#365a7d}.rarityBadge.rarity-SR{background:#6e5636}.rarityBadge.rarity-SSR{background:#8c443c}.rarityBadge.rarity-LEGEND{background:#5c4a78}
+.tryOnBtn{background:#26292c!important;border:1px solid #8a8f91!important;color:#f0eade!important;border-radius:6px;min-height:38px;padding:7px 13px;font-weight:800;cursor:pointer}
+#lockerActionBtn,#shopActionBtn{background:#8c443c!important;border:1px solid #b35a4e!important;color:#fff0e3!important;border-radius:6px!important;box-shadow:none!important}
+#lockerActionBtn:disabled,#shopActionBtn:disabled{background:#26292c!important;border-color:#43484b!important;color:#9a9a94!important}
+#endPanel{align-items:center;gap:8px!important;width:min(720px,96%)!important}
+#rematchStatus:empty{display:none}#rematchStatus{flex:0 0 100%;order:-2;text-align:center;color:#f0eade;font-size:clamp(13px,1.7cqw,18px);font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.8);min-height:1.3em}
+#endPanel #rematchBtn{order:-1;flex:1 1 100%;min-height:clamp(58px,8cqw,76px);font-size:clamp(23px,3.2cqw,32px)!important;background:#8c443c!important;border:1px solid #c96a5e!important;color:#fff0e3!important;border-radius:7px!important}
+#endPanel button:not(#rematchBtn){min-height:42px;font-size:15px!important;background:#26292c!important;border:1px solid #43484b!important;color:#f0eade!important;border-radius:6px!important}
+#endPanel #nextLevelBtn{background:#3a3f42!important;border-color:#565d60!important}
+#replayOverlay{position:absolute;z-index:60;left:50%;bottom:4%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(23,25,27,.88);border:1px solid #565d60;border-radius:7px;padding:8px 10px 8px 16px;color:#f0eade;font-weight:900;letter-spacing:.06em}
+#replaySkipBtn{background:#8c443c;border:1px solid #b35a4e;color:#fff0e3;border-radius:6px;min-height:38px;padding:7px 16px;font-weight:900;cursor:pointer}
+@media(max-height:450px){
+ #lobbyPanel #lobbyModes #lobbyRankedBtn{min-height:36px!important;font-size:15px!important}
+ #lobbyPanel #lobbyModes #lobbyChallengeBtn{padding-left:38px!important}
+ #lobbyNewsText{display:block!important;max-width:30vw}
+ #lobbyLangBtn{display:none!important}
+ .recordGrid{grid-template-columns:1fr 1fr}.recordRoadmap ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #recordPanel{inset:2% 3%;padding:8px 10px}.recordHead{padding-bottom:6px;margin-bottom:8px}.recordHead h2{font-size:22px}.recordGrid{gap:8px}.recordCard{padding:8px 10px}.recordCard p{font-size:11px;line-height:1.4}#recordCurrentRank{font-size:26px}
+ #endPanel #rematchBtn{min-height:54px;font-size:23px!important}
+}
+body.portraitRotated #lobbyPanel #lobbyModes #lobbyRankedBtn{min-height:36px!important;font-size:15px!important}
+body.portraitRotated #lobbyPanel #lobbyModes #lobbyChallengeBtn{padding-left:38px!important}
+body.portraitRotated #lobbyNewsText{display:block!important;max-width:30vw}
+body.portraitRotated #lobbyLangBtn{display:none!important}
+
 </style>
 </head>
 <body>
@@ -1921,9 +1989,9 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
       <div id="lobbyMain">
         <div id="lobbyModes">
           <h3>対戦モード</h3>
-          <button class="lobbyModeBtn" id="lobbyQuickBtn">クイックマッチ<small>オンラインで今すぐ対戦</small></button>
+          <button class="lobbyModeBtn" id="lobbyQuickBtn">クイックマッチ<small id="weeklyEventQuick">オンラインで今すぐ対戦／定時対戦会 毎週土曜20:00〜21:00</small></button>
           <button class="lobbyModeBtn" id="lobbyRankedBtn">ランクマッチ<small>実力を競い、ランクを上げる</small></button>
-          <button class="lobbyModeBtn" id="lobbyRoomBtn">プライベート<small>ルームで対戦</small></button>
+          <button class="lobbyModeBtn" id="lobbyRoomBtn">友達と対戦<small>プライベートルーム・招待リンク</small></button>
           <details id="lobbyCpuOptions">
             <summary>CPU戦</summary>
             <div id="lobbyCpuControls">
@@ -1948,8 +2016,8 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
             </div>
           </details>
           <button class="lobbyModeBtn" id="lobbyPracticeBtn">訓練場<small>基本操作を練習</small></button>
-          <button class="lobbyModeBtn" id="lobbySpectateBtn">観戦<small>対戦を観戦</small></button>
-          <button class="lobbyModeBtn lobbyIconBtn" id="lobbyBattlePassBtn">バトルパス<small id="lobbyBpSub">未解放（準備中）</small></button>
+          <button class="lobbyModeBtn" id="lobbyChallengeBtn">チャレンジ<small>回避練習 HOPから開始</small></button>
+          <button class="lobbyModeBtn lobbyIconBtn" id="lobbyRecordBtn">戦績<small>ランク・収益化の道筋</small></button>
           <button class="lobbyModeBtn lobbyIconBtn" id="lobbyLockerBtn">ロッカー<small>スキン変更</small></button>
           <button class="lobbyModeBtn lobbyIconBtn" id="lobbySetPackBtn">ショップ<small>一式パック</small></button>
           <button class="lobbyModeBtn lobbyIconBtn" id="lobbySettingsBtn">設定<small>音量・言語</small></button>
@@ -1963,7 +2031,7 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
           <details id="lobbyProfile"><summary><span id="lobbyProfileName">ゲスト</span></summary>
         <div class="lobbyCard">
           <div id="lobbyLevel">プレイヤーLv1</div>
-          <div id="lobbyRank">ランク ブロンズ 1000</div>
+          <div id="lobbyRank">ランク BRONZE 1000</div>
           <div id="lobbyBpLevel">バトルパス 未解放（準備中）</div>
           <div id="lobbyEquipList"></div>
           <button class="smallBtn" id="lobbyTournamentAuraBtn" style="margin-top:6px">大会オーラ：大会スキン装備で使える</button>
@@ -1993,11 +2061,45 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-balance-challenge</span><span id="lobbyNewsText">入力・計測・初回練習・招待・読み込み計測を追加しました</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-nine-improvements</span><span id="lobbyNewsText">更新：定時対戦会・再戦・最終撃破リプレイ・試着を追加／定時対戦会は毎週土曜20:00〜21:00（クイックマッチ）</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
+        <button class="smallBtn" id="lobbySpectateBtn">観戦</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
         <a class="smallBtn" id="lobbyDiscordBtn" href="https://discord.gg/VDvBnZTDjt" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none;border-color:#8b9dff;background:rgba(88,101,242,.35)">公式Discord</a>
         <button class="smallBtn" id="onlineBotBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.18)">日本サーバーボット</button>
+      </div>
+    </div>
+
+    <div id="recordPanel" class="hidden" role="dialog" aria-label="戦績と収益化の道筋">
+      <div class="recordHead"><div><h2>戦績</h2><p>ランクと、今後の運営・収益化の道筋</p></div><button class="smallBtn" id="recordCloseBtn">閉じる</button></div>
+      <div class="recordGrid">
+        <section class="recordCard recordCurrent">
+          <h3>現在のランク</h3>
+          <div id="recordCurrentRank">BRONZE 1000</div>
+          <div id="recordCurrentRecord">0勝 0敗</div>
+          <p>Elo方式（K=32）。勝敗と相手レートで増減します。</p>
+          <p>マッチング範囲：開始 ±100 → 10秒 ±200 → 20秒 ±350 → 30秒以降はさらに拡大。</p>
+          <p>ランク報酬は称号・バッジ・見た目など、性能に影響しないものだけに限定します。</p>
+        </section>
+        <section class="recordCard">
+          <h3>ランク帯</h3>
+          <div class="rankTierList">
+            <span>BRONZE</span><b>〜1099</b><span>SILVER</span><b>1100〜1299</b>
+            <span>GOLD</span><b>1300〜1499</b><span>PLATINUM</span><b>1500〜1699</b>
+            <span>DIAMOND</span><b>1700〜1899</b><span>MASTER</span><b>1900〜2099</b>
+            <span>HIRARI</span><b>2100〜</b>
+          </div>
+        </section>
+        <section class="recordCard recordRoadmap">
+          <h3>収益化の道筋</h3>
+          <ol>
+            <li><b>Phase 1（0〜100人）</b><span>無料体験と品質改善。まず遊べること、つながること、再戦したくなることを磨く。</span></li>
+            <li><b>Phase 2（100〜500人）</b><span>継続率を確認。定時対戦会と再戦導線で、戻ってくる理由を作る。</span></li>
+            <li><b>Phase 3（500〜1000人）</b><span>運営費を整理。サーバー費と更新頻度を見て、無理のない運営にする。</span></li>
+            <li><b>Phase 4（継続利用が安定）</b><span>正式版と外見商品を検討。性能は売らない。</span></li>
+          </ol>
+          <p class="recordNoPay">採用しないもの：性能課金／ランダム抽選／広告復活</p>
+        </section>
       </div>
     </div>
     <button id="fullscreenBtn" aria-label="全画面表示の切り替え">全画面</button>
@@ -2142,8 +2244,9 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
 <div>      <h3>演出</h3>
       <div class="btnRow">
         <button class="smallBtn" id="dopaModeToggle" aria-label="ドパモード切り替え">ドパモード：オフ（目に優しい）</button>
+        <button class="smallBtn" id="effectsToggle" aria-label="撃破と最終撃破リプレイの演出切り替え">撃破・リプレイ演出：オン</button>
       </div>
-      <div id="dopaModeNote" class="settingsHint">通常はフラッシュ・揺れ・集中線を弱め。オンで今までの強い演出に戻る。</div>
+      <div id="dopaModeNote" class="settingsHint">通常はフラッシュ・揺れ・集中線を弱め。オンで今までの強い演出に戻る。撃破・リプレイ演出をオフにすると、最終撃破リプレイも再生しない。</div>
       <div class="btnRow">
         <button class="smallBtn" id="muteToggle">ミュート：オフ</button>
         <button class="smallBtn" id="soundToggle">効果音：オン</button>
@@ -2243,19 +2346,19 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
           <div id="lockerNote">デモ版のため、対戦や広告でコインは増えません。一式パックは1,000コイン均一です。</div>
           <div id="lockerMain">
             <div id="lockerCatNav">
-              <button class="smallBtn lockerTab" data-cat="char">👕 スキン</button>
-              <button class="smallBtn lockerTab" data-cat="weapon">🔫 武器スキン</button>
-              <button class="smallBtn lockerTab" data-cat="setpack">🎁 一式パック</button>
-              <button class="smallBtn lockerTab" data-cat="trail">✨ 弾道スキン</button>
-              <button class="smallBtn lockerTab" data-cat="bullet">● 玉スキン</button>
-              <button class="smallBtn lockerTab" data-cat="kill">★ キルモーション</button>
-              <button class="smallBtn lockerTab" data-cat="bg">▦ 背景</button>
+              <button class="smallBtn lockerTab" data-cat="setpack">一式</button>
+              <button class="smallBtn lockerTab" data-cat="char">スキン</button>
+              <button class="smallBtn lockerTab" data-cat="weapon">武器</button>
+              <button class="smallBtn lockerTab" data-cat="trail">弾道</button>
+              <button class="smallBtn lockerTab" data-cat="bullet">玉</button>
+              <button class="smallBtn lockerTab" data-cat="kill">キルモーション</button>
+              <button class="smallBtn lockerTab" data-cat="bg">背景</button>
             </div>
             <div id="lockerPreviewBox">
               <canvas id="lockerPreview" width="1000" height="680"></canvas>
               <div id="lockerPreviewName"></div>
               <button id="lockerActionBtn">装備する</button>
-              <div id="lockerPreviewSubRow"><button class="smallBtn" id="lockerFavoriteBtn">☆ お気に入り</button><button class="smallBtn" id="lockerPreviewBtn">⛶ プレビュー</button></div>
+              <div id="lockerPreviewSubRow"><button class="smallBtn tryOnBtn" id="lockerTryOnBtn">訓練場で試着</button><button class="smallBtn" id="lockerFavoriteBtn">☆ お気に入り</button><button class="smallBtn" id="lockerPreviewBtn">⛶ プレビュー</button></div>
               <div id="lockerAuraRow">
                 <button class="smallBtn" id="tournamentAuraBtn">大会オーラ：大会スキン装備で使える</button>
                 <button class="smallBtn" id="jellyfishAuraBtn">クラゲオーラ：クラゲ少女装備で使える</button>
@@ -2278,11 +2381,13 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
           <div class="lockerHeadTitle">ショップ</div>
           <div class="lockerHeadSub">スキン・武器・見た目アイテム（一式1,000コイン均一）</div>
           <div id="shopTabs">
-            <button class="shopTabBtn active" data-shop-cat="setpack">★ おすすめ</button>
-            <button class="shopTabBtn" data-shop-cat="char">👕 スキン</button>
-            <button class="shopTabBtn" data-shop-cat="weapon">🔫 武器スキン</button>
-            <button class="shopTabBtn" data-shop-cat="kill">✨ エフェクト</button>
-            <button class="shopTabBtn" data-shop-cat="bg">▦ その他</button>
+            <button class="shopTabBtn active" data-shop-cat="setpack">一式</button>
+            <button class="shopTabBtn" data-shop-cat="char">スキン</button>
+            <button class="shopTabBtn" data-shop-cat="weapon">武器</button>
+            <button class="shopTabBtn" data-shop-cat="trail">弾道</button>
+            <button class="shopTabBtn" data-shop-cat="bullet">玉</button>
+            <button class="shopTabBtn" data-shop-cat="kill">キルモーション</button>
+            <button class="shopTabBtn" data-shop-cat="bg">背景</button>
           </div>
           <button id="shopPickup" type="button">
             <canvas id="shopPickupCanvas" width="880" height="360"></canvas>
@@ -2291,7 +2396,7 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
           </button>
           <div id="shopLineupTitle">本日のラインナップ</div>
           <div id="shopLineup"></div>
-          <div id="shopActionRow"><span id="shopSelectedName"></span><button id="shopActionBtn" type="button">装備する</button><span id="shopStatus"></span></div>
+          <div id="shopActionRow"><span id="shopSelectedName"></span><button class="tryOnBtn" id="shopTryOnBtn" type="button">訓練場で試着</button><button id="shopActionBtn" type="button">装備する</button><span id="shopStatus"></span></div>
           <button id="shopBattlePass" type="button">
             <b>🎫 バトルパス</b><span>未解放（準備中）・購入はできません</span><em>準備中 ›</em>
           </button>
@@ -2313,7 +2418,9 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
       </div>
     </div>
     <button id="stopBtn" class="hidden">ロビーへ</button>
+    <div id="replayOverlay" class="hidden"><span>最終撃破リプレイ</span><button id="replaySkipBtn" type="button">スキップ</button></div>
     <div id="endPanel" class="hidden">
+      <div id="rematchStatus" aria-live="polite"></div>
       <div id="endXp" style="position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;font-size:15px;font-weight:bold;color:#ffe9a8;text-shadow:0 2px 8px rgba(0,0,0,.8)"></div>
       <div id="rankResult" class="hidden" style="position:absolute;left:50%;top:-54px;transform:translateX(-50%);white-space:nowrap;font-size:18px;font-weight:bold;color:#ffe259;text-shadow:0 2px 8px rgba(0,0,0,.8)"></div>
       <button id="nextLevelBtn" class="hidden">次：Lv2に挑む</button>
@@ -2366,12 +2473,12 @@ body.portraitRotated #lobbyPanel #lobbyModes #trainCountRow .smallBtn{min-height
   </div>
   <div id="rotateGuide" role="note"><span id="rotateGuideText">スマホを横向きにすると大きく遊べるよ</span><button id="rotateGuideBtn" type="button">全画面で横向き</button></div>
 </div>
-<script src="anime-atlas.js?v=v2027.01.01-balance-challenge"></script>
-<script src="anime-atlas-hq.js?v=v2027.01.01-balance-challenge"></script>
-<script src="anime-idle-hq.js?v=v2027.01.01-balance-challenge"></script>
+<script src="anime-atlas.js?v=v2027.01.01-nine-improvements"></script>
+<script src="anime-atlas-hq.js?v=v2027.01.01-nine-improvements"></script>
+<script src="anime-idle-hq.js?v=v2027.01.01-nine-improvements"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.01-balance-challenge';
+const BUILD_VERSION='v2027.01.01-nine-improvements';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -3441,7 +3548,7 @@ function sanitizeLayout(raw){
   return out;
 }
 const savedSettings=storageGet(SETTINGS_KEY)||{};
-let settings=Object.assign({showJumpButton:true,soundOn:true,bgmOn:true,bgmTrack:'nipponametsuchi',bgmLoop:true,trainMatches:100,mapId:'arena',attackMode:'stick',tapAim:true,bgmVolume:100,sfxVolume:100,gunVolume:100,killVolume:100,footstepVolume:100,keyboardOn:true,keyboardVolume:80,mouseOn:true,mouseVolume:80,streamBanner:true,streamBgmTrack:'asmr',streamAsmrMigrated:false,camFollow:100,muted:false,stickSensitivity:130,practiceDelayMs:0,dopaMode:false,coins:300,noAds:false,bpXp:0,bpPremium:false,bpClaimed:{free:[],premium:[]},skins:{char:'standard',weapon:'standard',trail:'standard',bullet:'standard',aura:'none',motion:'none',foot:'none',kill:'none',bg:'fantasy'},ownedSkins:{char:['standard'],weapon:['standard'],trail:['standard'],bullet:['standard'],aura:['none'],motion:['none'],foot:['none'],kill:['none'],bg:['fantasy']}},savedSettings);
+let settings=Object.assign({showJumpButton:true,soundOn:true,bgmOn:true,bgmTrack:'nipponametsuchi',bgmLoop:true,trainMatches:100,mapId:'arena',attackMode:'stick',tapAim:true,bgmVolume:100,sfxVolume:100,gunVolume:100,killVolume:100,footstepVolume:100,keyboardOn:true,keyboardVolume:80,mouseOn:true,mouseVolume:80,streamBanner:true,streamBgmTrack:'asmr',streamAsmrMigrated:false,camFollow:100,muted:false,stickSensitivity:130,practiceDelayMs:0,dopaMode:false,effectsOff:false,coins:300,noAds:false,bpXp:0,bpPremium:false,bpClaimed:{free:[],premium:[]},skins:{char:'standard',weapon:'standard',trail:'standard',bullet:'standard',aura:'none',motion:'none',foot:'none',kill:'none',bg:'fantasy'},ownedSkins:{char:['standard'],weapon:['standard'],trail:['standard'],bullet:['standard'],aura:['none'],motion:['none'],foot:['none'],kill:['none'],bg:['fantasy']}},savedSettings);
 if(settings.attackMode!=='button')settings.attackMode='stick'; // 攻撃方式はスティック／ボタンの2択、既定はスティック
 attackMode=settings.attackMode;
 if(typeof settings.tapAim!=='boolean')settings.tapAim=true; // タップエイム（PCマウス式）既定オン
@@ -3463,6 +3570,7 @@ settings.streamBanner=settings.streamBanner!==false;
 settings.camFollow=isFinite(settings.camFollow)?clamp(settings.camFollow,0,150):100; // 視点の寄せ（既定100%、0で固定視点）
 if(typeof settings.muted!=='boolean')settings.muted=false;
 if(typeof settings.dopaMode!=='boolean')settings.dopaMode=false; // 既定は目に優しい弱め演出。オンで従来の強い演出
+if(typeof settings.effectsOff!=='boolean')settings.effectsOff=false; // 撃破タイムライン／最終撃破リプレイの演出オフ
 settings.stickSensitivity=isFinite(settings.stickSensitivity)?clamp(Math.round(settings.stickSensitivity/10)*10,60,220):130;
 stickSensitivity=settings.stickSensitivity;
 const PRACTICE_DELAY_OPTIONS=[0,20,40,60,100];
@@ -6176,7 +6284,18 @@ window.__oneShotNoAdsResult=function(owned,error,priceLabel){
   syncRewardedButtons();
 };
 function coinsLabel(){ return coinsInfinite()?'コイン ∞':'コイン '+settings.coins; }
-function localSkinPayload(){ return {char:settings.skins.char,weapon:settings.skins.weapon,trail:settings.skins.trail,bullet:settings.skins.bullet||'standard',aura:effectiveAuraForCombo(settings.skins),motion:'none',foot:'none',kill:settings.skins.kill,bg:settings.skins.bg,jellyfishAura:jellyfishAuraOn()}; }
+let tryOnCombo=null; // 訓練場だけの一時装備。settings.skins／ownedSkins／coinsは変更しない
+function tryOnPayload(){
+  if(!tryOnCombo)return null;
+  return {char:tryOnCombo.char,weapon:tryOnCombo.weapon,trail:tryOnCombo.trail,
+    bullet:tryOnCombo.bullet||'standard',aura:effectiveAuraForCombo(tryOnCombo),
+    motion:'none',foot:'none',kill:tryOnCombo.kill,bg:tryOnCombo.bg,
+    jellyfishAura:tryOnCombo.char==='img_jellyfish'?jellyfishAuraOn():true};
+}
+function localSkinPayload(){
+  if(typeof mode!=='undefined'&&mode==='practice'&&tryOnCombo)return tryOnPayload();
+  return {char:settings.skins.char,weapon:settings.skins.weapon,trail:settings.skins.trail,bullet:settings.skins.bullet||'standard',aura:effectiveAuraForCombo(settings.skins),motion:'none',foot:'none',kill:settings.skins.kill,bg:settings.skins.bg,jellyfishAura:jellyfishAuraOn()};
+}
 function applySkinsToFighter(f,skins){
   if(!f)return;
   const sk=skins||{};
@@ -6498,6 +6617,18 @@ function setDopaMode(on){
   }
 }
 function toggleDopaMode(){ setDopaMode(!settings.dopaMode);playSfx('ui'); }
+function effectsEnabled(){ return !settings.effectsOff; }
+function syncEffectsToggle(){
+  const t=document.getElementById('effectsToggle');if(!t)return;
+  t.textContent='撃破・リプレイ演出：'+(effectsEnabled()?'オン':'オフ');
+  t.classList.toggle('active',effectsEnabled());
+  t.setAttribute('aria-pressed',effectsEnabled()?'true':'false');
+}
+function toggleEffects(){
+  settings.effectsOff=!settings.effectsOff;storageSet(SETTINGS_KEY,settings);
+  if(settings.effectsOff&&typeof clearReplayState==='function')clearReplayState();
+  syncEffectsToggle();playSfx('ui');
+}
 let settingsOpen=false;
 let keyBindOpen=false; // キー設定パネル表示中（訓練場の一時停止判定用）
 function openSettings(){
@@ -8685,6 +8816,10 @@ let shake=0,slowmo=0,roundState='title',roundTimer=0,winner=null;
 // ドパ演出（見た目だけ。判定・物理・通信には一切触らない）
 let dopa={flash:0,flashColor:'255,255,255',zoom:0,rings:[],banner:null,
   streak:0,lastScorer:-1,confettiT:0,heartT:0};
+let killTimeline=null;
+let replayBuffer=[],replayPending=null,replayReady=null,replayActive=false;
+let replayFrames=[],replayStartedAt=0,replayDuration=0,replayFrameIndex=0;
+let replayLastRoundState='title';
 let countFull=false,goFlashT=0,lastCountNum=0; // スマブラ風3・2・1カウントダウン（試合開始時）
 let countDur=2.4,vsDur=0; // 対戦バナー(VS画面)はcountの前半。roundTimer>countDurの間がVS
 function startVsCount(vs,count){ vsDur=vs;countDur=count;roundState='count';roundTimer=vs+count;countFull=true;lastCountNum=0; }
@@ -8811,7 +8946,9 @@ function resetPositions(){
   Object.assign(p2,{x:sp2.x,y:sp2.y,prevX:sp2.x,prevY:sp2.y,vx:0,vy:0,face:-1,alive:true,jumps:0,dashCd:0,shootCd:1.2,counterCd:0,counterT:0,counterFxT:0,counterBufT:0,dashBuf:0,shootBuf:0,strafeBufT:0,slideT:0,dashStock:2,dashRegenT:0,dropT:0,crouch:false,fastFall:false,momentumT:0,strafeT:0,strafeCd:0,strafeChain:0,strafeArmed:true,lastStrongMoveSign:0,prevMoveX:0,dashReverseWindowT:0,dashReversed:false,motionHist:[]});
   bullets=[];particles=[];killFx=[];fightAge=0;touch.shootQueued=false;touch.counterQueued=false;touch.counterStartQueued=false;
 }
+function hidePracticeControls(){for(const id of ['practiceTurretBtn','practiceDelayBtn','practiceSettingsBtn','practiceCenterControls']){const el=document.getElementById(id);if(el)el.classList.add('hidden');}}
 function startMatch(){
+  tryOnCombo=null;clearReplayState();hidePracticeControls();
   recordMode=false;recordAuto=false;
   streamMode=false;p1.showy=false;p2.showy=false;
   applyMatchSkins(p1,true);
@@ -8962,6 +9099,7 @@ function recordBotInput(f,foe,dt){
   return inp;
 }
 function startRecordBot(auto){
+  tryOnCombo=null;clearReplayState();hidePracticeControls();
   recordMode=true;recordAuto=!!auto;recordAutoT=0;streamMode=false;
   p1.showy=false;p2.showy=false;
   if(recordAuto){
@@ -8987,6 +9125,7 @@ function startRecordBot(auto){
   updateBgm();
 }
 function startSpectate(stream,auto){
+  tryOnCombo=null;clearReplayState();hidePracticeControls();
   recordMode=false;recordAuto=false;
   streamMode=!!stream;
   if(streamMode)streamMatches=auto?streamMatches+1:1;
@@ -9137,6 +9276,7 @@ function respawnPracticeFighter(f){
     counterBufT:0,shootCd:f===p1?0:999,practiceInvulnT:0.8});
 }
 function startPractice(fromFirstLaunch){
+  tryOnCombo=null;clearReplayState();
   resetAllTouchInputs();
   applyMatchSkins(p1,true);
   mode='practice';gameEl.classList.remove('spectating');
@@ -9230,6 +9370,7 @@ function updatePracticeTurret(dt){
   burst(gx,gy,'#ffe259',4,120);
 }
 function stopToTitle(){
+  tryOnCombo=null;clearReplayState();
   resetAllTouchInputs();
   if(typeof endDodge==='function')endDodge();
   if(tutorialStep>=0){ // スキップしたら次回は出さない
@@ -9256,9 +9397,57 @@ function stopToTitle(){
 }
 // 対戦終了画面のボタン（再戦／タイトルへ戻る）。
 // 勝敗が決まったら必ず中央に出し、それ以外の状態では隠す。
+
+function resetRematchState(){
+  if(typeof online==='undefined')return;
+  online.rematchWantSelf=false;online.rematchWantPeer=false;online.rematchPeerLeft=false;
+}
+function updateRematchUi(show){
+  const btn=document.getElementById('rematchBtn');
+  const st=document.getElementById('rematchStatus');
+  if(!btn||!st)return;
+  if(!show){ st.textContent='';return; }
+  if(typeof online!=='undefined'&&online.rematchPeerLeft){
+    btn.textContent='次の試合へ';
+    st.textContent='相手が退出しました。次の試合を探せます。';
+    return;
+  }
+  if(mode==='online'){
+    if(online.rematchWantSelf&&online.rematchWantPeer){
+      btn.textContent='再戦開始…';
+      st.textContent='自分：再戦希望済み／相手：再戦希望済み';
+    }else if(online.rematchWantSelf){
+      btn.textContent='再戦希望済み（相手待ち）';
+      st.textContent='自分：再戦希望済み／相手：未選択';
+    }else if(online.rematchWantPeer){
+      btn.textContent='相手が再戦希望中・再戦する';
+      st.textContent='自分：未選択／相手：再戦希望済み';
+    }else{
+      btn.textContent='再戦する';
+      st.textContent='再戦は、両者が希望すると始まります。';
+    }
+  }else{
+    st.textContent='';
+  }
+}
+function handleOnlinePeerLeft(){
+  if(mode==='online'&&roundState==='over'&&winner){
+    online.rematchPeerLeft=true;online.connected=false;online.connecting=false;
+    updateRematchUi(true);
+    return true;
+  }
+  return false;
+}
+function nextMatchFromEnd(){
+  const ranked=!!(typeof online!=='undefined'&&online.ranked);
+  onlineCleanup();
+  stopToTitle();
+  lobbyToOnlinePanel(ranked?'ranked':'quick');
+  onlineMatchmake(ranked);
+}
 let _endPanelShown=null;
 function syncEndPanel(){
-  const show=(roundState==='over'&&!!winner&&!(mode==='spectate'&&streamMode)&&!(recordMode&&recordAuto)); // 配信用は自動で次試合へ
+  const show=(roundState==='over'&&!!winner&&!(mode==='spectate'&&streamMode)&&!(recordMode&&recordAuto)&&!replayBlocksEndPanel()); // 配信用は自動で次試合へ／最終撃破リプレイ中は終了画面を遅らせる
   if(show&&!_endPanelShown){
     const meWon=mode==='online'?(winner===(online.role==='host'?p1:p2)):(mode==='player'&&winner===p1);
     if(mode!=='spectate'){ const xp=100+(meWon?50:0);
@@ -9271,11 +9460,12 @@ function syncEndPanel(){
     syncRewardedButtons();
   }
   if(show&&typeof applyRankedResult==='function')applyRankedResult();
+  updateRematchUi(show);
   if(show===_endPanelShown)return; _endPanelShown=show;
   document.getElementById('endPanel').classList.toggle('hidden',!show);
   if(show){ const b=document.getElementById('rematchBtn');if(b)b.textContent='再戦';
     const pb=document.getElementById('endPreregBtn');
-    if(pb)pb.classList.toggle('hidden',streamMode||(typeof onboardingPreregDone==='function'&&onboardingPreregDone()));
+    if(pb)pb.classList.toggle('hidden',streamMode||syncPreregUi());
     // CPU戦の終了導線: 勝ったら次のLvを主ボタンに、大敗したらLv下げ/訓練場を出す
     const nextBtn=document.getElementById('nextLevelBtn');
     const lowerBtn=document.getElementById('lowerLevelBtn');
@@ -9290,16 +9480,24 @@ function syncEndPanel(){
       if(bigLoss&&lv>1)lowerBtn.textContent='Lvを下げて再戦（Lv'+(lv-1)+'）'; }
     if(pracBtn)pracBtn.classList.toggle('hidden',!bigLoss);
     if(b&&isCpuMatch)b.textContent=(meWonCpu&&lv<5)||bigLoss?'同じLvで再戦':'再戦';
+    updateRematchUi(true);
   }
 }
 function rematchFromEnd(){
   if(roundState!=='over')return;
+  if(typeof replayActive!=='undefined'&&replayActive){ skipFinalReplay();return; }
+  if(mode==='online'&&online.rematchPeerLeft){ nextMatchFromEnd();return; }
   if(mode==='online'){
-    if(online.serverAuth){ onlineSend({t:'restart'});
-      const b=document.getElementById('rematchBtn');if(b)b.textContent='再戦を準備中…'; }
-    else if(online.role==='host'){ startOnlineMatch('host');onlineSend(onlineSnapshot()); }
-    else{ onlineSend({t:'restart'});
-      const b=document.getElementById('rematchBtn');if(b)b.textContent='相手待ち…'; }
+    if(online.rematchWantSelf){ updateRematchUi(true);return; }
+    online.rematchWantSelf=true;updateRematchUi(true);
+    if(online.serverAuth){
+      if(!onlineRelaySend({t:'restart'}))onlineSend({t:'restart'});
+    }else if(online.role==='host'){
+      onlineSend({t:'rematch-want'});
+      if(online.rematchWantPeer){ startOnlineMatch('host');onlineSend(onlineSnapshot()); }
+    }else{
+      onlineSend({t:'restart'});
+    }
   }
   else if(recordMode)startRecordBot(recordAuto);
   else if(mode==='spectate')startSpectate(streamMode);
@@ -9369,7 +9567,8 @@ const online={role:null,peer:null,conn:null,pc:null,dc:null,ws:null,queueWs:null
   joinTimer:0,iceTimer:0,joinAttempt:0,reconnects:0,
   inputQueue:[],ackSeq:0,ackState:null,inputHistory:[],oppManeuver:0,oppPrevVel:null,epoch:0,selfOff:{x:0,y:0},
   rtcState:null,rtcTimer:0,rtcCapTimer:0,peerCap:false,rtcIceQueue:[],rtcStartedAt:0,connectMs:0,serverAuth:false,
-  paused:false,intentionalLeave:false,resume:null,resumeSync:false,resumeUsedMs:0,resumeCountMatch:0};
+  paused:false,intentionalLeave:false,resume:null,resumeSync:false,resumeUsedMs:0,resumeCountMatch:0,
+  rematchWantSelf:false,rematchWantPeer:false,rematchPeerLeft:false,queueStartedAt:0,queueStatusTimer:0};
 // 通信診断（開発者用）: 表示だけ。IPアドレスは取得・表示・保存しない。
 const netDiag={fps:0,lastFrameAt:0,serverRtt:null,p2pRtt:null,serverPingT0:0,p2pPingT0:0,
   inputAckMs:null,inputSentAt:new Map(),lastAckSeqSeen:0,corrections:0,lastCorrectionAt:0,
@@ -9629,6 +9828,7 @@ function onlineRelaySend(obj){
   return false;
 }
 function onlineCleanup(){
+  resetRematchState();
   if(online.resume){ clearTimeout(online.resume.timer);online.resume=null; }
   online.paused=false;online.resumeSync=false;netResumeBanner(null);
   netDiag.unstableShown=false;
@@ -9638,6 +9838,7 @@ function onlineCleanup(){
   online.rtcState=null;online.peerCap=false;online.rtcIceQueue=[];
   try{ if(online.ws)online.ws.close(); }catch(e){}
   try{ if(online.queueWs)online.queueWs.close(); }catch(e){}
+  clearInterval(online.queueStatusTimer);online.queueStatusTimer=0;
   online.ws=null;online.queueWs=null;online.transport=null;online.matchmaking=false;
   try{ if(online.conn)online.conn.close(); }catch(e){}
   try{ if(online.peer)online.peer.destroy(); }catch(e){}
@@ -9649,6 +9850,7 @@ function onlineCleanup(){
   online.remoteInput={x:0,y:0,jump:false,jumpHeld:false,dash:false,shoot:false,counter:false};
 }
 function onlineFail(msg){
+  if(handleOnlinePeerLeft())return; // 試合終了後の退出は終了画面で次の試合へ案内する
   const wasInMatch=(mode==='online');
   onlineCleanup();
   if(wasInMatch)stopToTitle();
@@ -9673,6 +9875,7 @@ function onlineWatchIce(conn,role){
   },1000);
 }
 function startOnlineMatch(role){
+  tryOnCombo=null;clearReplayState();resetRematchState();hidePracticeControls();
   applyMatchSkins(role==='guest'?p2:p1);
   mode='online';gameEl.classList.remove('spectating');online.role=role;online.connected=true;online.connecting=false;
   online.lastRemoteAt=performance.now();online.lastSentAt=0;online.seq=0;online.inputSeq=0;online.lastSnapSeq=0;online.lastInputSeq=0;online.rtt=60;online.ackT=0;online.localInput=null;
@@ -10041,14 +10244,8 @@ function onlineApplySnapshot(snap){
     countRound(scores[selfIdx]>online.prevScores[selfIdx]);
   if(scores[0]!==online.prevScores[0]||scores[1]!==online.prevScores[1]){
     const victim=scores[0]>online.prevScores[0]?p2:p1;
-    burst(victim.x+victim.w/2,victim.y+victim.h/2,victim.color,42,420);
-    burst(victim.x+victim.w/2,victim.y+victim.h/2,'#ffffff',16,260);
     const scorer=victim===p2?p1:p2;
-    spawnKillFx(scorer,victim); // 相手のキルモーション音もここで鳴る
-    shake=Math.max(shake,22);
-    dopaKill(scorer,victim,'ワンパン！');
-    floaters.push({x:victim.x+victim.w/2,y:victim.y-24,text:'ワンパン！',t:0,color:'#ffe259'});
-    if(!scorer.skinKill||scorer.skinKill==='none')playSfx('hit');
+    startKillTimeline(scorer,victim,'ワンパン！','shot',online.prevScores.slice());
     online.prevScores=scores;
   }
   if(prevState==='count'&&roundState==='fight'){ goFlashT=0.55;playSfx('go'); }
@@ -10151,8 +10348,22 @@ function onlineOnData(data){
     onlineApplySnapshot(onlineExpandSnapshot(msg));
   }else if(msg.t==='vsSkip'&&online.role==='host'){
     if(vsActive()){ roundTimer=countDur;onlineSend(onlineSnapshot()); }
-  }else if(msg.t==='restart'&&online.role==='host'){
-    if(roundState==='over'){ startOnlineMatch('host');onlineSend(onlineSnapshot()); }
+  }else if(msg.t==='rematch-want'){
+    online.rematchWantPeer=true;updateRematchUi(roundState==='over');
+  }else if(msg.t==='rematch-state'){
+    const selfKey=online.role==='guest'?'guest':'host';
+    const peerKey=selfKey==='host'?'guest':'host';
+    online.rematchWantSelf=!!msg[selfKey];
+    online.rematchWantPeer=!!msg[peerKey];
+    updateRematchUi(roundState==='over');
+  }else if(msg.t==='restart'){
+    online.rematchWantPeer=true;
+    if(online.serverAuth){
+      if(online.rematchWantSelf)onlineRelaySend({t:'restart'});
+      updateRematchUi(roundState==='over');
+    }else if(online.role==='host'&&roundState==='over'&&online.rematchWantSelf){
+      startOnlineMatch('host');onlineSend(onlineSnapshot());
+    }else updateRematchUi(roundState==='over');
   }else if(msg.t==='bye'){
     onlineFail('相手が退出したよ。もう一度プライベートを押すか、コードで参加してね。');
   }
@@ -10451,8 +10662,14 @@ function onlineTryRelay(role,code,opts){
 }
 
 // --- ランク／レート（端末保存） ---
-const RANK_TIERS=[[1700,'マスター'],[1500,'ダイヤ'],[1300,'プラチナ'],
-  [1100,'ゴールド'],[900,'シルバー'],[0,'ブロンズ']];
+const RANK_TIERS=[[2100,'HIRARI'],[1900,'MASTER'],[1700,'DIAMOND'],
+  [1500,'PLATINUM'],[1300,'GOLD'],[1100,'SILVER'],[0,'BRONZE']];
+function rankedMatchRange(waitedMs){
+  if(waitedMs>=30000)return Infinity;
+  if(waitedMs>=20000)return 350;
+  if(waitedMs>=10000)return 200;
+  return 100;
+}
 function loadRating(){
   try{
     const r=JSON.parse(localStorage.getItem('onehit-rating')||'null');
@@ -10463,7 +10680,7 @@ function loadRating(){
 }
 function rankName(rating){
   for(const [min,name] of RANK_TIERS)if(rating>=min)return name;
-  return 'ブロンズ';
+  return 'BRONZE';
 }
 // プレイヤーレベル（2026-12-26 本人指示「レベルを表示しようあとランク」）。
 // バトルパスLv（最大20）とは別の通算レベル。経験値は試合終了+100／勝利+50で
@@ -10511,8 +10728,18 @@ function onlineMatchmake(ranked){
   online.matchmaking=true;online.ranked=!!ranked;online.connecting=true;
   const gen=online.gen;
   const myRating=loadRating().rating;online.myRating=myRating;
-  onlineSetStatus(ranked?('ランクマッチの相手を探してるよ…（'+rankName(myRating)+' '+myRating+'）')
-                        :'クイックマッチの相手を探してるよ…','');
+  online.queueStartedAt=performance.now();
+  const queueStatus=()=>{
+    if(online.gen!==gen||!online.matchmaking)return;
+    if(ranked){
+      const waited=performance.now()-online.queueStartedAt;
+      const range=rankedMatchRange(waited);
+      onlineSetStatus('ランクマッチの相手を探してるよ…（'+rankName(myRating)+' '+myRating+
+        '／許容差 '+(range===Infinity?'拡大中（制限なし）':'±'+range)+'）','');
+    }else onlineSetStatus('クイックマッチの相手を探してるよ…','');
+  };
+  queueStatus();
+  online.queueStatusTimer=setInterval(queueStatus,1000);
   let ws;
   try{
     ws=new WebSocket(onlineRelayBase()+'/queue/'+(ranked?'ranked?rating='+myRating:'quick'));
@@ -11697,22 +11924,215 @@ function drawKillFx(){
     drawKillFxShape(ctx,fx.id,fx.x,fx.y,Math.min(1,fx.t/fx.life),fx.seed,fx.color,1);
 }
 
+
+// ---------- 撃破タイムライン／最終撃破リプレイ ----------
+// 判定・得点・通信は即時に確定し、見た目だけを段階表示する。
+// 0〜60ms命中強調、60〜150ms衝撃、150〜400ms装備中キル演出、
+// 400〜650msスコア更新、650ms以降は次ラウンド／リプレイ準備。
+function displayScoreFor(f){
+  if(killTimeline&&performance.now()-killTimeline.startedAt<400)
+    return killTimeline.scoresBefore[f===p1?0:1];
+  return f.score;
+}
+function replayEligible(){
+  return effectsEnabled()&&!simMode&&!recordMode&&mode!=='spectate'&&
+    mode!=='practice'&&mode!=='title';
+}
+function startKillTimeline(scorer,victim,label,cause,scoresBefore){
+  if(simMode||!scorer||!victim)return;
+  const now=performance.now();
+  killTimeline={startedAt:effectsEnabled()?now:now-400,
+    scorerIdx:scorer===p1?0:1,victimIdx:victim===p1?0:1,
+    label:label||'ワンパン！',cause:cause||'shot',
+    scoresBefore:(scoresBefore||[p1.score,p2.score]).slice(),
+    scoresAfter:[p1.score,p2.score],
+    x:victim.x+victim.w/2,y:victim.y+victim.h/2,
+    stage60:false,stage150:false,stage400:false,stage650:false,
+    final:scorer.score>=WIN_SCORE};
+  if(effectsEnabled()){
+    burst(killTimeline.x,killTimeline.y,victim.color,42,420);
+    burst(killTimeline.x,killTimeline.y,'#ffffff',16,260);
+    dopaFlash('255,255,255',0.42);
+    dopaRing(killTimeline.x,killTimeline.y,'#ffffff',120,0.34,6);
+    shake=Math.max(shake,8);
+  }
+  if(killTimeline.final&&replayEligible()){
+    replayPending={freezeAt:now+650,
+      token:mode+'|'+((typeof online!=='undefined'&&online.epoch)||0)+'|'+p1.score+'-'+p2.score};
+    replayReady=null;
+  }
+}
+function processKillTimeline(now){
+  if(!killTimeline)return;
+  const elapsed=now-killTimeline.startedAt;
+  const scorer=killTimeline.scorerIdx===0?p1:p2;
+  const victim=killTimeline.victimIdx===0?p1:p2;
+  if(effectsEnabled()&&elapsed>=60&&!killTimeline.stage60){
+    killTimeline.stage60=true;
+    shake=Math.max(shake,recordMode?6:22);
+    dopaRing(killTimeline.x,killTimeline.y,scorer.color,210,0.48,7);
+    dopaSparks(killTimeline.x,killTimeline.y,'#ffffff',18,560,Math.random()*6.28,6.28);
+  }
+  if(effectsEnabled()&&elapsed>=150&&!killTimeline.stage150){
+    killTimeline.stage150=true;
+    spawnKillFx(scorer,victim); // 装備中キルモーション＋専用音
+    dopaKill(scorer,victim,killTimeline.label);
+    floaters.push({x:killTimeline.x,y:victim.y-24,text:killTimeline.label,t:0,
+      color:'#ffe259',size:recordMode?54:30});
+    if(killTimeline.cause==='fall'||killTimeline.cause==='top')playSfx('fallout');
+    else if(!scorer.skinKill||scorer.skinKill==='none')playSfx('hit');
+    if(mode==='spectate'&&streamMode)playSfx('streamPoint',{score:scorer.score});
+  }
+  if(elapsed>=400)killTimeline.stage400=true;
+  if(elapsed>=650)killTimeline.stage650=true;
+  if(elapsed>1800)killTimeline=null;
+}
+const REPLAY_FIGHTER_FIELDS=['x','y','prevX','prevY','w','h','vx','vy','face','color','dark','name','isCPU',
+  'skinChar','skinWeapon','skinTrail','skinBullet','skinAura','skinMotion','skinFoot','skinKill','skinBg','skinPet','jellyfishAura',
+  'score','alive','ground','jumps','coyote','jumpBuf','dashCd','dashT','shootCd','counterCd','counterT','counterFxT','counterBufT','counterCount',
+  'slideT','wallDir','respawn','dashStock','dashRegenT','dropT','crouch','fastFall','recoilT','momentumT','strafeT','strafeCd','strafeChain','strafeCount','strafeSpeed','strafeArmed','anim','jumpCount','wallJumpCount','wallSliding','showy','_visAimAng'];
+function replayFighterSnapshot(f){
+  const out={};
+  for(const k of REPLAY_FIGHTER_FIELDS)out[k]=f[k];
+  out._vis=f._vis?Object.assign({},f._vis):null;
+  return out;
+}
+function captureReplayState(now){
+  return {t:now,mapId:currentMap.id,roundState,roundTimer,countFull,countDur,vsDur,
+    fightAge,winnerIdx:winner==null?-1:(winner===p1?0:1),shake,slowmo,
+    camTop,camScale,camLeft,camRight,camBottom,camCX,camCY,camBaseTop,timeMs,lastRealDt,
+    p1:replayFighterSnapshot(p1),p2:replayFighterSnapshot(p2),
+    bullets:bullets.map(b=>({id:b.id,x:b.x,y:b.y,px:b.px,py:b.py,vx:b.vx,vy:b.vy,
+      ownerIdx:b.owner===p1?0:1,speed:b.speed,life:b.life,age:b.age,countered:!!b.countered,
+      counterSplit:!!b.counterSplit,threat:!!b.threat,evadeCounted:!!b.evadeCounted,grazed:!!b.grazed,
+      harmlessIdx:b.harmlessTo===p1?0:(b.harmlessTo===p2?1:-1)})),
+    particles:particles.map(v=>Object.assign({},v)),
+    floaters:floaters.map(v=>Object.assign({},v)),
+    killFx:killFx.map(v=>Object.assign({},v)),
+    dopa:{flash:dopa.flash,flashColor:dopa.flashColor,zoom:dopa.zoom,
+      rings:dopa.rings.map(v=>Object.assign({},v)),
+      banner:dopa.banner?Object.assign({},dopa.banner):null,
+      streak:dopa.streak,lastScorer:dopa.lastScorer,confettiT:dopa.confettiT,heartT:dopa.heartT}};
+}
+function applyReplayFighter(f,snap){
+  if(!snap)return;
+  const vis=snap._vis;
+  Object.assign(f,snap);
+  f._vis=vis?Object.assign({},vis):f._vis;
+  f._grad=null;f._gradKey='';f.motionHist=[];
+}
+function applyReplayState(st){
+  if(!st)return;
+  if(st.mapId&&st.mapId!==currentMap.id)applyMap(st.mapId);
+  roundState=st.roundState;roundTimer=st.roundTimer;countFull=st.countFull;
+  countDur=st.countDur;vsDur=st.vsDur;fightAge=st.fightAge;
+  winner=st.winnerIdx===0?p1:(st.winnerIdx===1?p2:null);
+  shake=st.shake;slowmo=st.slowmo;
+  camTop=st.camTop;camScale=st.camScale;camLeft=st.camLeft;camRight=st.camRight;
+  camBottom=st.camBottom;camCX=st.camCX;camCY=st.camCY;camBaseTop=st.camBaseTop;
+  timeMs=st.timeMs;lastRealDt=st.lastRealDt;
+  applyReplayFighter(p1,st.p1);applyReplayFighter(p2,st.p2);
+  bullets=(st.bullets||[]).map(b=>({id:b.id,x:b.x,y:b.y,px:b.px,py:b.py,vx:b.vx,vy:b.vy,
+    owner:b.ownerIdx===0?p1:p2,speed:b.speed,life:b.life,age:b.age,countered:b.countered,
+    counterSplit:b.counterSplit,threat:b.threat,evadeCounted:b.evadeCounted,grazed:b.grazed,
+    harmlessTo:b.harmlessIdx===0?p1:(b.harmlessIdx===1?p2:null)}));
+  particles=(st.particles||[]).map(v=>Object.assign({},v));
+  floaters=(st.floaters||[]).map(v=>Object.assign({},v));
+  killFx=(st.killFx||[]).map(v=>Object.assign({},v));
+  dopa={flash:st.dopa.flash,flashColor:st.dopa.flashColor,zoom:st.dopa.zoom,
+    rings:(st.dopa.rings||[]).map(v=>Object.assign({},v)),
+    banner:st.dopa.banner?Object.assign({},st.dopa.banner):null,
+    streak:st.dopa.streak,lastScorer:st.dopa.lastScorer,
+    confettiT:st.dopa.confettiT,heartT:st.dopa.heartT};
+}
+function clearReplayState(){
+  replayBuffer=[];replayPending=null;replayReady=null;replayActive=false;
+  replayFrames=[];replayFrameIndex=0;replayLastRoundState=typeof roundState!=='undefined'?roundState:'title';
+  const ov=document.getElementById('replayOverlay');
+  if(ov)ov.classList.add('hidden');
+}
+function replayBlocksEndPanel(){
+  return replayActive||!!(replayReady&&roundState==='over')||
+    !!(replayPending&&roundState==='over'&&effectsEnabled());
+}
+function startFinalReplay(now){
+  if(!replayReady||!effectsEnabled())return false;
+  const frames=replayReady.frames||[];
+  replayReady=null;
+  if(frames.length<2)return false;
+  replayFrames=frames;replayActive=true;replayStartedAt=now;replayFrameIndex=0;
+  replayDuration=Math.max(600,frames[frames.length-1].t-frames[0].t);
+  const ov=document.getElementById('replayOverlay');
+  if(ov)ov.classList.remove('hidden');
+  const ep=document.getElementById('endPanel');
+  if(ep)ep.classList.add('hidden');
+  _endPanelShown=false;
+  return true;
+}
+function skipFinalReplay(){
+  if(!replayActive&&!replayReady&&!replayPending)return;
+  replayActive=false;replayFrames=[];replayReady=null;replayPending=null;
+  const ov=document.getElementById('replayOverlay');
+  if(ov)ov.classList.add('hidden');
+  if(typeof syncEndPanel==='function')syncEndPanel();
+}
+function recordReplayFrame(now){
+  if(!replayEligible()){
+    if(replayBuffer.length&&mode!=='online'&&mode!=='player')replayBuffer=[];
+    replayLastRoundState=roundState;
+    return;
+  }
+  if(replayLastRoundState!=='fight'&&roundState==='fight'){
+    replayBuffer=[];
+    if(!replayPending)replayReady=null;
+  }
+  if(replayLastRoundState==='roundEnd'&&roundState==='count')replayBuffer=[];
+  replayLastRoundState=roundState;
+  if(roundState==='fight'||roundState==='roundEnd'||roundState==='over'){
+    replayBuffer.push(captureReplayState(now));
+    while(replayBuffer.length>240||(replayBuffer.length&&now-replayBuffer[0].t>3400))
+      replayBuffer.shift();
+  }
+  if(replayPending&&now>=replayPending.freezeAt){
+    const freezeAt=replayPending.freezeAt;
+    const frames=replayBuffer.filter(f=>f.t>=freezeAt-3000&&f.t<=freezeAt+40);
+    replayReady={frames,token:replayPending.token};
+    replayPending=null;
+  }
+  if(roundState==='over'&&replayReady&&!replayActive)startFinalReplay(now);
+}
+function updateFinalReplay(now){
+  if(replayActive&&now-replayStartedAt>=replayDuration)skipFinalReplay();
+}
+function drawReplayFrame(now){
+  if(!replayActive||!replayFrames.length){ draw();return; }
+  const elapsed=now-replayStartedAt;
+  if(elapsed>=replayDuration){ skipFinalReplay();draw();return; }
+  const target=replayFrames[0].t+elapsed;
+  while(replayFrameIndex<replayFrames.length-1&&
+        replayFrames[replayFrameIndex+1].t<=target)replayFrameIndex++;
+  const current=captureReplayState(now);
+  applyReplayState(replayFrames[replayFrameIndex]);
+  try{ draw(); }finally{ applyReplayState(current); }
+}
 function kill(victim,scorer,cause){
   if(!victim.alive||roundState!=='fight')return;
   if(mode==='practice'){
     if((victim.practiceInvulnT||0)>0)return; // 復帰直後の連続判定を防ぐ
-    burst(victim.x+victim.w/2,victim.y+victim.h/2,victim.color,30,360);
-    burst(victim.x+victim.w/2,victim.y+victim.h/2,'#ffffff',12,220);
-    spawnKillFx(scorer,victim);
-    dopaFlash('255,255,255',0.35);dopa.zoom=Math.max(dopa.zoom,0.7);
-    dopaRing(victim.x+victim.w/2,victim.y+victim.h/2,'#ffffff',170,0.5,8);
-    dopaRing(victim.x+victim.w/2,victim.y+victim.h/2,scorer.color,260,0.65,5);
-    shake=Math.max(shake,10);slowmo=Math.max(slowmo,victim===p2?0.25:0.35);
     const label=victim===p2?'命中！'
       :(cause==='fall'?'場外→復帰':(cause==='top'?'上画面外→復帰':'被弾→復帰'));
-    floaters.push({x:victim.x+victim.w/2,y:victim.y-24,text:label,t:0,color:'#ffe259'});
-    if(cause==='fall'||cause==='top')playSfx('fallout');
-    else if(!scorer.skinKill||scorer.skinKill==='none')playSfx('hit'); // キル音はspawnKillFx側
+    if(effectsEnabled()){
+      burst(victim.x+victim.w/2,victim.y+victim.h/2,victim.color,30,360);
+      burst(victim.x+victim.w/2,victim.y+victim.h/2,'#ffffff',12,220);
+      spawnKillFx(scorer,victim);
+      dopaFlash('255,255,255',0.35);dopa.zoom=Math.max(dopa.zoom,0.7);
+      dopaRing(victim.x+victim.w/2,victim.y+victim.h/2,'#ffffff',170,0.5,8);
+      dopaRing(victim.x+victim.w/2,victim.y+victim.h/2,scorer.color,260,0.65,5);
+      shake=Math.max(shake,10);slowmo=Math.max(slowmo,victim===p2?0.25:0.35);
+      floaters.push({x:victim.x+victim.w/2,y:victim.y-24,text:label,t:0,color:'#ffe259'});
+      if(cause==='fall'||cause==='top')playSfx('fallout');
+      else if(!scorer.skinKill||scorer.skinKill==='none')playSfx('hit'); // キル音はspawnKillFx側
+    }
     if(practiceStats){
       if(victim===p2)practiceStats.dummyHits++;else practiceStats.deaths++;
     }
@@ -11721,6 +12141,7 @@ function kill(victim,scorer,cause){
     return;
   }
   if(cause!=='fall'&&cause!=='top'&&fightAge<OPENING_GUARD)return; // 開幕無敵: 開始直後の即決着防止
+  const scoresBefore=[p1.score,p2.score];
   victim.alive=false; scorer.score++;
   if(simMode&&simShotStats){ simShotStats.causes[cause]=(simShotStats.causes[cause]||0)+1;
     if(cause==='top'&&simShotStats.topContexts)simShotStats.topContexts.push({
@@ -11729,16 +12150,9 @@ function kill(victim,scorer,cause){
       momentumT:+victim.momentumT.toFixed(2),jumps:victim.jumps,
       dashStock:victim.dashStock,fightAge:+fightAge.toFixed(2)}); }
   if(!simMode){
-    burst(victim.x+victim.w/2,victim.y+victim.h/2,victim.color,42,420);
-    burst(victim.x+victim.w/2,victim.y+victim.h/2,'#ffffff',16,260);
-    spawnKillFx(scorer,victim);
-    shake=recordMode?6:22; slowmo=recordMode?0.8:0.55;
+    slowmo=effectsEnabled()?(recordMode?0.8:0.55):0;
     const label=cause==='fall'?'場外！':(cause==='top'?'上画面外！':(cause==='counter'?'カウンター！':'ワンパン！'));
-    dopaKill(scorer,victim,label);
-    if(cause==='fall'||cause==='top')playSfx('fallout');
-    else if(!scorer.skinKill||scorer.skinKill==='none')playSfx('hit'); // キル音はspawnKillFx側
-    if(mode==='spectate'&&streamMode)playSfx('streamPoint',{score:scorer.score}); // 配信用: 奪取が聞こえる決め音
-    floaters.push({x:victim.x+victim.w/2,y:victim.y-24,text:label,t:0,color:'#ffe259',size:recordMode?54:30});
+    startKillTimeline(scorer,victim,label,cause,scoresBefore);
     if(mode==='player'&&!recordMode)countRound(scorer===p1);
     if(mode==='online'&&online.role==='host'&&!online.serverAuth)countRound(scorer===p1);
     // デモ版: ラウンド勝利でのコイン取得なし
@@ -13152,6 +13566,8 @@ const BG_SKIN_THEMES={
             nebula:['rgba(220,150,190,','rgba(240,190,215,','rgba(190,140,200,'],moon:'#f6e7ee',islandFar:'rgba(74,51,88,.55)',islandNear:'rgba(44,30,51,.88)',cloud:'rgba(232,180,205,'},
 };
 function effectiveBgSkin(){
+  if(typeof mode!=='undefined'&&mode==='practice'&&typeof tryOnCombo!=='undefined'&&tryOnCombo&&tryOnCombo.bg)
+    return tryOnCombo.bg; // 試着中だけ背景を差し替える（保存しない）
   // オンラインのゲストはホストの背景を見る（申告／スナップショットで届く）
   if(typeof mode!=='undefined'&&mode==='online'&&typeof online!=='undefined'&&online.role==='guest'&&typeof p1!=='undefined'&&p1.skinBg)
     return p1.skinBg;
@@ -16750,14 +17166,19 @@ function drawMatchScore(){
   ctx.textAlign='right';
   ctx.fillText(skinItem('char',p2.skinChar).label+'  '+p2.name,W-92,33,190);
   const wins=(fighter,x,color)=>{
+    const shown=displayScoreFor(fighter);
+    const elapsed=killTimeline?performance.now()-killTimeline.startedAt:9999;
+    const pop=(killTimeline&&elapsed>=400&&elapsed<650&&
+      killTimeline.scorerIdx===(fighter===p1?0:1))?1.22:1;
     ctx.fillStyle='#202a32';ctx.fillRect(x-39,5,78,56);
     ctx.fillStyle=color;ctx.fillRect(x-39,5,78,2);
-    ctx.textAlign='center';ctx.fillStyle=paper;ctx.font='800 34px system-ui,sans-serif';
-    ctx.fillText(String(fighter.score),x,27);
+    ctx.textAlign='center';ctx.fillStyle=paper;
+    ctx.font='800 '+Math.round(34*pop)+'px system-ui,sans-serif';
+    ctx.fillText(String(shown),x,27);
     const step=Math.min(11,66/WIN_SCORE);
     for(let i=0;i<WIN_SCORE;i++){
       const left=x+(i-WIN_SCORE/2)*step+1;
-      ctx.fillStyle=i<fighter.score?color:'#46555e';
+      ctx.fillStyle=i<shown?color:'#46555e';
       ctx.fillRect(left,51,step-2,5);
     }
   };
@@ -16766,7 +17187,7 @@ function drawMatchScore(){
   // centre round + elapsed seconds (display only; no timer rule added)
   ctx.textAlign='center';ctx.fillStyle=paper;
   ctx.font='700 11px system-ui,sans-serif';
-  ctx.fillText('ROUND '+(p1.score+p2.score+1),cx,14);
+  ctx.fillText('ROUND '+Math.min(WIN_SCORE*2-1,displayScoreFor(p1)+displayScoreFor(p2)+(roundState==='roundEnd'||roundState==='over'?0:1)),cx,14);
   ctx.font='700 23px system-ui,sans-serif';
   ctx.fillText(String(Math.min(99,Math.floor(fightAge))),cx,42);
   let label='';
@@ -16885,6 +17306,10 @@ function drawHUD(){
         :(localWin?'あなたの勝ち！':(mode==='online'?'相手の勝ち':'CPUの勝ち')))
       :'引き分け';
     ctx.strokeText(t,W/2,H/2+128);ctx.fillText(t,W/2,H/2+128); // ドパバナーと重ねない
+    if(killTimeline&&effectsEnabled()&&performance.now()-killTimeline.startedAt>=650){
+      ctx.font='700 15px system-ui,sans-serif';ctx.fillStyle='#e2a091';
+      ctx.fillText(killTimeline.final?'最終撃破リプレイ準備':'次ラウンド準備',W/2,H/2+156);
+    }
   }
   if(winner){
     const localWin=mode==='online'?(online.role==='host'?winner===p1:winner===p2):winner===p1;
@@ -17602,7 +18027,7 @@ function renderBattlePass(){
     rows.appendChild(row);
   }
 }
-document.getElementById('lobbyBattlePassBtn').addEventListener('click',()=>{ renderBattlePass(); document.getElementById('battlePassPanel').classList.remove('hidden'); });
+/* バトルパスはショップ／ロッカー上部から開く。ロビー下段は戦績に置き換え済み。 */
 document.getElementById('bpCloseBtn').addEventListener('click',()=>document.getElementById('battlePassPanel').classList.add('hidden'));
 document.getElementById('bpPremiumBtn').addEventListener('click',()=>{ document.getElementById('bpNote').textContent=bpUnlocked()?'有料枠の購入は準備中です（決済はまだ導入していません）。一式「オーロラ郵便」は有料枠で玉→弾道→背景→キル→キャラの順に揃います。':'バトルパスはまだ解放されていません（準備中）。報酬は受け取れません。'; });
 
@@ -17654,12 +18079,12 @@ async function preregSend(path){
           msg.textContent='認証メールを送ったよ！メール内のリンクを開いて「登録を確定する」を押してね（24時間有効）';
         }else{
           msg.textContent=d.already?'そのアドレスは登録済みだよ。サンタ少女スキン一式を解放したよ！':'事前登録完了！サンタ少女スキン一式を解放したよ。スキン／ショップから装備できるよ';
-          try{localStorage.setItem('oneshot-prereg','1');}catch(e){} grantPreregSanta();
+          try{localStorage.setItem('oneshot-prereg','1');}catch(e){} grantPreregSanta();syncPreregUi();
           if(typeof onboardingAdvance==='function')onboardingAdvance();
         }
       }else{
         msg.textContent='登録を解除したよ。アドレスは削除済み';
-        try{localStorage.removeItem('oneshot-prereg');}catch(e){}
+        try{localStorage.removeItem('oneshot-prereg');}catch(e){} syncPreregUi();
       }
       playSfx('ui');
     }else{
@@ -17695,6 +18120,10 @@ document.getElementById('lockerActionBtn').addEventListener('pointerdown',e=>{
   if(sb)sb.addEventListener('pointerdown',e=>{ e.preventDefault();lockerAction();
     const st=document.getElementById('lockerStatus');const ss=document.getElementById('shopStatus');
     if(ss&&st)ss.textContent=st.textContent; }); }
+{ const tb=document.getElementById('lockerTryOnBtn');
+  if(tb)tb.addEventListener('pointerdown',e=>{ e.preventDefault();startTryOn(); }); }
+{ const tb=document.getElementById('shopTryOnBtn');
+  if(tb)tb.addEventListener('pointerdown',e=>{ e.preventDefault();startTryOn(); }); }
 { const fb=document.getElementById('lockerFavoriteBtn');
   if(fb)fb.addEventListener('pointerdown',e=>{ e.preventDefault();
     const key=lockerTab==='setpack'?('setpack:'+lockerSelectedPack)
@@ -17714,8 +18143,7 @@ document.querySelectorAll('.lockerNavBtn').forEach(b=>b.addEventListener('pointe
     lockerPreview=Object.assign({},settings.skins,setPackById(lockerSelectedPack).items);
     renderLocker(false);playSfx('ui');return; }
   if(nav==='battlepass'){ renderBattlePass();document.getElementById('battlePassPanel').classList.remove('hidden');playSfx('ui');return; }
-  if(nav==='record'){ closeLocker();
-    const prof=document.getElementById('lobbyProfile');if(prof)prof.open=true;return; }
+  if(nav==='record'){ closeLocker();openRecordPanel();return; }
   if(nav==='settings'){ closeLocker();openSettings();return; }
 }));
 document.querySelectorAll('.shopTabBtn').forEach(b=>b.addEventListener('pointerdown',e=>{
@@ -17804,6 +18232,7 @@ document.getElementById('camFollowRange').addEventListener('input',e=>setCamFoll
 document.getElementById('stickSensitivityRange').addEventListener('input',e=>setStickSensitivity(Number(e.target.value)));
 bindTitleTap('muteToggle',()=>toggleMute());
 bindTitleTap('dopaModeToggle',()=>toggleDopaMode());
+bindTitleTap('effectsToggle',()=>toggleEffects());syncEffectsToggle();
 document.getElementById('attackModeToggle').addEventListener('pointerdown',e=>{
   e.preventDefault();toggleAttackMode();
 });
@@ -17825,6 +18254,9 @@ document.getElementById('stopBtn').addEventListener('pointerdown',e=>{
   if(mode==='online')onlineLeave();
   else if(mode==='practice'&&tutorialStep>=0)skipTutorial();
   else stopToTitle();
+});
+document.getElementById('replaySkipBtn').addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();skipFinalReplay();
 });
 document.getElementById('rematchBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();rematchFromEnd();
@@ -18884,10 +19316,11 @@ function renderLocker(keepScroll){
       if(lockerFilter==='owned'&&!setPackOwned(pack))continue;
       if(lockerFilter==='unowned'&&setPackOwned(pack))continue;
       const btn=document.createElement('button');
-      btn.className='skinCard setPackCard'+(lockerSelectedPack===pack.id?' selected':'');
+      btn.className='skinCard setPackCard '+(setPackOwned(pack)?'ownedCard':'unownedCard')+(lockerSelectedPack===pack.id?' selected':'');
       btn.dataset.cat='setpack';btn.dataset.pack=pack.id;
       const cv2=document.createElement('canvas');cv2.width=352;cv2.height=224;
       btn.appendChild(cv2);
+      const rb=document.createElement('span');rb.className='rarityBadge rarity-SSR';rb.textContent='一式';btn.appendChild(rb);
       const label=document.createElement('div');label.textContent=(pack.badge?pack.badge+' ':'')+pack.label;btn.appendChild(label);
       const sub=document.createElement('div');
       sub.className=(setPackEquipped(pack)||setPackOwned(pack))?'owned':'price';
@@ -18921,14 +19354,15 @@ function renderLocker(keepScroll){
     if(lockerFilter==='unowned'&&owned)continue;
     const equipped=settings.skins[lockerTab]===item.id;
     const btn=document.createElement('button');
-    btn.className='skinCard'+((lockerPreview&&lockerPreview[lockerTab]===item.id)?' selected':'');
+    btn.className='skinCard '+(owned?'ownedCard':'unownedCard')+((lockerPreview&&lockerPreview[lockerTab]===item.id)?' selected':'');
     btn.dataset.cat=lockerTab;btn.dataset.skinId=item.id;
     const cv2=document.createElement('canvas');cv2.width=352;cv2.height=224;
     btn.appendChild(cv2);
+    const rb=document.createElement('span');const rar=skinRarity(item);rb.className='rarityBadge'+(rar?' rarity-'+rar:'');rb.textContent=rar||'標準';btn.appendChild(rb);
     const label=document.createElement('div');label.textContent=item.label;btn.appendChild(label);
     const sub=document.createElement('div');
     sub.className=owned?'owned':'price';
-    sub.textContent=(skinRarity(item)?skinRarity(item)+'・':'')+(equipped?'装備中':owned?'所有済み':
+    sub.textContent=(equipped?'装備中':owned?'所有済み':
       item.reward?item.reward:item.price+'コイン');
     btn.appendChild(sub);
     if(!owned){ const lk=document.createElement('span');lk.className='lockBadge';
@@ -18985,7 +19419,7 @@ function renderShopLineup(){
     drawPreviewChar(c,cs.img?250:260,cs.img?142:(cs.anime?118:112),
       cs.img?1.5:(cs.anime?3.4:3.6),combo); }
   const title=document.getElementById('shopLineupTitle');
-  const titles={setpack:'一式ラインナップ',char:'スキン',weapon:'武器スキン',kill:'エフェクト',bg:'背景'};
+  const titles={setpack:'一式',char:'スキン',weapon:'武器',trail:'弾道',bullet:'玉',kill:'キルモーション',bg:'背景'};
   if(title)title.textContent=titles[lockerTab]||'本日のラインナップ';
   if(lockerTab!=='setpack'&&SKIN_CATS[lockerTab]){
     // スキン／武器／エフェクト／その他タブは、そのカテゴリの商品を並べる
@@ -18998,13 +19432,14 @@ function renderShopLineup(){
       const owned=settings.ownedSkins[cat].includes(item.id);
       const equipped=settings.skins[cat]===item.id;
       const btn=document.createElement('button');
-      btn.className='shopCard'+((lockerPreview&&lockerPreview[cat]===item.id)?' selected':'');
+      btn.className='shopCard '+(owned?'ownedCard':'unownedCard')+((lockerPreview&&lockerPreview[cat]===item.id)?' selected':'');
       btn.dataset.cat=cat;btn.dataset.skinId=item.id;
       const cv2=document.createElement('canvas');cv2.width=352;cv2.height=224;btn.appendChild(cv2);
+      const rb=document.createElement('span');const rar=skinRarity(item);rb.className='rarityBadge'+(rar?' rarity-'+rar:'');rb.textContent=rar||'標準';btn.appendChild(rb);
       const label=document.createElement('b');label.textContent=item.label;btn.appendChild(label);
       const sub=document.createElement('div');
       sub.className=owned?'owned':'price';
-      sub.textContent=(skinRarity(item)?skinRarity(item)+'・':'')+(equipped?'装備中':owned?'所有済み':
+      sub.textContent=(equipped?'装備中':owned?'所有済み':
         item.reward?item.reward:item.price+'コイン');
       btn.appendChild(sub);
       if(!owned){ const lk=document.createElement('span');lk.className='lockBadge';
@@ -19024,9 +19459,10 @@ function renderShopLineup(){
   }
   for(const pack of SET_PACKS){
     const btn=document.createElement('button');
-    btn.className='shopCard'+(lockerTab==='setpack'&&lockerSelectedPack===pack.id?' selected':'');
+    btn.className='shopCard '+(setPackOwned(pack)?'ownedCard':'unownedCard')+(lockerTab==='setpack'&&lockerSelectedPack===pack.id?' selected':'');
     btn.dataset.pack=pack.id;
     const cv2=document.createElement('canvas');cv2.width=352;cv2.height=224;btn.appendChild(cv2);
+    const rb=document.createElement('span');rb.className='rarityBadge rarity-SSR';rb.textContent='一式';btn.appendChild(rb);
     const label=document.createElement('b');label.textContent=pack.label;btn.appendChild(label);
     const sub=document.createElement('div');
     sub.className=(setPackEquipped(pack)||setPackOwned(pack))?'owned':'price';
@@ -19112,7 +19548,88 @@ function syncPracticeButtonLabel(){
   btn.innerHTML='訓練場<small>基本操作を練習</small>';
   if(typeof applyLanguageToDom==='function')applyLanguageToDom(btn);
 }
+
+function weeklyEventState(now){
+  const d=now?new Date(now):new Date();
+  const start=new Date(d.getFullYear(),d.getMonth(),d.getDate(),20,0,0,0);
+  const end=new Date(d.getFullYear(),d.getMonth(),d.getDate(),21,0,0,0);
+  const active=d.getDay()===6&&d>=start&&d<end;
+  let next=new Date(start);
+  let add=(6-d.getDay()+7)%7;
+  if(add===0&&d>=end)add=7;
+  next.setDate(next.getDate()+add);
+  const label=active?'定時対戦会 開催中（21:00まで・クイックマッチ）'
+    :'定時対戦会 次回 '+(next.getMonth()+1)+'/'+next.getDate()+'（土）20:00〜21:00・クイックマッチ';
+  const shortLabel=active?'定時対戦会 開催中':'定時対戦会 '+(next.getMonth()+1)+'/'+next.getDate()+'土20時';
+  return {active,next,label,shortLabel};
+}
+function syncWeeklyEventUi(){
+  const st=weeklyEventState();
+  const q=document.getElementById('weeklyEventQuick');
+  if(q)q.textContent='オンラインで今すぐ対戦／'+st.label;
+  const n=document.getElementById('lobbyNewsText');
+  if(n)n.textContent='更新：再戦・リプレイ・試着／'+st.shortLabel;
+  return st;
+}
+setInterval(()=>{ if(typeof lobbyOpen!=='undefined'&&lobbyOpen)syncWeeklyEventUi(); },30000);
+function syncPreregUi(){
+  const done=(typeof preregDone==='function'&&preregDone())||
+    (typeof onboardingPreregDone==='function'&&onboardingPreregDone());
+  const lobbyBtn=document.getElementById('lobbyPreregBtn');
+  if(lobbyBtn)lobbyBtn.classList.toggle('hidden',done);
+  const endBtn=document.getElementById('endPreregBtn');
+  if(endBtn&&done)endBtn.classList.add('hidden');
+  return done;
+}
+function openRecordPanel(){
+  const r=loadRating();
+  const cur=document.getElementById('recordCurrentRank');
+  if(cur)cur.textContent=rankName(r.rating)+' '+r.rating;
+  const rec=document.getElementById('recordCurrentRecord');
+  if(rec)rec.textContent=r.wins+'勝 '+r.losses+'敗';
+  const panel=document.getElementById('recordPanel');
+  if(panel)panel.classList.remove('hidden');
+  playSfx('ui');
+}
+function closeRecordPanel(){
+  const panel=document.getElementById('recordPanel');
+  if(panel)panel.classList.add('hidden');
+  playSfx('ui');
+}
+function currentTryOnCombo(){
+  let combo;
+  if(lockerTab==='setpack'){
+    const pack=setPackById(lockerSelectedPack);
+    combo=Object.assign({},settings.skins,pack.items);
+  }else combo=Object.assign({},lockerPreview||settings.skins);
+  return {char:combo.char,weapon:combo.weapon,trail:combo.trail,
+    bullet:combo.bullet||'standard',kill:combo.kill,bg:combo.bg};
+}
+function startTryOn(comboArg){
+  const combo=comboArg?(()=>{const c=Object.assign({},settings.skins,comboArg);
+    return {char:skinItem('char',c.char).id,weapon:skinItem('weapon',c.weapon).id,
+      trail:skinItem('trail',c.trail).id,bullet:skinItem('bullet',c.bullet||'standard').id,
+      kill:skinItem('kill',c.kill).id,bg:skinItem('bg',c.bg).id};})()
+    :currentTryOnCombo();
+  const before={coins:settings.coins,
+    skins:Object.assign({},settings.skins),
+    owned:JSON.parse(JSON.stringify(settings.ownedSkins))};
+  lockerOpen=false;
+  if(lockerAnimTimer){clearInterval(lockerAnimTimer);lockerAnimTimer=null;}
+  document.getElementById('lockerPanel').classList.add('hidden');
+  closeLobby();
+  startPractice(true); // 試着は初回練習を挟まず自由練習へ。ここでtryOnComboは一旦消える
+  tryOnCombo=combo;
+  applySkinsToFighter(p1,tryOnPayload());
+  const stopBtn=document.getElementById('stopBtn');
+  if(stopBtn)stopBtn.textContent='試着を終えてロビーへ';
+  if(practiceLastTech)practiceLastTech={name:'試着中',how:'所有・装備保存・コインは変わらない。撃って弾道と玉、背景を確認できる',t:0};
+  if(typeof trackEvent==='function')trackEvent('try_on');
+  playSfx('ui');
+  return {combo:Object.assign({},combo),before};
+}
 function refreshLobby(){
+  syncWeeklyEventUi();syncPreregUi();
   syncPracticeButtonLabel();
   const r=loadRating();
   const rankEl=document.getElementById('lobbyRank');
@@ -19219,6 +19736,9 @@ bindTitleTap('lobbySpectateBtn',async()=>{
   if(champion.generation<=0)await trainChampion(100);
   startSpectate();
 });
+bindTitleTap('lobbyChallengeBtn',()=>{ if(training)return;closeLobby();beginDodge(0); });
+bindTitleTap('lobbyRecordBtn',()=>openRecordPanel());
+bindTitleTap('recordCloseBtn',()=>closeRecordPanel());
 bindTitleTap('lobbyLockerBtn',()=>openLocker());
 bindTitleTap('lobbySkinChangeBtn',()=>openLocker());
 bindTitleTap('lobbySettingsBtn',()=>openSettings());
@@ -19313,6 +19833,25 @@ window.OneHitArena={
   openLayoutEditor,closeLayoutEditor,toggleLayoutVisible,isControlVisible,
   killFxState:()=>killFx.map(fx=>({id:fx.id,t:+fx.t.toFixed(2),life:fx.life})),
   dopaState:()=>({flash:+dopa.flash.toFixed(3),zoom:+dopa.zoom.toFixed(3),rings:dopa.rings.length,banner:dopa.banner?dopa.banner.text:null,streak:dopa.streak}),
+  nineState:()=>({version:BUILD_VERSION,weekly:weeklyEventState(),effectsEnabled:effectsEnabled(),
+    rank:{rating:loadRating(),name:rankName(loadRating().rating),ranges:[0,10000,20000,30000].map(rankedMatchRange)},
+    tryOn:tryOnCombo?Object.assign({},tryOnCombo):null,
+    killTimeline:killTimeline?{elapsed:Math.round(performance.now()-killTimeline.startedAt),
+      stage60:killTimeline.stage60,stage150:killTimeline.stage150,
+      stage400:killTimeline.stage400,stage650:killTimeline.stage650,final:killTimeline.final,
+      scoresBefore:killTimeline.scoresBefore,scoresAfter:killTimeline.scoresAfter,
+      display:[displayScoreFor(p1),displayScoreFor(p2)]}:null,
+    replay:{buffer:replayBuffer.length,pending:!!replayPending,ready:!!replayReady,
+      active:replayActive,frames:replayFrames.length,duration:replayDuration},
+    rematch:{self:online.rematchWantSelf,peer:online.rematchWantPeer,peerLeft:online.rematchPeerLeft},
+    preregDone:syncPreregUi()}),
+  startTryOn,openRecordPanel,closeRecordPanel,skipFinalReplay,
+  forceFinalReplayForTest:()=>{
+    if(new URLSearchParams(location.search).get('debug')!=='1')return false;
+    const now=performance.now();
+    replayReady={frames:replayBuffer.slice(-180),token:'debug'};
+    return startFinalReplay(now);
+  },
   spawnKillFxTest:(id)=>{ const keep=p1.skinKill;p1.skinKill=id;spawnKillFx(p1,p2);p1.skinKill=keep;return killFx.length; },
   audioState:()=>audioCtx?audioCtx.state:'none',
   audioCtxRef:()=>audioCtx,audioAnalyserRef:()=>audioAnalyser,
@@ -19447,10 +19986,17 @@ function step(now){
   // 状態へ合わせ直すので、止めている間にずれることはない）。
   if(!(mode==='online'&&online.paused))
     for(let i=0;i<chunks;i++)simStep(dt,now);
-  onlineTick(now);
+  processKillTimeline(now);
+  recordReplayFrame(now);
+  onlineTick(now); // リプレイ中も通信は止めない
+  processKillTimeline(now);
+  updateFinalReplay(now);
   syncEndPanel();
   updateCounterButton();
-  if(!lobbyOpen)draw();
+  if(!lobbyOpen){
+    if(replayActive)drawReplayFrame(now);
+    else draw();
+  }
 }
 function simStep(rawDt,now){
   let dt=rawDt;
@@ -20019,17 +20565,15 @@ document.addEventListener('visibilitychange',()=>{ last=performance.now(); fit()
 addEventListener('keydown',e=>{
   const t=e.target;
   if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+  if(typeof replayActive!=='undefined'&&replayActive&&(e.code==='Escape'||e.code==='Enter'||e.code==='Space')){
+    e.preventDefault();skipFinalReplay();return;
+  }
   if(skipVs())e.preventDefault();
 });
 cv.addEventListener('pointerdown',()=>{
+  if(typeof replayActive!=='undefined'&&replayActive){ skipFinalReplay();return; }
   if(skipVs())return;
-  if(roundState==='over'){
-    if(mode==='online'){
-      if(online.role==='host'){ startOnlineMatch('host');onlineSend(onlineSnapshot()); }
-      else onlineSend({t:'restart'});
-    }
-    else if(recordMode)startRecordBot(recordAuto);else if(mode==='spectate')startSpectate(streamMode);else startMatch();
-  }
+  if(roundState==='over')rematchFromEnd();
 });
 </script>
 </body>
