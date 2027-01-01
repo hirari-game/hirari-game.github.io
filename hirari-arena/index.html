@@ -2077,7 +2077,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
         </div>
       </div>
       <div id="lobbyFoot">
-        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-slide-fixed-grip</span><span id="lobbyNewsText">定時対戦会は毎週土曜20:00〜21:00（クイックマッチ）</span></span>
+        <span id="lobbyNews"><b>NEWS</b><span id="buildVersion">v2027.01.01-rifle-fit</span><span id="lobbyNewsText">定時対戦会は毎週土曜20:00〜21:00（クイックマッチ）</span></span>
         <button class="smallBtn" id="lobbyLangBtn">言語 / Language</button>
         <button class="smallBtn" id="lobbySpectateBtn">観戦</button>
         <button class="smallBtn" id="lobbyPreregBtn" style="border-color:#8dffb0;background:rgba(80,255,160,.25)">事前登録（特典）</button>
@@ -2499,7 +2499,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
 <script src="anime-idle-hq.js?v=v2027.01.01-slide-fixed-grip"></script>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.01-slide-fixed-grip';
+const BUILD_VERSION='v2027.01.01-rifle-fit';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -5391,10 +5391,11 @@ function drawContourHandPart(c,skin,rect,pose,front,target){
   const col=(pose&&typeof pose.col==='number')?pose.col:0;
   // モーションに合わせた手首の向き（待機・走りは基準、ダッシュは前傾、スライドは後傾）
   const colTilt=(col>=28&&col<=31)?-0.10:(col>=32&&col<=34)?0.16:(col>=23&&col<=27)?0.05:(col>=35&&col<=36)?-0.04:0;
-  const angle=((pose&&pose.unifiedGrip)?pose.unifiedGrip.angle:0)+((pose&&pose.wrot)||0)+colTilt;
+  const grip=pose&&pose.unifiedGrip;
+  const angle=grip?grip.angle:((pose&&pose.wrot)||0)+colTilt;
   const scale=r.size/416;
   c.save();
-  c.translate((pose&&pose.wx)||0,(pose&&pose.wy)||0); // 武器の揺れ・反動に追従
+  if(!grip)c.translate((pose&&pose.wx)||0,(pose&&pose.wy)||0); // 武器の揺れ・反動に追従
   c.translate(target.x,target.y);
   c.rotate(angle);
   c.globalAlpha=1;c.globalCompositeOperation='source-over';
@@ -5873,37 +5874,77 @@ const ANIME_GRIP_HANDS={"img_silver":[[0.057,0.036,-0.057,-0.036],[0.057,0.036,-
 // 後ろ手はピストルグリップ、前手はハンドガードを下から握り、銃身は顎より下で少し下向き。
 // 手の目標位置（両手中心からの比率）は全キャラ共通で、武器8種は各自の
 // 後ろグリップ／前ハンドガード位置（画像内比率）がその両手に合うよう回転・拡縮する。
-const UNIFIED_GRIP_HANDS={rear:[-0.105,0.058],front:[0.135,0.043]};
-const UNIFIED_WEAPON_GRIPS={ // [後ろグリップx,y, 前ハンドガードx,y]（武器画像内比率）
- standard:[0.20,0.66,0.64,0.50],cb01:[0.31,0.60,0.68,0.48],
- jellyfish_coral:[0.27,0.60,0.70,0.46],star_ribbon:[0.46,0.68,0.86,0.46],
- moon_witch:[0.18,0.70,0.62,0.50],hero_star:[0.30,0.68,0.72,0.50],
- ruby_flint:[0.27,0.66,0.70,0.48],trophy:[0.21,0.68,0.68,0.50],newyear_daruma:[0.27,0.72,0.65,0.34]};
+const CHARACTER_RIFLE_GRIPS={
+  img_silver:[0.536,0.624,0.712,0.568],
+  img_magical:[0.536,0.616,0.744,0.536],
+  img_witch:[0.56,0.656,0.736,0.584],
+  img_idol:[0.536,0.592,0.72,0.496],
+  img_hero:[0.512,0.696,0.656,0.624],
+  img_ruby:[0.592,0.704,0.736,0.632],
+  img_rei:[0.608,0.616,0.768,0.6],
+  img_sora:[0.568,0.68,0.784,0.624],
+  img_kon:[0.576,0.648,0.736,0.584],
+  img_xmas:[0.552,0.616,0.752,0.584],
+  img_aurora:[0.544,0.64,0.76,0.56],
+  img_crown:[0.528,0.64,0.736,0.592],
+  img_newyear:[0.536,0.648,0.68,0.512],
+  img_jellyfish:[0.568,0.68,0.816,0.608],
+  img_standard:[0.536,0.672,0.736,0.616],
+  img_mint:[0.552,0.688,0.736,0.656],
+  img_sunset:[0.528,0.696,0.784,0.648],
+  img_grape:[0.544,0.712,0.752,0.688],
+  img_gold:[0.528,0.712,0.712,0.68],
+  img_shadow:[0.536,0.624,0.72,0.608],
+  img_ninja:[0.584,0.624,0.768,0.576],
+  img_panda:[0.528,0.624,0.744,0.608],
+  img_champion:[0.568,0.584,0.728,0.568],
+  img_seifuku:[0.552,0.592,0.736,0.544],
+  img_mahou:[0.56,0.616,0.712,0.56],
+  img_hero_n:[0.528,0.656,0.752,0.592],
+  img_maid:[0.552,0.64,0.728,0.6],
+  img_idol_n:[0.552,0.6,0.744,0.544],
+  img_witch_n:[0.568,0.64,0.744,0.568],
+  img_gakuran:[0.568,0.616,0.72,0.544],
+  img_miko:[0.544,0.6,0.76,0.536],
+};
+// Contact points are normalized to the transparent weapon art: handle, then fore-end.
+const UNIFIED_WEAPON_GRIPS={
+  standard:[.294,.745,.650,.483],
+  cb01:[.294,.745,.710,.549],
+  jellyfish_coral:[.301,.735,.696,.563],
+  star_ribbon:[.299,.750,.752,.565],
+  moon_witch:[.278,.743,.682,.589],
+  hero_star:[.300,.764,.720,.589],
+  ruby_flint:[.279,.751,.718,.595],
+  trophy:[.290,.752,.730,.540],
+  newyear_daruma:[.270,.720,.650,.340],
+};
 function unifiedGripLayout(charSkin,weaponSkin,pose,rect){
-  const g=typeof NEW_RIFLE_GEO!=='undefined'&&NEW_RIFLE_GEO[weaponSkin.id];
-  const wg=UNIFIED_WEAPON_GRIPS[weaponSkin.id];
-  if(!g||!wg||!ANIME_GRIP_HANDS[charSkin.img])return null;
+  const art=NEW_RIFLE_GEO[weaponSkin.id];
+  const contacts=UNIFIED_WEAPON_GRIPS[weaponSkin.id];
+  const profile=CHARACTER_RIFLE_GRIPS[charSkin.img];
+  if(!art||!contacts||!profile)return null;
+
+  const idle=animeHandPos(charSkin,rect,null);
   const hand=animeHandPos(charSkin,rect,pose);
-  // 全279通り目視検査（2027-01-01）: 銃身が目・口の高さに掛かるキャラは
-  // 武器と両手パーツを一緒に下げて顎より下へ。持ち方・手の輪郭切り取りは不変。
-  const gripDy=({img_hero:0.055,img_shadow:0.050,img_silver:0.040,img_mahou:0.035,
-    img_magical:0.030,img_idol:0.030,img_jellyfish:0.030,img_mint:0.020,
-    img_grape:0.020,img_aurora:0.020}[charSkin.img]||0)*rect.size;
-  const rear={x:hand.x+UNIFIED_GRIP_HANDS.rear[0]*rect.size,y:hand.y+gripDy+UNIFIED_GRIP_HANDS.rear[1]*rect.size};
-  const front={x:hand.x+UNIFIED_GRIP_HANDS.front[0]*rect.size,y:hand.y+gripDy+UNIFIED_GRIP_HANDS.front[1]*rect.size};
-  // 武器画像のグリップ2点を武器ローカル座標（グリップ中心=(4,15), 画像幅64）へ
-  const W=64,H=W/g[2];
-  const lp=[4+(wg[0]-g[0])*W,15+(wg[1]-g[1])*H];
-  const fp=[4+(wg[2]-g[0])*W,15+(wg[3]-g[1])*H];
-  const lvx=fp[0]-lp[0],lvy=fp[1]-lp[1];
-  const tvx=front.x-rear.x,tvy=front.y-rear.y;
-  const scale=Math.hypot(tvx,tvy)/Math.hypot(lvx,lvy);
-  const angle=Math.atan2(tvy,tvx)-Math.atan2(lvy,lvx);
-  // ローカル中点が両手の中点に来るよう武器原点を求める
-  const mx=(lp[0]+fp[0])/2,my=(lp[1]+fp[1])/2;
+  const dx=hand.x-idle.x,dy=hand.y-idle.y;
+  const rear={x:rect.x+profile[0]*rect.size+dx+pose.wx,
+              y:rect.y+profile[1]*rect.size+dy+pose.wy};
+  const stepX=(profile[2]-profile[0])*rect.size;
+  const stepY=(profile[3]-profile[1])*rect.size;
+  const contactAngle=Math.atan2(stepY,stepX);
+  const span=Math.hypot(stepX,stepY);
+  const W=64,H=W/art[2];
+  const rearX=4+(contacts[0]-art[0])*W,rearY=15+(contacts[1]-art[1])*H;
+  const supportX=(contacts[2]-contacts[0])*W,supportY=(contacts[3]-contacts[1])*H;
+  const scale=span/Math.hypot(supportX,supportY);
+  // Rotate around the rear hand, then use that same rotation for the support hand.
+  const aim=contactAngle+(pose.wrot||0);
+  const angle=aim-Math.atan2(supportY,supportX);
   const cos=Math.cos(angle),sin=Math.sin(angle);
-  const baseX=(rear.x+front.x)/2-(mx*cos-my*sin)*scale;
-  const baseY=(rear.y+front.y)/2-(mx*sin+my*cos)*scale;
+  const front={x:rear.x+span*Math.cos(aim),y:rear.y+span*Math.sin(aim)};
+  const baseX=rear.x-(rearX*cos-rearY*sin)*scale;
+  const baseY=rear.y-(rearX*sin+rearY*cos)*scale;
   return {rear,front,angle,scale,baseX,baseY};
 }
 function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
@@ -5973,7 +6014,7 @@ function drawIllustHeldWeaponInner(c,charSkin,weaponSkin,pose,rect,scaleMul){
   const jellyGunLift=false;
   if(unified){
     // 統一持ち方: 後ろグリップと前ハンドガードが共通の両手位置に合う配置
-    const upose={...p,wrot:unified.angle+(p.wrot||0)};
+    const upose={...p,wx:0,wy:0,wrot:unified.angle};
     drawAnimatedWeapon(c,weaponSkin,charSkin.dark||'#0d6e96',upose,
       unified.baseX,unified.baseY,unified.scale/weaponScaleFor(weaponSkin));
   }else{
@@ -5983,7 +6024,7 @@ function drawIllustHeldWeaponInner(c,charSkin,weaponSkin,pose,rect,scaleMul){
   c.restore();
   // イラスト分解した手パーツ（後ろ手→前手）を武器の前面に出す。
   // 主力4体×新しい武器8種は元イラストの手そのまま、それ以外は従来の手パーツ。
-  if(ANIME_GRIP_HANDS[charSkin.img]&&typeof NEW_RIFLE_GEO!=='undefined'&&NEW_RIFLE_GEO[weaponSkin.id]){
+  if(unified){
     drawAnimeIllust(c,charSkin,0,p,r,'handRear');
     drawAnimeIllust(c,charSkin,0,p,r,'handFront');
   }else{
@@ -17199,10 +17240,7 @@ function drawFighter(f){
       ctx.fillStyle=bodyColor;ctx.beginPath();ctx.ellipse(0,0,14,21,0,0,7);ctx.fill();
     }
     // イラストの銃は消してあるので、武器スキンの銃を手に持たせて表示する
-    const hand=animeHandPos(charSkin,null,pose);
-    ctx.save();ctx.translate(hand.x,hand.y);ctx.scale(1/charPose.sx,1/charPose.sy);ctx.translate(-hand.x,-hand.y);
-    drawIllustHeldWeapon(ctx,charSkin,skinItem('weapon',f.skinWeapon),pose,null,74/60);
-    ctx.restore();
+    drawIllustHeldWeapon(ctx,charSkin,skinItem('weapon',f.skinWeapon),charPose,null,74/60);
     ctx.restore();
   }else if(charSkin.anime){
     ctx.translate(0,28.5);ctx.scale(1.42,1.42);ctx.translate(0,-21); // 元スキンをイラスト版(高さ約69px)に合わせる（足元は新しい判定下端）
