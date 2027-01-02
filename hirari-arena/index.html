@@ -2388,7 +2388,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
         <section id="lockerLeft" aria-label="ロッカー">
           <div class="lockerHeadTitle">ロッカー</div>
           <div class="lockerHeadSub">スキン・武器・カスタマイズ</div>
-          <div id="lockerNote">デモ版のため、対戦や広告でコインは増えません。一式パックは1,000コイン均一です。</div>
+          <div id="lockerNote">デモ版のため、対戦や広告でコインは増えません。初期セットは最初から使えます。</div>
           <div id="lockerMain">
             <div id="lockerCatNav">
               <button class="smallBtn lockerTab" data-cat="setpack">一式</button>
@@ -2424,7 +2424,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
         </section>
         <section id="lockerRight" aria-label="ショップ">
           <div class="lockerHeadTitle">ショップ</div>
-          <div class="lockerHeadSub">スキン・武器・見た目アイテム（一式1,000コイン均一）</div>
+          <div class="lockerHeadSub">スキン・武器・見た目アイテム（初期セット無料）</div>
           <div id="shopTabs">
             <button class="shopTabBtn active" data-shop-cat="setpack">一式</button>
             <button class="shopTabBtn" data-shop-cat="char">スキン</button>
@@ -2526,7 +2526,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.02-impact';
+const BUILD_VERSION='v2027.01.02-starter';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -4759,6 +4759,7 @@ const PET_SKINS=[
  {id:'somen_jellyfish',label:'そうめんクラゲ',price:220,rarity:'SSR'}, // 末尾追加でオンライン同期index互換を維持
 ];
 const SKIN_CATS={char:CHAR_SKINS,weapon:WEAPON_SKINS,trail:TRAIL_SKINS,bullet:BULLET_SKINS,kill:KILL_SKINS,bg:BG_SKINS};
+const starterItems=Object.freeze(Object.fromEntries(Object.entries(SKIN_CATS).map(([cat,list])=>[cat,list[0].id])));
 // サイバージャケット＋設定画4体＋新キャラ4体（ルビー/レイ/ソラ/コン）の13コマを埋め込み。
 // 新キャラ4体は足アニメーションをコマごとに描き分け済み（2026-12-26 10:35 本人指示
 // 「足のアニメーション分けて描いて」）。待機はイラストそのまま、走り8コマと
@@ -6533,7 +6534,7 @@ function sanitizeSkins(){
   if(!settings.skins||typeof settings.skins!=='object')settings.skins={};
   if(!settings.ownedSkins||typeof settings.ownedSkins!=='object')settings.ownedSkins={};
   for(const cat of Object.keys(SKIN_CATS)){
-    const defId=SKIN_CATS[cat][0].id;
+    const defId=starterItems[cat];
     if(!Array.isArray(settings.ownedSkins[cat]))settings.ownedSkins[cat]=[defId];
     settings.ownedSkins[cat]=[...new Set(settings.ownedSkins[cat]
       .filter(id=>SKIN_CATS[cat].some(v=>v.id===id)))];
@@ -7571,7 +7572,6 @@ function loadMouseSample(){
     audioCtx.decodeAudioData(bytes.buffer.slice(0)).then(buf=>{mouseSampleBuf=buf;}).catch(()=>{mouseSampleLoading=false;});
   }catch(e){mouseSampleLoading=false;}
 }
-let divineSfxAt=0; // 神罰が鳴っている間の再発火を止める（重なって割れるのを防ぐ）
 // マスターゲインが0付近に張り付いたら本来の音量へ戻す（無音化の保険）。
 // ダッキング中（ヒット直前の一瞬の無音）は触らない。
 function restoreSfxGain(){
@@ -8679,30 +8679,12 @@ function playSfx(name,opt){
         sfxNoise(.068,.115,'bandpass',820,3500);
         sfxNoise(.115,.099,'bandpass',3400,640,.038);
         sfxSub(163,77,.081,.046);break;
-      case 'hit': // ワンパン: 破裂＋衝撃＋破片
-        sfxDuck(0.05,0.045);                                      // 短い無音
-        sfxNoise(0.05,0.175,'highpass',1700,750,0.045);           // 衝撃の頭
-        sfxNoise(0.40,0.135,'lowpass',2800,140,0.045);
-        sfxSub(250,30,0.48,0.200,0.045);                          // サブベースの圧
-        sfxSub(120,38,0.30,0.090,0.16);                           // 遅れて来る二発目の圧
-        sfxGrain(0.38,0.068,650,2600,0.055,23);
-        sfxMelody([[659,1],[784,1],[1047,3]],0.10,0.065,0.46,0.10); // 決着の三音（優勝メロディと分ける）
-        sfxChord([659,784,1047],0.55,0.022,1.0);sfxBell(2637,0.58,0.038,0.9);
-        sfxSub(150,34,0.40,0.120,0.45);sfxGrain(0.60,0.036,1200,3000,0.20,22);break;
-      case 'killMotion':{ // キルモーション専用音（2026-12-26 作り直し: 楽器・旋律・リズムを
-        // スキンごとに大きく変え、音だけで判別できる形。共通の一撃は廃止し、
-        // 衝撃の素材もスキンごとに変える）
+      case 'hit':
+      case 'killMotion':{
         const kid=(opt&&opt.kill)||'none';
-        if(kid==='divine'){ if(now-divineSfxAt<1700)break; divineSfxAt=now; }
-        // 単音管理＋クリーン経路＋正規化（音割れ対策は維持）。
-        // KILL_NORMは実測ピーク約0.8にそろえる係数（計測して調整）。
-        // 実測ピーク（音量100%）を約0.78にそろえた係数。音量150%でも上限1.20で約0.94止まり。
-        // 2026-12-26 キル芯追加後に実測（コンプレッサー後ピーク）して約0.78へ再正規化
-        // 2026-12-26 本人指示「せいやのプレゼントの音を小さくして」: 聖夜だけ約0.55倍（約-5.2dB）。
-        // 合成フォールバックはxmas係数3.27→1.80、実楽器サンプルは下のバスゲインで同じ0.55倍。
-        // 旋律（We Wish You a Merry Christmasの自前編曲）と他のキル音は変えない。
+        // One active finish. Match its release to the animation, including decoded samples.
         const KILL_NORM={none:2.94,explosion:1.91,confetti:3.21,heart:3.94,sakura:2.30,lightning:2.30,
-          rainbow:3.99,galaxy:2.01,void:2.08,divine:1.60,xmas:1.80,aurora_post:2.05,newyear:2.90,jellyfish:1.85};
+          rainbow:3.99,galaxy:2.01,void:2.08,divine:1.60,xmas:1.03,aurora_post:2.45,newyear:2.90,jellyfish:2.85};
         if(killBus){ try{ const kb=killBus,t=audioCtx.currentTime;
           kb.gain.cancelScheduledValues(t);
           kb.gain.setValueAtTime(Math.max(0.0001,kb.gain.value),t);
@@ -8716,26 +8698,33 @@ function playSfx(name,opt){
         killBus.connect(audioClean||audioMaster);
         if(audioVerbIn)killBus.connect(audioVerbIn); // 部屋の響きも付ける
         sfxBus=killBus;
+        const t0=audioCtx.currentTime;
+        const finish=kid==='none' ? .48:killMotionLife(kid);
+        function releaseFinish(){
+          const gain=killBus.gain;
+          gain.setValueAtTime(gain.value,t0+finish*.67);
+          gain.linearRampToValueAtTime(0,t0+finish);
+        }
         if(killSampleBuf[kid]){ // 実楽器サンプル版（SSR4種）。単音管理・上限・スライダーは同じバスで効く
           // サンプルはピーク約0.62〜0.85に正規化済み。KILL_NORMで二重に増幅しないよう
           // バスゲインをサンプル用に置き換える（音量100%でピーク約0.8、150%でも上限1.20で約0.96）。
           killBus.gain.value=Math.min(sfxVolumeMul()*killVolumeMul(),1.20)*0.76*(kid==='xmas'?0.55:1); // 2026-12-26 キル音を少し小さく＋聖夜だけさらに約0.55倍（約-5.2dB）
+          releaseFinish();
           const src=audioCtx.createBufferSource(); src.buffer=killSampleBuf[kid];
           src.connect(killBus); src.start();
           sfxBus=null; break;
         }
         loadKillSamples(); // 未読込なら従来合成で鳴らし、次回からサンプル
-        if(kid==='none'){ // スタンダード: キル芯＋和太鼓＋金管の短い決め（素のキル）
-          sfxKillCore({crack:2400,body:196,weight:1.0,grit:0.4,mat:'wood'});
-          sfxDrum(110,0.01,0.130,0.55);
-          sfxSeq([440,587,880],0.09,0.10,(fq,at,v,d)=>sfxBrass(fq,at,v,d),0.085,0.42);
-          sfxBrass(880,0.40,0.080,0.55); // 四度跳躍の決め（紙吹雪と分ける）
+        releaseFinish();
+        if(kid==='none'){
+          sfxKillCore({crack:2250,body:149,weight:.74,grit:.18,mat:'wood'});
+          sfxNoise(.085,.095,'bandpass',980,380,.014);
         }else if(kid==='explosion'){ // 爆発: 0msで爆発＋ティンパニ連打＋金管の下降
           sfxKillCore({crack:2000,body:147,weight:1.3,grit:1.0,mat:'boom'});
           sfxNoise(0.55,0.110,'lowpass',2800,90,0.01);
           sfxDrum(73,0.02,0.170,0.8); sfxDrum(65,0.26,0.150,0.75); sfxDrum(55,0.52,0.140,0.85);
           sfxSeq([880,740,587,440],0.10,0.13,(fq,at,v,d)=>sfxBrass(fq,at,v,d),0.080,0.45);
-          sfxCowbell(0.14,0.045); sfxGrain(0.55,0.032,420,1600,0.28,16);
+          sfxGrain(0.55,0.032,420,1600,0.28,16);
         }else if(kid==='confetti'){ // 紙吹雪: キル芯＋ポップ→ファンファーレ＋タンバリン
           sfxKillCore({crack:3000,body:262,weight:0.9,grit:0.7,mat:'paper'});
           sfxPop(500,1100,0.01,0.090);
@@ -8775,14 +8764,12 @@ function playSfx(name,opt){
           sfxBell(2349,1.30,0.018,0.72);
           sfxNoise(0.80,0.024,'bandpass',520,2100,0.08);
           sfxGrain(0.80,0.020,1100,2500,0.14,18);
-        }else if(kid==='lightning'){ // 雷落とし: 0msで落雷＋ギターリフ＋和太鼓
+        }else if(kid==='lightning'){ // 雷落とし：放電と遠雷
           sfxKillCore({crack:3400,body:165,weight:1.2,grit:0.9,mat:'electric'});
-          sfxTone('sawtooth',2000,165,0.24,0.065,0.01);
-          sfxDrum(82,0.02,0.160,0.75);
-          sfxSeq([220,220,262,220,330,392],0.09,0.11,(fq,at,v,d)=>sfxGuitar(fq,at,v,d),0.115,0.34);
-          sfxBassGtr(110,0.09,0.105,0.5); sfxBassGtr(98,0.42,0.095,0.5); sfxBassGtr(82,0.75,0.105,0.6);
-          sfxNoise(0.75,0.055,'lowpass',640,80,0.22);
-          sfxGrain(0.45,0.038,800,3100,0.12,18);
+          sfxNoise(.10,.16,'highpass',4400,1550,0);
+          sfxGrain(.15,.080,3200,940,.026,9);
+          sfxNoise(.60,.14,'lowpass',860,115,.055);
+          sfxSub(102,39,.44,.105,.076);
         }else if(kid==='rainbow'){ // 虹の柱: キル芯→マリンバの虹色音階＋スチールドラム
           sfxKillCore({crack:2900,body:247,weight:0.9,grit:0.5,mat:'rainbow'});
           sfxNoise(0.40,0.035,'bandpass',560,3000,0.05);
@@ -8798,14 +8785,11 @@ function playSfx(name,opt){
           sfxSeq([740,1109,880,1480],0.10,0.09,(fq,at,v,d)=>sfxGlass(fq,at,v,d),0.095,0.7); // 全音階の浮遊
           [370,554].forEach(fq=>sfxPad(fq,0.10,0.03,0.65));
           sfxCoin(0.48,0.065); sfxSparkle(0.50,0.040,4,1175,0.07); // 低くゆっくりの星屑
-        }else if(kid==='void'){ // 深淵 SSR: 落ちるブーン＋低い合唱2音＋沈む鐘（Roblox編・短く暗く）
+        }else if(kid==='void'){ // 深淵：渦が縮むにつれて低域へ沈む
           sfxKillCore({crack:1700,body:110,weight:1.2,grit:0.5,mat:'abyss'});
-          sfxBoing(0.01,0.11,false);
-          sfxTheremin(740,110,0.01,0.055,0.38);
-          sfxChoir(147,0.05,0.09,0.65); sfxChoir(220,0.05,0.065,0.65);
-          sfxOrgan(55,0.05,0.05,0.75);
-          sfxSeq([440,349,262],0.16,0.10,(fq,at,v,d)=>sfxClarinet(fq,at,v,d),0.085,0.42);
-          sfxBell(196,0.42,0.055,0.7); sfxDrum(55,0.24,0.14,0.6);
+          sfxNoise(.57,.12,'bandpass',1600,124,.025);
+          sfxTone('sine',370,52,.54,.115,.025);
+          sfxSub(95,32,.56,.115,.17);
         }else if(kid==='xmas'){ // 聖夜のプレゼント SSR: 箱ポップ＋グロッケン5音＋そりの鈴（Roblox編）
           sfxKillCore({crack:3100,body:262,weight:0.8,grit:0.35,mat:'xmas'});
           sfxPop(700,1500,0.01,0.095); sfxWoodblock(1400,0.02,0.085); // 箱の蓋（神罰のボンクと分ける）
@@ -8813,9 +8797,9 @@ function playSfx(name,opt){
           sfxSeq([523,659,784],0.05,0.02,(fq,at,v,d)=>sfxPiano(fq,at,v,d),0.06,0.65);
           [0.02,0.30].forEach(at=>sfxSleighBell(at,0.065));
           sfxSparkle(0.52,0.045,4,2093,0.04); // 高く速い雪の粒
-        }else if(kid==='aurora_post'){ // オーロラ配達: ポストの蓋＋紙の舞い＋ハープのオーロラ上昇＋郵便ベル
-          sfxKillCore({crack:2900,body:196,weight:0.9,grit:0.4,mat:'paper'});
-          sfxWoodblock(880,0.01,0.085); sfxPop(700,1400,0.02,0.08);
+        }else if(kid==='aurora_post'){ // オーロラ配達: 封を切る音＋紙の舞い＋ハープのオーロラ上昇＋郵便ベル
+          sfxKillCore({crack:2900,body:196,weight:1.15,grit:0.4,mat:'paper'});
+          sfxSub(140,50,.18,.108,.006);sfxNoise(.11,.085,'bandpass',2420,710,.032);
           sfxNoise(0.55,0.035,'bandpass',1200,3200,0.05);
           sfxSeq([659,880,988,1319,1568,1976],0.08,0.09,(fq,at,v,d)=>sfxHarp(fq,at,v,d),0.085,0.8);
           sfxBell(2093,0.52,0.055,0.8); sfxBell(1568,0.66,0.045,0.8);
@@ -8844,47 +8828,13 @@ function playSfx(name,opt){
           sfxShoko(0.46,0.058); sfxShoko(1.34,0.048); sfxShoko(1.92,0.066);
           sfxHyoshigi(2.08,0.095);
           sfxSub(146.83,36.71,0.55,0.105,1.78);
-        }else if(kid==='jellyfish'){ // 夏泡バースト: サンゴ礁のスティールパン＋夏感満載（蝉・風鈴・ラムネ・ウクレレ・祭り太鼓・花火・カモメ）
+        }else if(kid==='jellyfish'){ // 夏泡：サンプルの準備中も泡と水流を使う
           sfxKillCore({crack:2600,body:196,weight:0.9,grit:0.3,mat:'soft'});
-          // サンゴ礁のベッド: 波のうねり2つ＋テッポウエビのパチパチ＋サンゴをかじるザクザク
-          sfxReefWave(0.00,0.075,2.9); sfxReefWave(1.55,0.045,1.55);
-          sfxShrimpCrackle(0.02,2.9,0.075);
-          sfxGrain(0.34,0.055,320,880,0.01,16);   // サンゴの破砕
-          sfxGrain(0.22,0.032,340,820,0.79,11);
-          sfxGrain(0.42,0.050,300,860,1.43,18);
-          // 小さい魚の低いうなり
-          [[0.34,0.030],[0.98,0.025],[1.72,0.028],[2.25,0.020]]
-            .forEach(([at,v])=>sfxTone('sine',190,92,0.16,v,at));
-          sfxPop(520,1320,0.00,0.105); sfxPop(760,1680,0.055,0.075);
-          sfxSub(174,44,0.45,0.105,0.00);
-          // カリプソの刻み: 和音ストラム→同音の跳ね→ロール→締めのストラム（ハープの上昇アルペジオにしない）
-          [[261.63,0.000,0.085],[392.00,0.014,0.075],[659.25,0.028,0.105],
-           [783.99,0.170,0.115],[659.25,0.285,0.100],[880.00,0.420,0.120],
-           [783.99,0.575,0.110],[783.99,0.640,0.075],
-           [523.25,0.790,0.095],[659.25,0.802,0.100],
-           [587.33,0.950,0.105],[783.99,1.085,0.120],
-           [1046.50,1.235,0.100],[1046.50,1.295,0.115],[1046.50,1.355,0.135],
-           [523.25,1.430,0.090],[783.99,1.444,0.100],[1318.51,1.458,0.110]
-          ].forEach(([fq,at,v])=>sfxSteelPan(fq,at,v,1.6));
-          // 上がっていく泡の流れ（小さい泡をたくさん、音程が少しずつ上がる）
-          for(let i=0;i<16;i++){
-            const at=0.05+i*0.15+Math.random()*0.07;
-            const f0=(520+Math.random()*560)*(1+at*0.28);
-            sfxPop(f0,f0*(1.7+Math.random()*0.6),at,0.016+Math.random()*0.020);
-          }
-          sfxPop(1250,2600,1.435,0.050);
-          // 夏感満載: 蝉しぐれ＋風鈴のそよ風＋ラムネ＋ウクレレ＋祭り太鼓＋遠くの花火とカモメ
-          sfxCicada(0.05,0.030,3.3);
-          [0.30,1.05,1.85,2.55].forEach(gt=>{ const n=1+Math.floor(Math.random()*2);
-            for(let i=0;i<n;i++)sfxFurin(gt+Math.random()*0.38,0.045+Math.random()*0.030); });
-          sfxRamune(0.012,0.055); // キルの瞬間＝ラムネを開ける
-          sfxUkulele([523.25,659.25,783.99,1046.50],0.255,0.040);
-          sfxUkulele([587.33,739.99,880.00,1174.66],0.765,0.036);
-          sfxUkulele([523.25,659.25,783.99,1046.50,1318.51],1.415,0.046);
-          sfxTaiko(0.00,0.085,82); sfxTaiko(0.79,0.058,98);
-          sfxTaiko(1.43,0.105,82); sfxTaiko(1.58,0.052,110);
-          sfxGull(1.95,0.016);
-          sfxHanabi(2.05,0.060); // 余韻は遠くの花火
+          sfxNoise(.58,.09,'lowpass',1500,300,0);
+          sfxPop(365,750,.024,.15);
+          sfxPop(610,1220,.145,.106);
+          sfxPop(875,1710,.32,.07);
+          sfxNoise(.56,.046,'bandpass',730,2040,.335);
         }else if(kid==='divine'){ // 神罰 LEGEND: 鐘ボンク＋弦楽/金管3打＋合唱（Roblox編・特別枠で少し長め）
           sfxKillCore({crack:2200,body:123,weight:1.2,grit:0.45,mat:'holy'});
           sfxBonk(0.01,0.13,262);
@@ -12115,13 +12065,16 @@ function drawDopaScreen(){
 // 倒した側の装備で決まる。見た目だけが変わり、判定・性能・
 // ラウンド時間は変えない（スローモーションの長さも従来通り）。
 function killFxRand(seed,n){ const v=Math.sin(seed*127.1+n*311.7)*43758.5453; return v-Math.floor(v); }
+function killMotionLife(id){
+  return ['confetti','sakura','xmas','aurora_post','newyear','jellyfish'].includes(id)?1.35:1.15;
+}
 function spawnKillFx(scorer,victim){
   if(simMode||!scorer||!victim)return;
   const id=scorer.skinKill||'none';
   if(id==='none')return;
   playSfx('killMotion',{kill:id}); // キルモーションごとの専用音
   killFx.push({x:victim.x+victim.w/2,y:victim.y+victim.h/2,id,t:0,
-    life:id==='confetti'||id==='sakura'||id==='xmas'||id==='aurora_post'||id==='newyear'||id==='jellyfish'?1.35:1.15,
+    life:killMotionLife(id),
     color:skinItem('char',scorer.skinChar).color||scorer.color,
     seed:Math.random()*1000});
   if(killFx.length>4)killFx.splice(0,killFx.length-4);
@@ -12657,6 +12610,7 @@ function startKillTimeline(scorer,victim,label,cause,scoresBefore){
     stage60:false,stage150:false,stage400:false,stage650:false,
     final:scorer.score>=WIN_SCORE};
   if(effectsEnabled()){
+    if(cause!=='fall'&&cause!=='top'&&(!scorer.skinKill||scorer.skinKill==='none'))playSfx('killMotion',{kill:'none'});
     burst(killTimeline.x,killTimeline.y,duelRed,fxVal(8,4),270);
     burst(killTimeline.x,killTimeline.y,duelPaper,fxVal(4,2),180);
     dopaFlash('242,235,221',killTimeline.final ? .12:.065);
@@ -12685,7 +12639,6 @@ function processKillTimeline(now){
     dopaKill(scorer,victim,killTimeline.label);
 
     if(killTimeline.cause==='fall'||killTimeline.cause==='top')playSfx('fallout');
-    else if(!scorer.skinKill||scorer.skinKill==='none')playSfx('hit');
     if(mode==='spectate'&&streamMode)playSfx('streamPoint',{score:scorer.score});
   }
   if(elapsed>=400)killTimeline.stage400=true;
@@ -12836,7 +12789,7 @@ function kill(victim,scorer,cause){
       shake=Math.max(shake,10);slowmo=Math.max(slowmo,victim===p2?0.25:0.35);
       floaters.push({x:victim.x+victim.w/2,y:victim.y-24,text:label,t:0,color:'#ffe259'});
       if(cause==='fall'||cause==='top')playSfx('fallout');
-      else if(!scorer.skinKill||scorer.skinKill==='none')playSfx('hit'); // キル音はspawnKillFx側
+      else if(!scorer.skinKill||scorer.skinKill==='none')playSfx('killMotion',{kill:'none'}); // キル音はspawnKillFx側
     }
     if(practiceStats){
       if(victim===p2)practiceStats.dummyHits++;else practiceStats.deaths++;
@@ -19279,7 +19232,7 @@ document.getElementById('sfxVolumeRange').addEventListener('change',()=>playSfx(
 document.getElementById('gunVolumeRange').addEventListener('input',e=>setVolume('gun',Number(e.target.value)));
 document.getElementById('gunVolumeRange').addEventListener('change',()=>{ initAudio();playSfx('shoot',{weapon:(settings.skins&&settings.skins.weapon)||'standard'}); });
 document.getElementById('killVolumeRange').addEventListener('input',e=>setVolume('kill',Number(e.target.value)));
-document.getElementById('killVolumeRange').addEventListener('change',()=>{ initAudio();playSfx('killMotion',{kill:(settings.skins&&settings.skins.kill)||'xmas'}); });
+document.getElementById('killVolumeRange').addEventListener('change',()=>{ initAudio();playSfx('killMotion',{kill:(settings.skins&&settings.skins.kill)||'none'}); });
 document.getElementById('footstepVolumeRange').addEventListener('input',e=>setVolume('foot',Number(e.target.value)));
 document.getElementById('footstepVolumeRange').addEventListener('change',()=>{ initAudio();const c=(settings.skins&&settings.skins.char)||'standard';playSfx('footstep',{char:c,gain:1,foot:0});setTimeout(()=>playSfx('footstep',{char:c,gain:1,foot:1}),190); });
 document.getElementById('streamBgmVolumeRange').addEventListener('input',e=>setVolume('bgm',Number(e.target.value)));
@@ -19417,10 +19370,8 @@ document.getElementById('endPreregBtn').addEventListener('pointerdown',e=>{
 document.getElementById('rewardedBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();claimRewardedCoins(true);
 });
-// 一式パック（2026-12-26 本人指示「パックで出すのは一式パック」「１０００円均一でいい」）。
-// 1,000コイン=1,000円。全パック1,000コイン均一。単品合計は1,050〜1,300コインで、
-// パックの方が50〜300コイン安い（単品価格はパック均一に合わせて上げた）。
 const SET_PACKS=[
+ {id:'starter',label:'初期セット一式',price:0,items:starterItems},
  {id:'cyber',label:'サイバー一式',price:1000,items:{char:'img_silver',weapon:'cb01',bullet:'galaxy',trail:'galaxy',kill:'galaxy',bg:'galaxy'}},
  {id:'xmas',label:'クリスマス一式',price:1000,items:{char:'img_xmas',weapon:'xmas_snowman',bullet:'snow',trail:'xmas',kill:'xmas',bg:'christmas'}},
  {id:'galaxy',label:'銀河一式',price:1000,items:{char:'shadow',bullet:'galaxy',trail:'galaxy',kill:'galaxy',bg:'galaxy'}},
@@ -19436,6 +19387,7 @@ function setPackById(id){ return SET_PACKS.find(p=>p.id===id)||SET_PACKS[0]; }
 function setPackEquipped(pack){ return Object.entries(pack.items).every(([cat,id])=>settings.skins[cat]===id); }
 function setPackOwned(pack){ return Object.entries(pack.items).every(([cat,id])=>settings.ownedSkins[cat].includes(id)); }
 function setPackPriceText(pack){
+  if(pack.id==='starter')return '最初から解放済み';
   if(pack.notForSale){ const badge=pack.badge||'バトルパス限定'; return setPackOwned(pack)?badge+'（所有済み）':badge+'（販売なし）'; }
   const total=setPackSingleTotal(pack);
   return total>pack.price
@@ -19453,7 +19405,7 @@ function renderSetPacks(){
     btn.className='coinPackBtn';btn.dataset.pack=pack.id;
     const names=Object.entries(pack.items).map(([cat,id])=>skinItem(cat,id).label).join('／');
     btn.innerHTML='<b>'+pack.label+'</b><span class="packItems">'+names+'</span>'+
-      (pack.notForSale
+      (pack.id==='starter'?'<span class="coinPackPrice">無料</span><span class="coinPackSoon">最初から解放済み</span>':pack.notForSale
         ? '<span class="coinPackPrice">'+(pack.badge||'バトルパス限定')+'</span><span class="coinPackSoon">'+(pack.id==='jellyfish'?'販売なし・テスター報酬':'販売なし・バトルパス未解放（準備中）')+'</span>'
         : '<span class="coinPackPrice">'+pack.price.toLocaleString()+'コイン</span>'+
           '<span class="coinPackSoon">単品合計 '+setPackSingleTotal(pack).toLocaleString()+'コイン'+(setPackSingleTotal(pack)>pack.price?'（'+(setPackSingleTotal(pack)-pack.price).toLocaleString()+'コインお得）':'')+'</span>');
@@ -19462,12 +19414,14 @@ function renderSetPacks(){
   }
 }
 function buySetPack(pack){
+  if(pack.id==='starter')sanitizeSkins();
   if(pack.notForSale&&!setPackOwned(pack)){
     setRewardedStatus(pack.id==='jellyfish'?pack.label+'はテスター限定だよ。テスター報酬として配布予定だよ。':pack.label+'はバトルパス限定だよ。バトルパスはまだ未解放（準備中）だよ。');
     playSfx('ui');return;
   }
   if(pack.notForSale||setPackOwned(pack)){ // 所有済みは装備だけ（購入なし・再課金しない）
     for(const [cat,id] of Object.entries(pack.items))settings.skins[cat]=id;
+    settings.skins.aura=effectiveAuraForCombo(settings.skins);
     storageSet(SETTINGS_KEY,settings);
     lockerSelectedPack=pack.id;
     lockerPreview=Object.assign({},settings.skins,pack.items);
@@ -20450,11 +20404,11 @@ function renderLocker(keepScroll){
       btn.dataset.cat='setpack';btn.dataset.pack=pack.id;
       const cv2=document.createElement('canvas');cv2.width=352;cv2.height=224;
       btn.appendChild(cv2);
-      const rb=document.createElement('span');rb.className='rarityBadge rarity-SSR';rb.textContent='一式';btn.appendChild(rb);
+      const rb=document.createElement('span');rb.className=pack.id==='starter'?'rarityBadge':'rarityBadge rarity-SSR';rb.textContent=pack.id==='starter'?'無料':'一式';btn.appendChild(rb);
       const label=document.createElement('div');label.textContent=(pack.badge?pack.badge+' ':'')+pack.label;btn.appendChild(label);
       const sub=document.createElement('div');
       sub.className=(setPackEquipped(pack)||setPackOwned(pack))?'owned':'price';
-      sub.textContent=setPackEquipped(pack)?'一式装備中':setPackOwned(pack)?(pack.id==='xmas'&&preregDone()?'所有済み（事前登録特典）':pack.id==='jellyfish'?'所有済み（テスター報酬）':'所有済み'):setPackPriceText(pack);
+      sub.textContent=setPackEquipped(pack)?'一式装備中':pack.id==='starter'?'解放済み':setPackOwned(pack)?(pack.id==='xmas'&&preregDone()?'所有済み（事前登録特典）':pack.id==='jellyfish'?'所有済み（テスター報酬）':'所有済み'):setPackPriceText(pack);
       btn.appendChild(sub);
       if(!setPackOwned(pack)){ const lk=document.createElement('span');lk.className='lockBadge';
         lk.textContent=pack.notForSale?'🔒 '+(pack.badge||'限定')+'（販売なし）':'🔒 未所持';btn.appendChild(lk); }
@@ -20502,7 +20456,7 @@ function renderLocker(keepScroll){
       lockerPreview[lockerTab]=item.id;
       renderLocker();
       if(lockerTab==='weapon'&&weaponSoundId(item.id))playSfx('shoot',{weapon:item.id}); // 専用銃声の試聴
-      else if(lockerTab==='kill'&&item.id!=='none')playSfx('killMotion',{kill:item.id}); // キル音の試聴
+      else if(lockerTab==='kill')playSfx('killMotion',{kill:item.id}); // キル音の試聴
       else if(lockerTab==='trail'||lockerTab==='bullet'){} // 弾道・玉は音なし（2026-12-26 本人指示）
       else playSfx('ui');
     });
@@ -20579,7 +20533,7 @@ function renderShopLineup(){
         lockerPreview[cat]=item.id;
         renderLocker();
         if(cat==='weapon'&&weaponSoundId(item.id))playSfx('shoot',{weapon:item.id});
-        else if(cat==='kill'&&item.id!=='none')playSfx('killMotion',{kill:item.id});
+        else if(cat==='kill')playSfx('killMotion',{kill:item.id});
         else playSfx('ui');
       });
       wrap.appendChild(btn);
@@ -20592,11 +20546,11 @@ function renderShopLineup(){
     btn.className='shopCard '+(setPackOwned(pack)?'ownedCard':'unownedCard')+(lockerTab==='setpack'&&lockerSelectedPack===pack.id?' selected':'');
     btn.dataset.pack=pack.id;
     const cv2=document.createElement('canvas');cv2.width=352;cv2.height=224;btn.appendChild(cv2);
-    const rb=document.createElement('span');rb.className='rarityBadge rarity-SSR';rb.textContent='一式';btn.appendChild(rb);
+    const rb=document.createElement('span');rb.className=pack.id==='starter'?'rarityBadge':'rarityBadge rarity-SSR';rb.textContent=pack.id==='starter'?'無料':'一式';btn.appendChild(rb);
     const label=document.createElement('b');label.textContent=pack.label;btn.appendChild(label);
     const sub=document.createElement('div');
     sub.className=(setPackEquipped(pack)||setPackOwned(pack))?'owned':'price';
-    sub.textContent=setPackEquipped(pack)?'一式装備中':setPackOwned(pack)?'所有済み':
+    sub.textContent=setPackEquipped(pack)?'一式装備中':pack.id==='starter'?'解放済み':setPackOwned(pack)?'所有済み':
       pack.notForSale?(pack.badge||'限定')+'・販売なし':'1,000コイン';
     btn.appendChild(sub);
     if(!setPackOwned(pack)){ const lk=document.createElement('span');lk.className='lockBadge';
