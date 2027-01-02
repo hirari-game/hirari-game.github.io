@@ -5268,6 +5268,108 @@ function animePose(f){
 }
 // Render-only continuity. Follow the grip of the authored frame, not the physics body.
 // One shared transform keeps both hands and the gun attached, even when facing left.
+const AIR_FLOW=[null,['bd6b80','ea9e9f'],['9b8598','c0adbd'],['549a98','9ed4c9'],['8b323e','b94d53'],['783038','9b484d'],null,null,['302739','533343'],null,['85d5c0','c691d8'],['e8d0af','fff0d5'],null,['8696bf','c7cfeb'],['d59844','ffce79'],null,['a54130','c65d42'],null,['e5cb9c','ffebc6'],['6d303d','a04451'],['8b3435','bd5451'],null,['dcc49b','f6dfb8'],null,['b54864','d77987'],['ce842d','efad43'],null,['467492','79bada'],['865d86','ae8bb1'],null,['882c27','b74240']];
+// Render-only 60 Hz exposure sheet. Coordinates in the 128 unit illustration grid.
+// Shoulder pitch, lift, rear thigh/shin, front thigh/shin. Positive leg angles trail behind.
+const AIR_KEYS=[
+ [ .025, 1, 28,56,-36,34], [.104, 2, 37,82,-50,52],
+ [ .244, 0, 44,99,-48,69], [.345,-1, 50,96,-30,79],
+ [ .367,-2, 53,83,-13,71], [.345,-2, 48,75, 2,58],
+ [ .307,-1, 43,73, 4,53], [.243,-1, 39,76,-8,54],
+ [ .162, 0, 34,71,-21,49], [.088, 1, 30,59,-31,39],
+ [ .032, 1, 26,47,-32,27], [.001, 0, 24,36,-27,17]
+];
+// hip, hem, boot, leggings, trim. Ordered like ANIME_ORDER.
+const AIR_COSTUME=[
+ [62,97,'413d44','413c47','988c7e'],[65,88,'b65168','f9e3d0','ffcc85'],
+ [66,93,'44303d','493442','ba935e'],[64,88,'ffefd9','efcbaa','5e958a'],
+ [66,92,'29273a','e3cead','eab25e'],[64,93,'42242a','644241','e4ac58'],
+ [61,92,'503b33','685044','ab916e'],[64,89,'e2d4bc','ede2cd','79737d'],
+ [65,95,'37202a','3d3038','a93e44'],[65,94,'492f26','412832','f7e3c9'],
+ [64,93,'2c2532','473440','e6ac54'],[63,94,'302433','342637','eab757'],
+ [64,103,'a7332e','fff4da','e1ae5e'],[65,94,'31334a','faf0df','97aac9'],
+ [67,102,'538993','588d98','689e9e'],[64,102,'85ad99','96b7a2','a9c8af'],
+ [66,96,'593933','55302d','e3a44e'],[66,98,'482633','542e42','af6677'],
+ [66,97,'453136','473332','e5ac48'],[67,97,'292337','342c40','504859'],
+ [66,97,'383035','484239','947555'],[66,95,'30292c','393340','655e5a'],
+ [66,94,'2b2736','3b3036','dda85d'],[64,92,'512f2b','c4997d','794843'],
+ [64,92,'a0435b','f7d9bc','f2ba61'],[65,92,'c36832','353248','f6aa51'],
+ [64,96,'312631','48434a','fff1d6'],[65,89,'e7dbdf','f7d9bf','7982ac'],
+ [65,94,'412938','4e3849','93555c'],[64,93,'352b2d','373439','68544a'],
+ [65,102,'a73532','fff0dc','f7dbc7']
+];
+function airStep(f,p,skin){
+ const v=f._vis, row=ANIME_ORDER.indexOf(skin.img);
+ if(row<0||!AIR_COSTUME[row]||!REDESIGN_BODY.naturalWidth||!REDESIGN_RIFLES.naturalWidth)return;
+ const active=f.dashT>0&&!f.ground&&p.state==='dash';
+ if(active){
+   v.flightUntil=p.now+f.dashT;
+   v.flightX=clamp(f.vx*f.face/680,-1,1);
+   v.flightY=clamp(f.vy/700,-1,1);
+ }else if(f.ground||f.wallSliding||f.slideT>0||f.strafeT>0||f.fastFall||f.dashT>0){
+   v.flightUntil=-10;return;
+ }
+ const age=p.now-(v.flightUntil??-10);
+ if(!active&&(age<-.002||age>=2/60))return;
+ const n=active?clamp(Math.round((.17-f.dashT)*60)-1,0,9):10+clamp(Math.floor(age*60),0,1);
+ const k=AIR_KEYS[n],dx=v.flightX,dy=v.flightY,s=Math.sin(Math.PI*n/11);
+ const pitch=k[0]*dx*.84+.15*dy*s;
+ p.airKey=n;p.airUp=dy;p.airSide=dx;p.col=p.colFrom=18;p.colBlend=1;
+ p.anchorY=-5;p.kickX=-1.9*(p.recoil||0);p.lean=pitch-.042*(p.recoil||0);
+ p.bob=k[1]+1.35*s*dy;p.sx=1;p.sy=1;
+ p.ghost=effectsEnabled()&&!reducedStageMotion.matches?.54*s:0;
+ p.ghostX=-dx*13;p.ghostY=-dy*13;
+ v.pitch=0;
+}
+function drawFlight(c,row,p,r){
+ const [hip,hem,boot,sock,trim]=AIR_COSTUME[row],n=p.airKey,k=AIR_KEYS[n];
+ const up=p.airUp,side=p.airSide,lift=Math.sin(Math.PI*n/11);
+ const small=row===14||row===15,robe=row===12||row===30;
+ const len=small?5:robe?6:row>=16&&row<=21?7:10;
+ c.save();c.translate(r.x,r.y);c.scale(r.size/128,r.size/128);
+ c.lineCap='round';c.lineJoin='round';
+ function leg(back){
+  const dir=back?-1:1,extend=Math.abs(side),spread=lift*up;
+  const thigh=(k[back?2:4]*(.5+.5*extend)-spread*(back?24:39))*Math.PI/180-p.lean*.68;
+  const shin=(k[back?3:5]*(.57+.43*extend)+spread*(back?34:16))*Math.PI/180-p.lean*.52;
+  const x=hip+dir*7,y=hem-5;
+  const a=x-len*Math.sin(thigh),b=y+len*Math.cos(thigh);
+  const e=a-len*Math.sin(shin),g=b+len*Math.cos(shin);
+  const ink='#292331',w=small?11:9;
+  c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.lineTo(e,g);
+  c.lineWidth=w+3.2;c.strokeStyle=ink;c.stroke();
+  c.lineWidth=w;c.strokeStyle='#'+sock;c.stroke();
+  c.save();c.translate(e,g);c.rotate(shin*.76);
+  c.beginPath();c.moveTo(-6,-3);c.quadraticCurveTo(-2,-7,4,-4);c.lineTo(5,-2);c.quadraticCurveTo(11,-1,9,4);c.quadraticCurveTo(1,6,-6,4);c.closePath();
+  c.fillStyle='#'+boot;c.fill();c.lineWidth=1.8;c.strokeStyle=ink;c.stroke();
+  c.beginPath();c.moveTo(-4,-2);c.lineTo(3,-2);c.strokeStyle='#'+trim;c.lineWidth=1.8;c.stroke();
+  if(back){c.fillStyle='rgba(23,18,36,.19)';c.fill()}
+  c.restore();
+ }
+ // Secondary arcs follow the shoulder by two exposures, only on flowing costumes.
+ const flow=AIR_FLOW[row];
+ if(flow&&n>0&&n<11){
+  const lag=Math.sin((n-1)*Math.PI/10),base=hip-12,top=hem-(small?28:32);
+  const dx=(19+27*Math.abs(side)*lag),dy=20-21*lag-18*up*lag;
+  c.save();c.translate(base,top);c.globalAlpha*=Math.min(1,lag*3);
+  for(let j=0;j<2;j++){
+   const y=dy+j*7,x=dx-j*5;
+   c.beginPath();c.moveTo(3,j*4);c.bezierCurveTo(-13,10,-x+13,y-10,-x,y);
+   c.quadraticCurveTo(-x+6,y,-x+7,y+7);
+   c.bezierCurveTo(-x+14,y-2,-12,20,4,8+j*4);
+   c.lineWidth=1.45;c.strokeStyle='#302437';c.stroke();c.fillStyle='#'+flow[j];c.fill();
+  }
+  c.restore();
+ }
+
+ leg(true);leg(false);
+ c.beginPath();c.moveTo(0,0);c.lineTo(128,0);c.lineTo(128,hem-4);c.quadraticCurveTo(hip,hem+6,0,hem-4);c.closePath();c.clip();
+ redesignFrame(c,row,18,{x:0,y:0,size:128});
+ c.beginPath();c.moveTo(hip-16,hem+.15);c.quadraticCurveTo(hip,hem+2,hip+15,hem+.2);c.lineWidth=1.7;c.strokeStyle='#292331';c.stroke();
+ c.restore();
+}
+
+
 function settleFighterArt(f,p,skin){
   const grips=REDESIGN_FRAME_GRIPS[skin.img];
   if(!grips||!REDESIGN_BODY.naturalWidth||!REDESIGN_RIFLES.naturalWidth)return;
@@ -5341,6 +5443,7 @@ function settleFighterArt(f,p,skin){
     }
   }
   v.wasDash=dash;
+  airStep(f,p,skin);
 }
 // Small tapered wakes are drawn in fighter space behind the hands and projectiles.
 function drawRush(f,p){
@@ -5972,6 +6075,17 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
       c.drawImage(p.original,r.x+x*k,r.y+y*k,w*k,h*k);return true;
     }
     c.save();
+    if(p.airKey!==undefined){
+      if(p.ghost>.01){
+        const opacity=c.globalAlpha;
+        for(let j=2;j>0;j--){
+          c.globalAlpha=opacity*p.ghost*(j===2?.13:.25);
+          drawFlight(c,row,p,{...r,x:r.x+j*p.ghostX,y:r.y+j*p.ghostY});
+        }
+        c.globalAlpha=opacity;
+      }
+      drawFlight(c,row,p,r);c.restore();return true;
+    }
     if(p.ghost>.1&&effectsEnabled()&&!reducedStageMotion.matches){
       c.save();
       const alpha=c.globalAlpha*p.ghost;
@@ -6457,6 +6571,14 @@ function unifiedGripLayout(charSkin,weaponSkin,pose,rect){
 function drawIllustHeldWeapon(c,charSkin,weaponSkin,pose,rect,scaleMul){
   const p=pose||idleAnimePose(performance.now()/1000);
   const r=rect||ANIME_HITBOX_RECT;
+  if(p.airKey!==undefined){
+    const layout=redesignGripLayout(charSkin,weaponSkin,p,r);
+    if(layout){
+      const {x,y}=layout.rear;
+      c.save();c.translate(x,y);c.rotate(-p.lean);c.translate(-x,-y);
+      drawIllustHeldWeaponInner(c,charSkin,weaponSkin,p,r,scaleMul);c.restore();return;
+    }
+  }
   drawIllustHeldWeaponInner(c,charSkin,weaponSkin,p,r,scaleMul);
 }
 function drawIllustHeldWeaponInner(c,charSkin,weaponSkin,pose,rect,scaleMul){
