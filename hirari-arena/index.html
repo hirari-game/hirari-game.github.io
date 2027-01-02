@@ -2528,7 +2528,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.02-starlace';
+const BUILD_VERSION='v2027.01.02-starloom';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -4748,6 +4748,7 @@ const BG_SKINS=[
  {id:'railnight',label:'夜の都市',price:0},
  {id:'hanami',label:'桜の庭園',price:0},
  {id:'oldsky',label:'幻想夜空',price:0},
+ {id:'starloom',label:'星結びの天文台',price:null,rarity:'SSR',reward:'魔法少女特典'},
 ];
 // オーラ・足元は2026-12-26 本人指示でカテゴリ削除。AURA_SKINS/FOOT_SKINS配列は
 // オンライン同期のindex位置（a[3]/a[5]）互換のためだけに残し、表示・装備はしない。
@@ -6616,6 +6617,7 @@ function sanitizeSkins(){
     settings.ownedSkins[cat]=[...new Set(settings.ownedSkins[cat]
       .filter(id=>SKIN_CATS[cat].some(v=>v.id===id)))];
     if(cat==='bg')for(const item of BG_SKINS)if(item.price===0&&!settings.ownedSkins.bg.includes(item.id))settings.ownedSkins.bg.push(item.id);
+    if(cat==='bg'&&settings.ownedSkins.char.includes('img_magical')&&!settings.ownedSkins.bg.includes('starloom'))settings.ownedSkins.bg.push('starloom');
     if(cat==='weapon'&&settings.ownedSkins.char.includes('img_aurora')&&!settings.ownedSkins.weapon.includes('aurora_post'))settings.ownedSkins.weapon.push('aurora_post');
     if(cat==='weapon'&&settings.ownedSkins.char.includes('img_xmas')&&!settings.ownedSkins.weapon.includes('xmas_snowman'))settings.ownedSkins.weapon.push('xmas_snowman');
     if(cat==='weapon'&&settings.ownedSkins.char.includes('img_magical')&&!settings.ownedSkins.weapon.includes('hoshimusubi'))settings.ownedSkins.weapon.push('hoshimusubi');
@@ -14148,6 +14150,7 @@ const BG_SKIN_THEMES={
   sakura_tree:{sky:['#17122e','#352349','#7c4a5e'],aurora:['rgba(232,170,195,','rgba(244,205,220,','rgba(205,150,185,'],
             nebula:['rgba(220,150,190,','rgba(240,190,215,','rgba(190,140,200,'],moon:'#f6e7ee',islandFar:'rgba(74,51,88,.55)',islandNear:'rgba(44,30,51,.88)',cloud:'rgba(232,180,205,'},
 };
+BG_SKIN_THEMES.starloom={...BG_SKIN_THEMES.sakura,sky:['#343453','#694f72','#a76c81']};
 function effectiveBgSkin(){
   if(typeof mode!=='undefined'&&mode==='practice'&&typeof tryOnCombo!=='undefined'&&tryOnCombo&&tryOnCombo.bg)
     return tryOnCombo.bg; // 試着中だけ背景を差し替える（保存しない）
@@ -15655,6 +15658,7 @@ function drawBG(){
 }
 // HIRARI scenery. World coordinates, painted once into the stage cache.
 const PRINTS={
+ starloom:['#343453','#9c6679','#674d69','#403954','#24243c','#e6be96','#934c66','#efbe90'],
  fantasy:['#364959','#506272','#34495b','#263949','#192a37','#bfb398','#844339','#ddba83'],
  abyss:['#22485a','#386476','#275265','#1d4153','#122f40','#74a6ab','#35616b','#aadbd2'],
  rooftops:['#855962','#ab7064','#795965','#504555','#2c3041','#e9aa71','#844739','#edbb8b'],
@@ -15948,7 +15952,11 @@ function stageBreath(id,t){
  if(reducedStageMotion.matches||!effectsEnabled())t=0;
  const [sky,haze,far,mid,ink,light,,edge]=PRINTS[id];
  const g=ctx;g.save();g.globalAlpha=.88;
- if(id==='abyss'){
+ if(id==='starloom'){
+  g.globalAlpha=.14;g.fillStyle='#ffdbbb';
+  g.translate(Math.sin(t*.127)*31,68);g.fill(moonMist);
+  g.translate(120+Math.sin(t*.11)*20,66);g.scale(.78,.7);g.fill(moonMist);
+ }else if(id==='abyss'){
   g.translate(770+5*Math.sin(t*.36),110+8*Math.sin(t*.64));
   for(let j=0;j<7;j++){
    g.beginPath();g.moveTo(-104+j*34,6);g.bezierCurveTo(-94+j*34,116,-235+j*32,96,-330+j*26,172+j*10+Math.sin(t+j)*9);
@@ -15991,6 +15999,99 @@ const jellyMantle=[
 ];
 
 const reducedStageMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function starloomScene(g,box,path,oval,at){
+ const sky='#373653',dark='#26263f',night='#1b1e34',far='#67526d',mist='#98677c',brass='#c69a7d',lit='#f3cca3';
+ box(-500,-510,2240,1440,sky);
+ path('M-490 -68Q36 54 370 5T1120 -2L1750 -155V880H-490Z','#4c4363');
+ path('M-490 53Q78 118 417 80T1140 68L1750 -45V890H-490Z','#69516e');
+ path('M-490 186Q29 113 379 147T1227 113L1750 92V890H-490Z',mist);
+ path('M-490 245Q28 186 537 224T1750 180V890H-490Z','#b07a83');
+ const diamond=(x,y,k,col)=>at(x,y,k,()=>path('M0 -13Q2 -2 8 0Q2 1 0 13Q-1 2 -8 0Q-2 -2 0 -13Z',col));
+ for(const [x,y,k] of [[77,-89,.63],[178,63,.47],[266,-66,.62],[393,65,.57],[533,-141,.72],[771,2,.69],[903,49,.42],[999,-72,.86],[1155,99,.57],[810,140,.52],[457,111,.35]])diamond(x,y,k,'#bd9690');
+ function cloud(x,y,k,col){
+  at(x,y,k,()=>path('M-150 2L-97 -5Q-89 -12 -60 -10Q-29 -36 12 -16Q36 -25 60 -5L99 -4L142 1L51 6L-68 4Z M-101 15L-40 12L39 15L-27 18Z',col))
+ }
+ cloud(286,116,.87,'#8f647e');cloud(971,102,1.1,'#865e78');cloud(711,214,1.7,'#c08b8d');
+ // Armillary sphere and the suspended heart of the observatory.
+ at(620,93,1,()=>{
+  const arc=(r,col,l)=>{g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.strokeStyle=col;g.lineWidth=l;g.stroke()};
+  arc(128,'#a07b82',2);arc(117,'#dfad93',3);
+  for(let i=0;i<48;i++){g.rotate(Math.PI/24);box(-1,-127,2,i%4?4:10,'#be9287')}
+  path('M29 -98A102 102 0 1 0 99 25C23 118 -98 -24 29 -98Z',lit);
+  path('M-79 -24Q-97 64 -12 93Q-98 72 -79 -24Z','#d7a186');
+  g.save();g.rotate(-.32);g.beginPath();g.ellipse(0,0,167,43,0,0,7);g.strokeStyle='#d8a785';g.lineWidth=3;g.stroke();g.restore();
+  path('M25 -114V-40',brass,2);
+  at(25,-4,1,()=>{
+   path('M0 -45L12 -15L45 -12L20 9L27 41L0 24L-27 41L-20 9L-45 -12L-12 -15Z',lit);
+   path('M0 -34L9 -10L33 -9L15 6L20 29L0 17L-20 29L-15 6L-33 -9L-9 -10Z','#a36078');
+   path('M0 13C-27 -3 -8 -15 0 -5C9 -15 26 -3 0 13Z','#f2bf9f')
+  });
+ });
+ // Two rows of slate roofs, with a few warm lancet windows.
+ for(let row=0;row<2;row++){
+  const col=row? '#4e425e':far;
+  for(let j=-8;j<32;j++){
+   const x=j*61+row*24,y=251+row*60+bgRand(331+row,j)*68;
+   box(x,y,64,440,col);
+   path('M'+(x-5)+' '+y+'l34 -'+(23+bgRand(56,j)*39)+' L'+(x+69)+' '+y+'Z',col);
+   if(j%3===0)box(x+14,y-57,7,60,col);
+   for(let q=0;q<3;q++)if(bgRand(89,j*3+q)>.56)box(x+12+q*15,y+12,5,12,row?'#926578':'#ab7785')
+  }
+ }
+ function tower(x,y,k,dome){
+  at(x,y,k,()=>{
+   box(-47,0,94,620,dark);box(-34,5,14,570,'#3e3753');box(28,5,12,570,night);
+   if(dome){
+    path('M-61 0Q-61 -54 -12 -69L0 -93L12 -69Q61 -54 61 0Z',dark);
+    path('M-53 -5Q-49 -48 -9 -65Q-32 -42 -28 -5Z M-19 -5Q-21 -43 -2 -66L-1 -5Z','#534964');
+    path('M6 -65Q33 -48 32 -3L23 -4Q23 -45 6 -65Z','#776077');
+   }else{
+    path('M-59 0Q-23 -37 0 -168Q16 -45 59 0Z',dark);
+    path('M-42 -8Q-18 -53 0 -150L-12 -9Z','#51435f');
+    path('M1 -143Q14 -65 31 -30L15 -41Z','#986c7b');
+   }
+   const tip=dome?-104:-173;
+   box(-2,tip-22,4,50,brass);diamond(0,tip-20,1.16,brass);
+   box(-61,-5,122,10,night);box(-58,-5,116,3,brass);
+   for(let x of [-27,0,27])at(x,20,1,()=>{
+     path('M-8 42V10Q-8 1 0 -5Q8 1 8 10V42Z',night);
+     path('M-4 37V11L0 4L4 11V37Z','#af7c7f');box(-6,20,12,3,dark)
+   });
+   box(-57,70,114,11,night);box(-54,70,108,3,'#865f76')
+  })
+ }
+ tower(360,290,.67,false);tower(891,299,.81,true);
+ tower(137,140,1.06,true);tower(1104,145,1.1,false);
+ tower(41,246,.94,false);tower(1195,234,1.04,true);
+ // Folded ribbons mirrored from the hair ornament, kept above the firing lanes.
+ for(const flip of [false,true]){
+  g.save();if(flip){g.translate(1240,0);g.scale(-1,1)}
+  path('M-470 -350Q43 12 183 -59Q355 6 542 -104Q366 43 184 -37Q124 28 -470 -196Z','#813f5e');
+  path('M-460 -329Q60 -21 184 -57Q342 0 542 -104Q339 14 184 -50Q97 6 -460 -289Z','#ba7380');
+  path('M-150 -122Q181 83 451 -24',brass,2);
+  for(const [x,y,h] of [[264,9,34],[310,10,60],[357,5,26]]){
+   box(x-1,y,2,h,'#aa8080');diamond(x,y+h,.81,brass)
+  }
+  at(181,-43,1,()=>{
+    path('M-5 4Q-78 -84 -98 -36Q-116 23 -6 16Q-40 64 -95 104L-49 99L-42 133Q9 58 7 10Q94 34 84 -27Q79 -66 -5 4Z','#733a59');
+    path('M-75 -20Q-40 -10 -13 5Q-77 -3 -75 -20ZM15 0Q63 -37 70 -22Q60 -6 15 0Z','#be7884');diamond(0,4,2.2,'#d8a680')
+  });
+  g.restore()
+ }
+ // Garden viaduct, lower foreground.
+ box(-500,390,2250,520,dark);box(-500,381,2250,9,'#39334f');
+ for(let x=-500;x<1740;x+=126)at(x,401,1,()=>{
+  path('M5 290V64Q5 17 63 1Q121 17 121 64V290Z','#3c3854');
+  path('M14 290V67Q14 24 63 11Q112 24 112 67V290Z',night)
+ });
+ for(let x=-460;x<1740;x+=47)box(x,360,6,22,dark);
+ box(-470,359,2240,4,dark);
+ for(let i=0;i<76;i++){
+  const x=i*29-480,y=545+Math.sin(x*.014)*32+bgRand(32,i)*40;
+  oval(x,y,43,68,night);box(x-32,y,65,480,night)
+ }
+}
+
 function printScene(g,id,full){
  const [sky,haze,far,mid,ink,light,paint,edge]=PRINTS[id];
  const box=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};
@@ -16001,7 +16102,7 @@ function printScene(g,id,full){
  box(-500,-510,2240,1410,sky);
  path('M-500 150 Q-40 160 400 133T1740 95V890H-500Z',haze);
  const sea=id==='abyss',urban=id==='rooftops'||id==='railnight',winter=id==='belfry',garden=id==='hanami';
- if(PRINT_SERIES[id])landscape(g,id,box,path,oval,at);else{
+ if(id==='starloom')starloomScene(g,box,path,oval,at);else if(PRINT_SERIES[id])landscape(g,id,box,path,oval,at);else{
  if(id==='fantasy')oval(620,115,109,109,light);
  if(id==='rooftops')oval(435,91,66,66,light);
  if(garden)path('M790 -5A48 48 0 1 0 853 63A54 54 0 0 1 790 -5',light);
@@ -16141,6 +16242,12 @@ function inkDeck(c,p,id){
  if(id==='abyss'||id==='ocean'||id==='jellyfish')for(let i=32;i<w-23;i+=42)poly([i,6,i+7,6,i+2,h-3,i-3,h-3],mid);
  if(id==='rooftops'||id==='railnight')for(let i=30;i<w-30;i+=20)rect(i,8,8,2,ink);
  if(['fantasy','hanami','newyear','sakura','sakura_tree'].includes(id)){rect(21,y+3,w-42,1,beam);rect(w*.15,y+5,w*.21,1,ink)}
+ if(id==='starloom'){
+  for(const x of [30,w-30])if(w>88){
+   poly([x-9,y+3,x,y+1,x+9,y+3,x,y+7],ink);
+   poly([x-4,y+3,x,y+1,x+4,y+3,x,y+6],trim);
+  }
+ }
  const n=Math.max(1,Math.round(w/82));
  for(let j=1;j<n;j++){
  const x=Math.round(w*j/n);rect(x-2,y+2,4,h-y-5,ink);
@@ -19284,7 +19391,7 @@ const SET_PACKS=[
  {id:'xmas',label:'クリスマス一式',price:1000,items:{char:'img_xmas',weapon:'xmas_snowman',bullet:'snow',trail:'xmas',kill:'xmas',bg:'christmas'}},
  {id:'galaxy',label:'銀河一式',price:1000,items:{char:'shadow',bullet:'galaxy',trail:'galaxy',kill:'galaxy',bg:'galaxy'}},
  {id:'abyss',label:'深淵一式',price:1000,items:{char:'img_witch',weapon:'moon_witch',bullet:'galaxy',trail:'galaxy',kill:'void',bg:'ocean'}},
- {id:'magical',label:'魔法少女一式',price:1000,items:{char:'img_magical',weapon:'hoshimusubi',bullet:'heart',trail:'heart',kill:'heart',bg:'sakura'}},
+ {id:'magical',label:'魔法少女一式',price:1000,items:{char:'img_magical',weapon:'hoshimusubi',bullet:'heart',trail:'heart',kill:'heart',bg:'starloom'}},
  {id:'wa',label:'和風一式',price:1000,items:{char:'img_kon',bullet:'sakura',trail:'sakura',kill:'sakura',bg:'sakura_tree'}},
  {id:'newyear',label:'Happy New Year一式',price:1000,items:{char:'newyear',weapon:'newyear_daruma',bullet:'daruma',trail:'newyear',kill:'newyear',bg:'newyear'}},
  {id:'aurora_post',label:'オーロラ郵便一式',price:null,notForSale:true,badge:'バトルパス限定',items:{char:'img_aurora',weapon:'aurora_post',bullet:'aurora_post',trail:'aurora_post',kill:'aurora_post',bg:'aurora_post'}},
@@ -20758,7 +20865,7 @@ function lockerAction(){
   const st=document.getElementById('lockerStatus');
   const owned=settings.ownedSkins[lockerTab].includes(item.id);
   if(!owned){
-    if(item.reward&&!coinsInfinite()){ if(st)st.textContent=item.reward+'スキンだよ。'+(item.id==='hoshimusubi'?'魔法少女を入手すると解放されます。':item.reward==='バトルパス報酬'?'バトルパスはまだ未解放（準備中）だよ。':item.reward==='テスター報酬'?'テスター報酬として配布予定だよ。':'大会で入手できる予定。');return; }
+    if(item.reward&&!coinsInfinite()){ if(st)st.textContent=item.reward+'スキンだよ。'+(['hoshimusubi','starloom'].includes(item.id)?'魔法少女を入手すると解放されます。':item.reward==='バトルパス報酬'?'バトルパスはまだ未解放（準備中）だよ。':item.reward==='テスター報酬'?'テスター報酬として配布予定だよ。':'大会で入手できる予定。');return; }
     if(!coinsInfinite()&&settings.coins<item.price){
       if(st)st.textContent='コインが足りない（あと'+(item.price-settings.coins)+'コイン）。デモ版ではコインは増えません。';
       return;
@@ -20767,6 +20874,7 @@ function lockerAction(){
     settings.ownedSkins[lockerTab].push(item.id);
     if(lockerTab==='char'&&item.id==='img_xmas'&&!settings.ownedSkins.weapon.includes('xmas_snowman'))settings.ownedSkins.weapon.push('xmas_snowman');
     if(lockerTab==='char'&&item.id==='img_magical'&&!settings.ownedSkins.weapon.includes('hoshimusubi'))settings.ownedSkins.weapon.push('hoshimusubi');
+    if(lockerTab==='char'&&item.id==='img_magical'&&!settings.ownedSkins.bg.includes('starloom'))settings.ownedSkins.bg.push('starloom');
     if(st)st.textContent=item.label+'を購入したよ！';
   }else if(st)st.textContent=item.label+'を装備したよ。';
   settings.skins[lockerTab]=item.id;
@@ -20783,6 +20891,7 @@ function grantSkin(cat,id){ // 大会報酬の付与用（将来の大会運営�
   if(cat==='char'&&id==='img_aurora'&&!settings.ownedSkins.weapon.includes('aurora_post'))settings.ownedSkins.weapon.push('aurora_post');
   if(cat==='char'&&id==='img_xmas'&&!settings.ownedSkins.weapon.includes('xmas_snowman'))settings.ownedSkins.weapon.push('xmas_snowman');
   if(cat==='char'&&id==='img_magical'&&!settings.ownedSkins.weapon.includes('hoshimusubi'))settings.ownedSkins.weapon.push('hoshimusubi');
+  if(cat==='char'&&id==='img_magical'&&!settings.ownedSkins.bg.includes('starloom'))settings.ownedSkins.bg.push('starloom');
   storageSet(SETTINGS_KEY,settings);
   if(lockerOpen)renderLocker();
   return true;
