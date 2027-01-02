@@ -2526,7 +2526,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.02-moon-perf';
+const BUILD_VERSION='v2027.01.02-motion';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -5003,7 +5003,7 @@ function idleAnimePose(t){
 }
 // 描画フレームで状態の切り替わり（着地・跳躍・射撃）だけを拾う。物理には触らない。
 function fighterVis(f,now){
-  if(!f._vis||Math.hypot(f.x-f._vis.x,f.y-f._vis.y)>240){
+  if(!f._vis||now<f._vis.t||Math.hypot(f.x-f._vis.x,f.y-f._vis.y)>240){
     f._vis={x:f.x,y:f.y,ground:f.ground,vy:f.vy,shootCd:f.shootCd,
       landAt:-9,takeoffAt:-9,shootAt:-9,landImpact:0,legPhase:0,t:now};
   }
@@ -5027,6 +5027,9 @@ function animePose(f){
   const vxLocal=f.vx*f.face; // 向いている方向を正にした横速度
   const speed=Math.abs(f.vx);
   p.runPhase=f.anim*7.2;p.legPhase=vis.legPhase||0;
+  if(!(f.dashT>0||f.strafeT>0))vis.dashStart=null;
+  else if(vis.dashStart==null)vis.dashStart=now;
+  p.dashAge=now-(vis.dashStart??now);
   p.now=now;p.vy=f.vy;p.speed=speed;p.slideT=f.slideT;p.dashT=Math.max(f.dashT||0,f.strafeT||0);
   p.landAge=now-vis.landAt;p.takeoffAge=now-vis.takeoffAt;p.shootAge=now-vis.shootAt;p.ground=f.ground;
   if(f.slideT>0){
@@ -5128,12 +5131,19 @@ function animePose(f){
   if(skinItem('char',f.skinChar)?.img){
     // シートのコマ自体に姿勢が描かれているため、潰れ・傾きの変形を二重にかけない
     // （2026-12-31 本人指摘「くらげ少女のアニメーションおかしい」）
-    p.sx=1;p.sy=1;p.lean*=0.3;
+    // The art contains the major poses. Keep only the secondary weight shift.
+    p.sx=1+(p.sx-1)*.45;p.sy=1+(p.sy-1)*.48;p.lean*=.42;
+    if(p.state==='run'){
+      p.bob=1.5+.68*Math.cos(2*p.legPhase-.65);
+      p.lean+=.016*Math.sin(p.legPhase-.5);
+    }
     if(p.state==='crouch'||p.state==='slide')p.bob=0;
   }
   if(p.state==='idle'){
     // 待機中は呼吸・武器の揺れも止めて完全な静止画にする
-    p.bob=0;p.lean=0;p.sx=1;p.sy=1;p.hairLag=0;p.wx=0;p.wy=0;p.wrot=0;
+    const breath=reducedStageMotion.matches?0:Math.sin(t*2.65);
+    p.bob=0;p.lean=.011*breath;p.sx=1-.006*breath;p.sy=1+.016*breath;
+    p.hairLag=0;p.wx=0;p.wy=0;p.wrot=0;
   }
   // ---- 足の動き（前足=右側・後ろ足=左側を別々に動かす）----
   {
@@ -5213,12 +5223,13 @@ function animePose(f){
   // 着地の潰れ→戻り（弾性）
   const landK=envelope(now,vis.landAt,0.22);
   if(landK>0&&f.ground){
-    const e=Math.sin(landK*Math.PI)*(0.35+0.65*vis.landImpact);
-    p.sy*=1-0.15*e;p.sx*=1+0.11*e;p.bob+=1.2*e;p.wy+=1.6*e;p.wrot+=0.08*e;
+    const phase=1-landK;
+    const e=Math.sin(phase*Math.PI*1.55)*(1-phase)*(0.35+0.65*vis.landImpact);
+    p.sy*=1-.079*e;p.sx*=1+.056*e;p.bob+=.38*e;p.wy+=1.6*e;p.wrot+=0.08*e;
     p.footF.x+=1.3*e;p.footB.x-=1.3*e;p.footF.y*=1-e;p.footB.y*=1-e;
   }
   const takeK=envelope(now,vis.takeoffAt,0.20);
-  if(takeK>0&&!f.ground){const e=Math.sin(takeK*Math.PI);p.sy*=1+0.07*e;p.sx*=1-0.045*e;}
+  if(takeK>0&&!f.ground){const e=Math.sin(takeK*Math.PI);p.sy*=1+.043*e;p.sx*=1-.027*e;}
   // カウンター: 一瞬沈んで武器を構え直す
   if(f.counterT>0){
     const k=Math.sin(clamp01(1-f.counterT/0.25)*Math.PI);
@@ -5228,7 +5239,7 @@ function animePose(f){
   // 射撃: 体と武器が一緒に跳ね、銃口が上がってから戻る
   const shootAge=now-vis.shootAt;
   if(shootAge>=0&&shootAge<0.34){
-    const kick=Math.exp(-shootAge*16);
+    const kick=Math.exp(-shootAge*15)*Math.cos(shootAge*15);
     p.recoil=kick;p.muzzle=shootAge<0.075?1-shootAge/0.075:0;
     p.kickX-=2.6*kick;p.lean-=0.055*kick;p.sx*=1+0.02*kick;
     p.wx-=4.6*kick;p.wy-=0.8*kick;
@@ -5241,9 +5252,45 @@ function animePose(f){
   }
   if(p.state==='idle'&&shootAge>=0.34&&(now-vis.landAt)>=0.22&&f.counterT<=0){
     // 状態遷移の補間でも待機姿勢が揺れないよう、最後に静止姿勢へ固定する
-    p.col=0;p.colFrom=0;p.colBlend=1;p.bob=0;p.lean=0;p.sx=1;p.sy=1;p.hairLag=0;p.wx=0;p.wy=0;p.wrot=0;p.upperSync=null;
+    p.col=0;
   }
   return p;
+}
+// Render-only continuity. Follow the grip of the authored frame, not the physics body.
+// One shared transform keeps both hands and the gun attached, even when facing left.
+function settleFighterArt(f,p,skin){
+  const grips=REDESIGN_FRAME_GRIPS[skin.img];
+  if(!grips||!REDESIGN_BODY.naturalWidth||!REDESIGN_RIFLES.naturalWidth)return;
+  const v=f._vis,now=p.now,dt=now-(v.artTime??-10),slide=p.state==='slide';
+  const reset=dt<0||dt>.18||v.artSkin!==skin.img;
+  const g=grips[p.col]||grips[0],r=ANIME_HITBOX_RECT;
+  const x=r.x+r.size*(g[0]+g[2])*.0005,y=r.y+r.size*(g[1]+g[3])*.0005;
+  // Single opaque frame: no ghost hands during frequent jump / fall changes.
+  p.colFrom=p.col;p.colBlend=1;
+  if(slide){
+    const u=clamp01(1-p.slideT/.42),s=Math.sin(Math.PI*u);
+    p.lean=-.034*s+.012*Math.sin(2*Math.PI*u);
+    p.sx=1+.018*s;p.sy=1-.033*s;p.bob=0;p.kickX=-.65*s;
+  }
+  const ground=f.ground?(slide?6:8.5):0;
+  const ease=reset?1:-Math.expm1(-dt/.055);
+  v.artGround=reset?ground:v.artGround+(ground-v.artGround)*ease;
+  p.bob+=v.artGround-(f.ground&&!slide?5:0);
+  // Absorb frame-to-frame jumps at the shoulders. Hold the foot pivot steady.
+  const follow=reset?1:-Math.expm1(-dt/(slide ? .027 : .036));
+  v.artX=reset?x:v.artX+(x-v.artX)*follow;
+  v.artY=reset?y:v.artY+(y-v.artY)*follow;
+  v.artTime=now;v.artSkin=skin.img;
+  const dx=Math.max(-2.4,Math.min(2.4,v.artX-x));
+  const dy=Math.max(-2.8,Math.min(2.8,v.artY-y));
+  const foot=f.h*.5;
+  p.lean+=dx/Math.max(24,foot-y)*.52;
+  p.kickX+=dx*.46;
+  const stretch=Math.max(-.038,Math.min(.038,-dy*.5/Math.max(20,foot-y)));
+  p.sy*=1+stretch;p.bob+=dy*.5;
+  // Rebase the existing transform before scaling so the soles stay planted.
+  p.bob+=(p.anchorY-foot)*(1-p.sy);
+  p.anchorY=foot;
 }
 function applyAnimePose(c,p){
   c.translate(2+p.kickX,p.anchorY+p.bob);
@@ -5256,7 +5303,7 @@ function animeCol(p,isNew4,skinImg){
   if(isNew4){
     // 新しい4体は38コマ: 0-4待機 5-16走り12 17踏切 18上昇 19頂点 20落下開始
     // 21落下 22急落下 23-25しゃがみ 26-27着地 28-31ダッシュ 32-34スライド 35-37射撃
-    if(p.ground&&p.state!=='slide'&&p.state!=='dash'&&p.shootAge>=0&&p.shootAge<0.28)
+    if(p.ground&&p.state==='idle'&&p.shootAge>=0&&p.shootAge<0.28)
       return p.shootAge<0.07?35:p.shootAge<0.16?36:37;
     if(p.state==='slide'){
       if(!SLIDE_TWEEN_IMAGE.naturalWidth&&!(REDESIGN_BODY.naturalWidth&&REDESIGN_RIFLES.naturalWidth))return p.slideT>0.33?32:p.slideT>0.09?33:34;
@@ -5268,15 +5315,15 @@ function animeCol(p,isNew4,skinImg){
       if(p.slideT>.038)return 41;
       return 34;
     }
-    if(p.state==='dash')return 28+Math.floor((p.now||0)*18)%4;
+    if(p.state==='dash')return 28+Math.min(3,Math.floor((p.dashAge||0)*24));
     if(p.state==='jump'||p.state==='backjump')
       return (p.takeoffAge>=0&&p.takeoffAge<0.10)?17:(p.vy<-360?18:19);
     if(p.state==='wall')return 19;
     if(p.state==='fastfall')return 22;
     if(p.state==='fall'||p.state==='backfall')
       return p.vy<180?20:p.vy<540?21:22;
-    if(p.ground&&p.landAge>=0&&p.landAge<0.20&&p.state!=='crouch')
-      return p.landAge<0.09?26:27;
+    if(p.ground&&p.landAge>=0&&p.landAge<(p.state==='run'?0.078:0.16)&&p.state!=='crouch')
+      return p.landAge<(p.state==='run'?0.039:0.075)?26:27;
     if(p.state==='crouch')
       return (p.speed>30)?23+Math.floor(ph/(Math.PI*2)*3)%3:24;
     if(p.state==='run'){
@@ -5661,7 +5708,7 @@ function cachedRect(srcImg,srcX,srcY,srcW,srcH,destPx){
   if(!srcImg||!(srcImg.naturalWidth||srcImg.width))return srcImg;
   const w=frameCacheBucket(destPx||128,srcW);
   const h=Math.max(1,Math.round(w*srcH/srcW));
-  if(w>=srcW&&h>=srcH)return srcImg; // 縮小しない場合は直描きでよい
+  if(w>=srcW&&h>=srcH&&srcX===0&&srcY===0&&srcW===srcImg.width&&srcH===srcImg.height)return srcImg; // 縮小しない場合は直描きでよい
   if(!srcImg._cacheId)srcImg._cacheId='img'+(++frameCacheSeq);
   const key=srcImg._cacheId+'|'+srcX+'|'+srcY+'|'+srcW+'|'+srcH+'|'+w+'x'+h;
   let cv=FRAME_CACHE.get(key);
@@ -17895,7 +17942,7 @@ function drawFighter(f){
     // 接地影（足場の上面に置き、接地していることを見た目でも分かるようにする）
     if(f.ground){
       ctx.save();ctx.fillStyle='rgba(0,0,0,.38)';
-      ctx.beginPath();ctx.ellipse(0,23,17,3.6,0,0,7);ctx.fill();ctx.restore();
+      ctx.beginPath();ctx.ellipse(0,27,17,3.1,0,0,7);ctx.fill();ctx.restore();
     }
     // 姿勢の移動量も小さい表示に合わせて縮める（武器の揺れは通常キャラと同じまま）。
     const charPose={...pose,anchorY:pose.anchorY*ANIME_DRAW_SCALE+6.84*ANIME_HITBOX_RECT.size/52,
@@ -17906,6 +17953,7 @@ function drawFighter(f){
     if(charPose.state==='slide'&&(SLIDE_TWEEN_IMAGE.naturalWidth||(REDESIGN_BODY.naturalWidth&&REDESIGN_RIFLES.naturalWidth))){
       charPose.lean=0;charPose.sx=1;charPose.sy=1;charPose.kickX=0;charPose.bob=0;
     }
+    settleFighterArt(f,charPose,charSkin);
     ctx.save();applyAnimePose(ctx,charPose);
     if(!drawAnimeIllust(ctx,charSkin,f.anim,charPose,null,'body')){
       ctx.fillStyle=bodyColor;ctx.beginPath();ctx.ellipse(0,0,14,21,0,0,7);ctx.fill();
