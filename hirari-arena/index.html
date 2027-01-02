@@ -2526,7 +2526,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.01-moon';
+const BUILD_VERSION='v2027.01.02-moon-perf';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -2642,6 +2642,9 @@ const overlayEl=document.getElementById('overlay');
 // rotated=true の間、タッチ座標は回転に合わせて変換する（stickMove参照）。
 let rotated=false;
 let renderScale=1; // 論理960x540に対する実描画倍率（表示サイズ×DPR、上限2）
+let renderTargetScale=1; // fit()が決める上限倍率。重い端末ではdynScaleで段階的に下げる
+let dynScale=1; // 動的解像度係数（1→0.85→0.7→0.55）。画質より60fpsを優先する安全弁
+const DYN_STEPS=[1,0.85,0.7,0.55];let dynStep=0;
 let mouseRect=null; // マウスエイム用のキャンバス矩形キャッシュ（fitで無効化）
 function fit(){
   mouseRect=null;
@@ -2653,7 +2656,8 @@ function fit(){
   // 960x540固定のままCSSで拡大していたため、PC・スマホ実機で粗くなっていた。
   // 表示ピクセルに合わせて裏側の解像度を上げ、描画座標は960x540のままにする。
   const dpr=Math.min(window.devicePixelRatio||1,2);
-  renderScale=Math.max(0.75,Math.min(2,s*dpr));
+  renderTargetScale=Math.max(0.75,Math.min(2,s*dpr));
+  renderScale=Math.max(0.5,renderTargetScale*dynScale);
   const bw=Math.round(W*renderScale),bh=Math.round(H*renderScale);
   if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;}
   cv.style.width=(W*s)+'px'; cv.style.height=(H*s)+'px';
@@ -4969,7 +4973,8 @@ function drawSlideTween(c,row,col,r,offsetX=0,offsetY=0){
   const frame=SLIDE_FRAME_ORDER.indexOf(col);
   if(frame<0||!SLIDE_TWEEN_IMAGE.naturalWidth)return false;
   const size=256;
-  c.drawImage(SLIDE_TWEEN_IMAGE,frame*size,row*size,size,size,
+  const img=cachedRect(SLIDE_TWEEN_IMAGE,frame*size,row*size,size,size,ctxDestPx(c,r.size));
+  c.drawImage(img,0,0,img.width,img.height,
     r.x+offsetX,r.y+offsetY,r.size,r.size);
   return true;
 }
@@ -5589,7 +5594,8 @@ const REDESIGN_RIFLE_GEOMETRY={"xmas_snowman":[0,2172,724,0.3,0.746,0.545,0.713]
 
 function redesignFrame(c,row,col,rect){
   const tile=REDESIGN_COLUMNS[col]??0;
-  c.drawImage(REDESIGN_BODY,tile*192,row*192,192,192,rect.x,rect.y,rect.size,rect.size);
+  const frame=cachedRect(REDESIGN_BODY,tile*192,row*192,192,192,ctxDestPx(c,rect.size));
+  c.drawImage(frame,0,0,frame.width,frame.height,rect.x,rect.y,rect.size,rect.size);
 }
 function drawRedesignRifle(c,id){
   const item=REDESIGN_RIFLE_GEOMETRY[id];
@@ -5597,7 +5603,8 @@ function drawRedesignRifle(c,id){
   const [index,w,h,rearX,rearY]=item;
   const height=64*h/w;
   if(id==="aurora_post"&&!POST_GUN.naturalWidth||id==="xmas_snowman"&&!SNOW_GUN.naturalWidth)return false;
-  c.drawImage(id==="xmas_snowman"?SNOW_GUN:id==="aurora_post"?POST_GUN:REDESIGN_RIFLES,index%3*500,Math.floor(index/3)*230,w,h,
+  const gunImg=cachedRect(id==="xmas_snowman"?SNOW_GUN:id==="aurora_post"?POST_GUN:REDESIGN_RIFLES,index%3*500,Math.floor(index/3)*230,w,h,ctxDestPx(c,64));
+  c.drawImage(gunImg,0,0,gunImg.width,gunImg.height,
     4-rearX*64,15-rearY*height,64,height);
   return true;
 }
@@ -5640,6 +5647,36 @@ function redesignGripLayout(skin,weapon,p,rect){
   const baseX=rear.x-(4*Math.cos(angle)-15*Math.sin(angle))*scale;
   const baseY=rear.y-(4*Math.sin(angle)+15*Math.cos(angle))*scale;
   return {rear,front,baseX,baseY,scale,angle};
+}
+// ---------- スプライトのコマキャッシュ（軽量化 2027-01-02 本人指摘「なんかラグい」）----------
+// 原因計測: moon版の対戦描画の大半がキャラ描画で、7296x5952の巨大アトラス
+// (hirari-glide.webp) から毎フレーム192pxコマを直接縮小描画していた。
+// コマを表示サイズに近い小さいcanvasへ1回だけ焼いて使い回す。絵・判定は不変。
+const FRAME_CACHE=new Map();const FRAME_CACHE_MAX=320;let frameCacheSeq=0;
+function frameCacheBucket(destPx,srcSize){
+  for(const b of [96,128,160,192,256,320,416])if(destPx*1.15<=b)return Math.min(b,srcSize);
+  return srcSize;
+}
+function cachedRect(srcImg,srcX,srcY,srcW,srcH,destPx){
+  if(!srcImg||!(srcImg.naturalWidth||srcImg.width))return srcImg;
+  const w=frameCacheBucket(destPx||128,srcW);
+  const h=Math.max(1,Math.round(w*srcH/srcW));
+  if(w>=srcW&&h>=srcH)return srcImg; // 縮小しない場合は直描きでよい
+  if(!srcImg._cacheId)srcImg._cacheId='img'+(++frameCacheSeq);
+  const key=srcImg._cacheId+'|'+srcX+'|'+srcY+'|'+srcW+'|'+srcH+'|'+w+'x'+h;
+  let cv=FRAME_CACHE.get(key);
+  if(cv){FRAME_CACHE.delete(key);FRAME_CACHE.set(key,cv);return cv;} // LRU
+  cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const g=cv.getContext('2d');
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(srcImg,srcX,srcY,srcW,srcH,0,0,w,h);
+  FRAME_CACHE.set(key,cv);
+  if(FRAME_CACHE.size>FRAME_CACHE_MAX)FRAME_CACHE.delete(FRAME_CACHE.keys().next().value);
+  return cv;
+}
+function ctxDestPx(c,logical){
+  try{const t=c.getTransform();return logical*Math.max(Math.hypot(t.a,t.b),Math.hypot(t.c,t.d));}
+  catch(e){return logical*2;}
 }
 function drawAnimeIllust(c,skin,anim,pose,rect,layer){
   const hd=readyHdArt(skin);
@@ -5723,17 +5760,23 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
     const sourceY=patch>=0?Math.floor(patch/12)*side:sy;
     const srcX=patch>=0?(patch%12)*side:hq4?frame*srcFrame:idleHq?sx:(ANIME_ATLAS_COL[frame]??0)*ANIME_FRAME;
     const us=p.upperSync;
+    const frameImg=cachedRect(bitmap,srcX,sourceY,side,side,ctxDestPx(c,r.size));
+    const fs=frameImg.width;
     if(!us||(!us.x&&!us.y&&!us.rot)){
-      c.drawImage(bitmap,srcX,sourceY,side,side,r.x+offX,r.y+offY,r.size,r.size);
+      c.drawImage(frameImg,0,0,fs,fs,r.x+offX,r.y+offY,r.size,r.size);
       return;
     }
-    const unit=r.size/74,waistY=r.y+r.size*0.66,STRIPS=28;
-    for(let i=0;i<STRIPS;i++){
-      const v0=i/STRIPS,v1=(i+1)/STRIPS,vm=(v0+v1)/2;
+    // 横帯ワープは上半身3帯＋腰の遷移帯8帯＋下半身1帯の計12描画。
+    const unit=r.size/74,waistY=r.y+r.size*0.66;
+    const bands=[[0,0.18],[0.18,0.36],[0.36,0.52]];
+    for(let i=0;i<8;i++)bands.push([0.52+i*0.0275,0.52+(i+1)*0.0275]);
+    bands.push([0.74,1]);
+    for(const [v0,v1] of bands){
+      const vm=(v0+v1)/2;
       const w=vm<=0.52?1:vm>=0.74?0:smooth01((0.74-vm)/0.22);
       const dy=r.y+v0*r.size+offY;
       const dx=r.x+offX+(us.x*w+us.rot*(waistY-(r.y+vm*r.size))*w)*unit;
-      c.drawImage(bitmap,srcX,sourceY+v0*side,side,(v1-v0)*side+side/STRIPS*0.18,
+      c.drawImage(frameImg,0,v0*fs,fs,(v1-v0)*fs+fs*0.006,
         dx,dy+us.y*w*unit,r.size,(v1-v0)*r.size+0.5);
     }
   };
@@ -5991,7 +6034,7 @@ function drawAnimeFace(c,skin,pose,rect){
   const idleHq=col===0&&ANIME_IDLE_HQ_IMG.complete&&ANIME_IDLE_HQ_IMG.naturalWidth;
   const srcFrame=hq4||idleHq?416:ANIME_FRAME;
   const atlasCol=ANIME_ATLAS_COL[col]??0;
-  if(!drawSlideTween(c,row,col,r))c.drawImage(hq4?ANIME_ATLAS_HQ4:idleHq?ANIME_IDLE_HQ_IMG:ANIME_ATLAS,hq4?col*srcFrame:idleHq?(row%8)*416:atlasCol*ANIME_FRAME,hq4?hq4Row*ANIME_HQ4_FRAME:idleHq?Math.floor(row/8)*416:row*ANIME_FRAME,srcFrame,srcFrame,r.x,r.y,r.size,r.size);
+  if(!drawSlideTween(c,row,col,r)){const faceImg=cachedRect(hq4?ANIME_ATLAS_HQ4:idleHq?ANIME_IDLE_HQ_IMG:ANIME_ATLAS,hq4?col*srcFrame:idleHq?(row%8)*416:atlasCol*ANIME_FRAME,hq4?hq4Row*ANIME_HQ4_FRAME:idleHq?Math.floor(row/8)*416:row*ANIME_FRAME,srcFrame,srcFrame,ctxDestPx(c,r.size));c.drawImage(faceImg,0,0,faceImg.width,faceImg.height,r.x,r.y,r.size,r.size);}
   c.restore();
 }
 // 武器ローカル座標でのグリップ中心（drawWeaponShape の原点基準）。
@@ -15491,7 +15534,12 @@ const fireflies=Array.from({length:26},(_,i)=>({x:Math.random()*WORLD_W,y:120+Ma
 function drawBG(){
   const bgKey=currentMap.id+'|'+effectiveBgSkin()+'|'+bgCacheScale().toFixed(2);
   if(!_bgCache||_bgCacheMap!==bgKey){ _bgCache=renderBGCache();_bgCacheMap=bgKey; }
-  ctx.drawImage(_bgCache,BG_X,BG_Y,BG_W,BG_H);
+  // 背景キャッシュ全体(2160px幅)を毎フレーム貼らず、見えている範囲だけ切り取る
+  const _bs=_bgCache.width/BG_W;
+  const _vx=Math.max(BG_X,camLeft-180),_vy=Math.max(BG_Y,camTop-180);
+  const _vw=Math.min(BG_X+BG_W,camRight+180)-_vx,_vh=Math.min(BG_Y+BG_H,camBottom+180)-_vy;
+  if(_vw>0&&_vh>0)ctx.drawImage(_bgCache,(_vx-BG_X)*_bs,(_vy-BG_Y)*_bs,_vw*_bs,_vh*_bs,_vx,_vy,_vw,_vh);
+  else ctx.drawImage(_bgCache,BG_X,BG_Y,BG_W,BG_H);
   if(PRINTS[effectiveBgSkin()]){stageBreath(effectiveBgSkin(),timeMs/1000);return}
   const t=timeMs/1000;
   // 星の瞬き
@@ -16143,16 +16191,33 @@ function inkDeck(c,p,id){
  c.restore()
 }
 function drawPlatform(p){inkDeck(ctx,p,effectiveBgSkin())}
-function drawSolid(s){
- const [,,stone,side,ink,,,trim]=deckPalette(effectiveBgSkin());
+function drawSolid(s,c=ctx,bgId=effectiveBgSkin()){
+ const [,,stone,side,ink,,,trim]=deckPalette(bgId);
  const {x,y,w,h}=s;
- ctx.save();ctx.fillStyle='#121824';ctx.fillRect(x,y,w,h);
- ctx.fillStyle=side;ctx.fillRect(x+2,y+4,w-4,h-5);
- ctx.fillStyle=stone;ctx.fillRect(x+5,y+4,w-14,h-6);
- ctx.fillStyle=ink;for(let j=24;j<h;j+=24)ctx.fillRect(x+2,y+j,w-4,2);
- ctx.fillStyle=trim;ctx.fillRect(x,y,w,5);ctx.fillRect(x,y+5,2,h-5);ctx.fillRect(x+w-2,y+5,2,h-5);
- for(let j=4;j<w-5;j+=10){ctx.beginPath();ctx.moveTo(x+j,y+15);ctx.lineTo(x+j+6,y+6);ctx.lineWidth=4;ctx.strokeStyle=trim;ctx.stroke()}
- ctx.restore()
+ c.save();c.fillStyle='#121824';c.fillRect(x,y,w,h);
+ c.fillStyle=side;c.fillRect(x+2,y+4,w-4,h-5);
+ c.fillStyle=stone;c.fillRect(x+5,y+4,w-14,h-6);
+ c.fillStyle=ink;for(let j=24;j<h;j+=24)c.fillRect(x+2,y+j,w-4,2);
+ c.fillStyle=trim;c.fillRect(x,y,w,5);c.fillRect(x,y+5,2,h-5);c.fillRect(x+w-2,y+5,2,h-5);
+ for(let j=4;j<w-5;j+=10){c.beginPath();c.moveTo(x+j,y+15);c.lineTo(x+j+6,y+6);c.lineWidth=4;c.strokeStyle=trim;c.stroke()}
+ c.restore()
+}
+// 足場・遮蔽物はマップと背景スキンで決まる静止画なので、1枚に焼いて貼る
+let _stageCache=null,_stageCacheKey='';
+function drawStageCache(){
+  const key=currentMap.id+'|'+effectiveBgSkin()+'|'+bgCacheScale().toFixed(2);
+  if(!_stageCache||_stageCacheKey!==key){
+    const bs=bgCacheScale();
+    const c=document.createElement('canvas');c.width=Math.round(BG_W*bs);c.height=Math.round(BG_H*bs);
+    const g=c.getContext('2d');g.setTransform(bs,0,0,bs,0,0);g.translate(-BG_X,-BG_Y);
+    for(const p of platforms)inkDeck(g,p,effectiveBgSkin());
+    for(const s of solids)drawSolid(s,g,effectiveBgSkin());
+    _stageCache=c;_stageCacheKey=key;
+  }
+  const bs=_stageCache.width/BG_W;
+  const vx=Math.max(BG_X,camLeft-180),vy=Math.max(BG_Y,camTop-180);
+  const vw=Math.min(BG_X+BG_W,camRight+180)-vx,vh=Math.min(BG_Y+BG_H,camBottom+180)-vy;
+  if(vw>0&&vh>0)ctx.drawImage(_stageCache,(vx-BG_X)*bs,(vy-BG_Y)*bs,vw*bs,vh*bs,vx,vy,vw,vh);
 }
 
 function drawAura(c,auraId,t){
@@ -18078,6 +18143,7 @@ function drawVsBanner(){
  duelCall(finalDuel()?'LAST SHOT':'DUEL '+String(duelNumber()).padStart(2,'0'),W/2,251,32);
  ctx.fillStyle=duelPaper;ctx.font='600 14px system-ui';ctx.fillText(WIN_SCORE+'本先取　タップ／キーでスキップ',W/2,H-30);ctx.restore()
 }
+const HUD_PORTRAIT_CACHE=new Map();
 function drawMatchScore(){
  ctx.save();ctx.fillStyle=duelInk;ctx.fillRect(0,0,W,46);
  ctx.fillStyle=duelIndigo;ctx.fillRect(0,45,W,1);
@@ -18088,7 +18154,19 @@ function drawMatchScore(){
    ctx.save();ctx.beginPath();ctx.rect(0,0,W,45);ctx.clip();
    ctx.translate(left?40:W-92,0);ctx.scale(dir,1);
    const cs=skinItem('char',f.skinChar);
-   drawPreviewChar(ctx,-4,cs.img?49:39,cs.img?.77:cs.anime?1.15:1.31,
+   // HUDの人物は静止画なので、キャラごとに1回だけ焼いて毎フレーム貼る
+   const hudKey=f.skinChar;
+   let hudImg=HUD_PORTRAIT_CACHE.get(hudKey);
+   const portraitReady=!cs.img||!PORTRAIT[cs.img]||originalPortrait(cs.img).naturalWidth;
+   if(!hudImg&&portraitReady){
+     hudImg=document.createElement('canvas');hudImg.width=220;hudImg.height=170;
+     const hg=hudImg.getContext('2d');hg.translate(110,0);
+     drawPreviewChar(hg,-4,cs.img?49:39,cs.img?.77:cs.anime?1.15:1.31,
+       {char:f.skinChar,weapon:f.skinWeapon,hideWeapon:true,staticPreview:true,jellyfishAura:false});
+     HUD_PORTRAIT_CACHE.set(hudKey,hudImg);
+   }
+   if(hudImg)ctx.drawImage(hudImg,-114,0,220,170);
+   else drawPreviewChar(ctx,-4,cs.img?49:39,cs.img?.77:cs.anime?1.15:1.31,
      {char:f.skinChar,weapon:f.skinWeapon,hideWeapon:true,staticPreview:true,jellyfishAura:false});
    ctx.restore();
    ctx.textAlign=left?'left':'right';ctx.fillStyle=duelPaper;ctx.font='700 17px system-ui';ctx.fillText(duelName(f),x,16,189);
@@ -18289,8 +18367,7 @@ function draw(){
     ctx.fillStyle='rgba(4,6,20,.42)';
     ctx.fillRect(camLeft-120,camTop-120,(camRight-camLeft)+240,viewH+240);
   }
-  for(const p of platforms)drawPlatform(p);
-  for(const s of solids)drawSolid(s);
+  drawStageCache();
   drawPracticeTurret();
   if(mode==='online'&&online.serverAuth&&online.selfOff&&(online.selfOff.x||online.selfOff.y)){
     const sf=onlineSelf();
@@ -20450,7 +20527,7 @@ function hookLobbyStaticRedraw(){
 function drawLobbyPreview(){
   const canvas=document.getElementById('lobbyPreview');
   if(!canvas)return;
-  const target=Math.max(1000,Math.min(2000,Math.ceil(canvas.clientWidth*(devicePixelRatio||1)/50)*50));
+  const target=Math.max(640,Math.min(1000,Math.ceil(canvas.clientWidth*Math.min(devicePixelRatio||1,2)/50)*50));
   if(canvas.width!==target){canvas.width=target;canvas.height=target*.68;}
   const width=500,height=340,c=setupPreviewCanvas(canvas,width,height);
   const combo=settings.skins;
@@ -20888,6 +20965,20 @@ function scheduleFrame(){
 // 毎フレーム新しいタイマーが増え続け、対戦が長引くほど重くなる
 // （2026-12-24「ラグすぎ」の主因。60fpsで1分3600個のタイマーが溜まった）。
 setInterval(()=>{ if(mode==='online'&&online.connected)onlineTick(performance.now()); },16);
+let dynAcc=0,dynFrames=0,dynGoodWindows=0;
+function dynResolutionTick(fdt){
+  // 対戦中だけ、30フレーム平均で判定する。重ければ下げ、余裕が4窓続いたら1段戻す。
+  if(lobbyOpen||roundState==='title')return;
+  dynAcc+=Math.min(fdt,100);dynFrames++;
+  if(dynFrames<30)return;
+  const avg=dynAcc/dynFrames;dynAcc=0;dynFrames=0;
+  if(avg>19&&dynStep<DYN_STEPS.length-1){
+    dynStep=Math.min(DYN_STEPS.length-1,dynStep+(avg>26?2:1));
+    dynScale=DYN_STEPS[dynStep];dynGoodWindows=0;fit();
+  }else if(avg<12.5&&dynStep>0){
+    if(++dynGoodWindows>=4){dynStep--;dynScale=DYN_STEPS[dynStep];dynGoodWindows=0;fit();}
+  }else dynGoodWindows=0;
+}
 function frame(now){
   scheduleFrame();
   if(netDiag.lastFrameAt>0){
@@ -20895,6 +20986,7 @@ function frame(now){
     if(fdt>0&&fdt<1000){
       const fps=1000/fdt;
       netDiag.fps=netDiag.fps>0?netDiag.fps*0.9+fps*0.1:fps;
+      dynResolutionTick(fdt);
     }
   }
   netDiag.lastFrameAt=now;
