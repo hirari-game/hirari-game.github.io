@@ -2526,7 +2526,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.02-motion';
+const BUILD_VERSION='v2027.01.02-rush';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -5291,6 +5291,70 @@ function settleFighterArt(f,p,skin){
   // Rebase the existing transform before scaling so the soles stay planted.
   p.bob+=(p.anchorY-foot)*(1-p.sy);
   p.anchorY=foot;
+  const rush=effectsEnabled()&&!reducedStageMotion.matches;
+  const run=p.state==='run',dash=p.state==='dash',vx=f.vx*f.face;
+  const k=clamp(vx/340,-1,1),push=dash?clamp(vx/680,-1,1):0;
+  const target=run ? .112*k:dash ? .148*push:slide?0:!f.ground ? .053*k:0;
+  const inertia=reset?1:-Math.expm1(-dt/(dash ? .022:.061));
+  v.pitch=reset?target:v.pitch+(target-v.pitch)*inertia;
+  const previous=reset?0:v.lastSpeed||0;
+  if(f.ground&&!reset&&Math.abs(previous)>185&&(Math.abs(f.vx)<95||previous*f.vx<0)){
+    v.brakeAt=now;v.brakeDir=Math.sign(previous);
+  }
+  v.lastSpeed=f.vx;
+  const brake=clamp01((now-(v.brakeAt??-10))/.16);
+  const swing=Math.sin(brake*Math.PI*1.6)*(1-brake);
+  const lean=v.pitch+.077*(v.brakeDir||0)*f.face*swing;
+  p.lean+=lean;p.kickX-=lean*17;
+  if(run){
+    const stride=Math.abs(k)*Math.sin(p.legPhase*2-.45);
+    p.bob+=.65*stride;p.lean+=.012*stride;
+  }
+  if(dash){
+    const lift=clamp01(p.dashAge/.15);
+    const force=Math.sin(Math.PI*lift);
+    p.sy*=1-.058*force*Math.abs(push);p.sx*=1+.049*force*Math.abs(push);
+  }
+  p.ghost=0;
+  if(!rush||reset){v.dustAt=-10;v.streak=0;}
+  if(rush){
+    if(f.ground&&((dash&&!v.wasDash)||(run&&Math.abs(previous)<75)||brake===0)){
+      v.dustAt=now;v.dustX=f.x;v.dustDir=brake===0?v.brakeDir:Math.sign(f.vx);
+    }
+    if(!f.ground)v.dustAt=-10;
+    const speed=Math.hypot(f.vx,f.vy);
+    const intensity=dash?clamp01((speed-255)/385):0;
+    v.streak=(v.streak||0)+(intensity-(v.streak||0))*(1-Math.exp(-Math.max(dt,0)/.018));
+    if(dash&&speed>255){
+      p.ghost=v.streak;
+      p.ghostX=-vx*.032;p.ghostY=-f.vy*.032;
+    }
+  }
+  v.wasDash=dash;
+}
+// Small tapered wakes are drawn in fighter space behind the hands and projectiles.
+function drawRush(f,p){
+  if(!effectsEnabled()||reducedStageMotion.matches)return;
+  const v=f._vis;
+  const age=(p.now-v.dustAt)/.145;
+  if(age>=0&&age<1&&Math.abs(v.dustX-f.x)<125){
+    ctx.save();ctx.translate((v.dustX-f.x)*f.face/1.1,f.h*.5-1);
+    ctx.scale(-v.dustDir*f.face||1,1);ctx.fillStyle='#dfd8c9';
+    ctx.globalAlpha*=.32*(1-age);
+    for(let j=0;j<3;j++){
+      ctx.beginPath();ctx.ellipse(5+j*5+age*(12+j*6),-1-(j+1)*Math.sin(age*2.4)*2,4+age*5,1.6+age*2,-.14,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
+  if(p.ghost<.1)return;
+  ctx.save();ctx.rotate(Math.atan2(-p.ghostY,-p.ghostX));ctx.fillStyle='#d2e4e7';
+  ctx.globalAlpha*=.47*p.ghost;
+  for(let j=0;j<3;j++){
+    const x=-18-((p.dashAge*200+j*8)%15),y=(j-1)*12-1;
+    ctx.beginPath();ctx.moveTo(x,y-1.1);ctx.lineTo(x-(j===1?39:24)*p.ghost,y);
+    ctx.lineTo(x,y+1.1);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
 }
 function applyAnimePose(c,p){
   c.translate(2+p.kickX,p.anchorY+p.bob);
@@ -5750,9 +5814,13 @@ function drawAnimeIllust(c,skin,anim,pose,rect,layer){
       c.drawImage(p.original,r.x+x*k,r.y+y*k,w*k,h*k);return true;
     }
     c.save();
-    if(p.ghost>0.15&&!(mode==='spectate'&&streamMode)){
-      c.save();c.globalAlpha*=p.ghost*.13;
-      redesignFrame(c,row,col,{...r,x:r.x+p.ghostX,y:r.y+p.ghostY});
+    if(p.ghost>.1&&effectsEnabled()&&!reducedStageMotion.matches){
+      c.save();
+      const alpha=c.globalAlpha*p.ghost;
+      for(let copy=2;copy>=1;copy--){
+        c.globalAlpha=alpha*(copy===2 ? .105:.225);
+        redesignFrame(c,row,col,{...r,x:r.x+p.ghostX*copy,y:r.y+p.ghostY*copy});
+      }
       c.restore();
     }
     if(p.state!=='slide'&&p.colFrom!==undefined&&p.colFrom!==col&&p.colBlend<1){
@@ -8581,26 +8649,18 @@ function playSfx(name,opt){
         sfxNoise(0.16,0.034+sp*0.024,'bandpass',620*cp,1950*cp,0.02);
         sfxGrain(0.11,0.034,500*cp,1800*cp,0,9);
         sfxNote(494*cp,0,0.032,0.20);sfxNote(740*cp,0.06,0.030,0.22);sfxBell(988*cp,0.10,0.016,0.35);break; // 壁蹴りは中音域
-      case 'dash': // ダッシュの風切り（2026-12-26 本人「だっしゅしたときになるおととかなくね」で聞こえる音量に作り直し）
-        sfxNoise(0.26,0.115+sp*0.075,'bandpass',(340+sp*520)*cp,(2600+sp*1200)*cp);
-        sfxNoise(0.20,0.060+sp*0.040,'highpass',1300,3200,0.01);
-        sfxNoise(0.16,0.055+sp*0.035,'lowpass',2400,420,0.005);
-        sfxSub(150*cp,62,0.17,0.075+sp*0.045);
-        sfxGrain(0.20,0.045+sp*0.030,600*cp,2600*cp,0,14);
-        sfxTone('triangle',587*cp,1319*cp,0.19,0.045+sp*0.022);
-        sfxArp([1047*cp,1568*cp],0.05,0.05,0.034+sp*0.016,0.20);break;
-      case 'slide': // 地面を擦る摩擦（ダッシュの一種なので聞こえる音量に）
-        sfxNoise(0.28,0.085+sp*0.055,'lowpass',1900+sp*700,280);
-        sfxNoise(0.22,0.045+sp*0.030,'bandpass',700,2100,0.01);
-        sfxGrain(0.26,0.055+sp*0.035,950,420,0,18);
-        sfxSub(140,64,0.15,0.055+sp*0.035);
-        sfxTone('triangle',392,262,0.24,0.034+sp*0.018);break;
-      case 'strafe': // 鋭く空気を切る切り返し
-        sfxNoise(0.17,0.056+sp*0.040,'bandpass',(760+sp*500)*cp,(2850+sp*700)*cp);
-        sfxNoise(0.07,0.032+sp*0.020,'highpass',2100,3300);
-        sfxSub(165*cp,76,0.12,0.045+sp*0.028);
-        sfxGrain(0.13,0.032+sp*0.018,950*cp,2600*cp,0,10);
-        sfxArp([880*cp,1175*cp],0,0.045,0.030+sp*0.014,0.18);break;
+      case 'dash':
+        sfxNoise(.086,.085+sp*.074,'bandpass',630,3200);
+        sfxNoise(.134,.073+sp*.04,'bandpass',2600,390,.036);
+        sfxSub(156,65,.105,.058+sp*.034);break;
+      case 'slide':
+        sfxNoise(.26,.082+sp*.05,'lowpass',1700+sp*600,295);
+        sfxGrain(.205,.066,1400,390,0,13);
+        sfxSub(125,56,.107,.061);break;
+      case 'strafe':
+        sfxNoise(.11,.087+sp*.05,'bandpass',1200*cp,3800*cp);
+        sfxNoise(.083,.065,'bandpass',2900,850,.048);
+        sfxSub(159,82,.085,.048);break;
       case 'fastFall': // 落下の風圧
         sfxNoise(0.26,0.044+sp*0.030,'bandpass',1850+sp*450,340);
         sfxGrain(0.20,0.022+sp*0.014,1900,520,0,11);
@@ -8615,14 +8675,10 @@ function playSfx(name,opt){
         sfxNoise(0.19,0.032,'bandpass',1750,950);
         sfxGrain(0.19,0.026,1400,760,0,13);
         sfxTone('triangle',440,330,0.18,0.014);break;
-      case 'graze': // 弾がかすめる風切り（ヒュッ）
-        sfxDuck(0.28,0.020);
-        sfxNoise(0.19,0.064,'bandpass',900*cp,2950*cp,0.012);     // 下から駆け上がる風切り
-        sfxNoise(0.12,0.030,'bandpass',2950*cp,720,0.075);        // 通り過ぎて落ちる
-        sfxSub(210*cp,82,0.13,0.060,0.020);
-        sfxGrain(0.13,0.026,1100*cp,2500*cp,0.02,8);
-        sfxMelody([[740,1],[880,1],[740,1],[1109,2]],0.02,0.045,0.34,0.05); // ギリギリ回避の緊張メロディ
-        sfxBell(1480,0.24,0.030,0.6);sfxSub(120,48,0.22,0.085,0.16);break; // 心臓のドクン
+      case 'graze':
+        sfxNoise(.068,.115,'bandpass',820,3500);
+        sfxNoise(.115,.099,'bandpass',3400,640,.038);
+        sfxSub(163,77,.081,.046);break;
       case 'hit': // ワンパン: 破裂＋衝撃＋破片
         sfxDuck(0.05,0.045);                                      // 短い無音
         sfxNoise(0.05,0.175,'highpass',1700,750,0.045);           // 衝撃の頭
@@ -12034,6 +12090,7 @@ function dopaCounter(x,y){
 }
 function dopaGraze(x,y){
   if(simMode)return;
+  playSfx('graze');
   dopa.zoom=Math.max(dopa.zoom,0.16);
   dopaRing(x,y,duelRed,66,0.27,2);
 }
@@ -17954,6 +18011,7 @@ function drawFighter(f){
       charPose.lean=0;charPose.sx=1;charPose.sy=1;charPose.kickX=0;charPose.bob=0;
     }
     settleFighterArt(f,charPose,charSkin);
+    drawRush(f,charPose);
     ctx.save();applyAnimePose(ctx,charPose);
     if(!drawAnimeIllust(ctx,charSkin,f.anim,charPose,null,'body')){
       ctx.fillStyle=bodyColor;ctx.beginPath();ctx.ellipse(0,0,14,21,0,0,7);ctx.fill();
@@ -18348,6 +18406,7 @@ function drawHUD(){
     ctx.fillText(duelName(winner)+'   '+p1.score+' – '+p2.score,W/2,181,340);ctx.restore()
   }
 }
+let rushLens=0;
 function draw(){
   ctx.setTransform(renderScale,0,0,renderScale,0,0);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
@@ -18363,7 +18422,11 @@ function draw(){
   if(Math.abs(wantTop-camBaseTop)<0.6)camBaseTop=wantTop;
   // 全体的に大きく見せるため視点を約10%寄せる（2026-12-26 本人指示）。
   // 両者が画面内に収まる制限と背景範囲クランプは従来通り効く。
-  const viewH=(CAMERA_BASE_BOTTOM-camBaseTop)/1.10;
+  const focus=mode==='online'&&online.role==='guest'?p2:p1;
+  const kinetic=effectsEnabled()&&!reducedStageMotion.matches&&!recordMode&&mode!=='spectate'&&roundState==='fight'&&focus.alive&&settings.camFollow>0;
+  const pulling=kinetic&&(focus.dashT>0||focus.strafeT>0);
+  rushLens=kinetic?rushLens+((pulling?1:0)-rushLens)*(-Math.expm1(-Math.min(.05,lastRealDt)/(pulling ? .052 : .145))):0;
+  const viewH=(CAMERA_BASE_BOTTOM-camBaseTop)/1.10*(1+.018*rushLens);
   camScale=H/viewH;
   // 視点の寄せ（2026-12-26 12:08 本人指摘「立ち位置に視点を寄せることできる
   // 指と重なる」）: 自キャラの立ち位置へ視点中心を滑らかに寄せ、画面左右下の
@@ -18379,6 +18442,7 @@ function draw(){
   if(followS>0&&me.alive){
     wantCX=WORLD_CX+clamp((me.x+me.w/2-WORLD_CX)*0.42,-185,185)*followS;
     // 相手が画面外へ出ない範囲に制限（両者の間隔が広いほど寄せは弱くなる）
+    if(kinetic)wantCX+=clamp(me.vx*.034,-19,19)*Math.min(followS,1);
     const halfW=(W/2)/camScale,margin=46;
     const lo=Math.max(p1.x,p2.x)+margin-halfW,hi=Math.min(p1.x,p2.x)-margin+halfW;
     if(lo<=hi)wantCX=clamp(wantCX,lo,hi);else wantCX=WORLD_CX;
@@ -18386,6 +18450,10 @@ function draw(){
     // 飛んでいる時は天井ラインが見える形を優先して寄せを弱める。
     const highFly=Math.min(p1.alive?p1.y:999,p2.alive?p2.y:999)<40;
     wantCY=baseCY+(highFly?18:68)*followS;
+    if(kinetic&&me.ground&&me._vis){
+      const contact=clamp01((timeMs/1000-me._vis.landAt)/.155);
+      wantCY+=3.5*Math.sin(contact*Math.PI)*me._vis.landImpact;
+    }
   }
   // 背景の外が見えない範囲に視点中心を制限する（端の帯・切れ目対策）
   { const halfW2=(W/2)/camScale;
@@ -18406,7 +18474,10 @@ function draw(){
   // 万一背景キャッシュの外が出ても帯にならないよう、空の色で画面全体を先に塗る
   ctx.fillStyle=currentBgTheme().sky[2];
   ctx.fillRect(camLeft-160,camTop-160,(camRight-camLeft)+320,viewH+320);
-  drawBG();
+  if(kinetic){
+    const parallax=clamp((camCX-WORLD_CX)*.22,Math.min(0,camRight-BG_X-BG_W),Math.max(0,camLeft-BG_X));
+    ctx.save();ctx.translate(parallax,0);drawBG();ctx.restore();
+  }else drawBG();
   if(mode!=='practice'&&!(mode==='spectate'&&streamMode)){
     ctx.fillStyle='rgba(14,17,18,.15)';
     ctx.fillRect(camLeft-120,camTop-120,(camRight-camLeft)+240,viewH+240);
