@@ -2526,7 +2526,7 @@ body.portraitRotated #lobbyLangBtn{display:none!important}
 </div>
 <script>
 "use strict";
-const BUILD_VERSION='v2027.01.02-rush';
+const BUILD_VERSION='v2027.01.02-impact';
 // ---------- 1タップ＝1反応ガード＋離して反応（2026-12-27 本人指示
 // 「一回のタップで誤反応しないようにして」、2026-12-29 本人指示
 // 「ボタンは触って離す動作入れないと反応しないようにして」
@@ -8901,62 +8901,55 @@ function playSfx(name,opt){
         sfxBus=null;
         break;}
       case 'footstep':{ // 足音（2026-12-26 本人指示「足音追加してスキンごとに変えて」）
-        // キャラスキン27種ごとに素材感を変える。同じ音の使い回しなし:
-        // thump=足の重さ(Hz), nf/nHz=靴底ノイズの帯域, dec=減衰, extra=飾り音の種類と音程。
+        // Shoe weight, sole brightness, level
         const FOOT={
-          standard:[150,'bandpass',900,0.09,'pop',520,1.0],   // 軽いポップ
-          mint:[170,'bandpass',1400,0.08,'squeak',900,0.95],  // スニーカーのキュッ
-          sunset:[130,'bandpass',700,0.10,'pop',380,1.0],     // サンダルのぺた
-          grape:[110,'lowpass',600,0.11,'pop',300,0.95],      // ぷにっと柔らかい
-          gold:[190,'bandpass',2400,0.08,'metal',1568,1.1],   // 硬い金属
-          shadow:[75,'lowpass',420,0.13,'soft',0,1.05],       // 重い低音
-          ninja:[120,'lowpass',500,0.07,'soft',0,0.45],       // 静かな忍び足
-          panda:[95,'lowpass',380,0.12,'pop',240,0.8],        // 柔らかい肉球
-          champion:[180,'bandpass',2000,0.09,'bell',1047,1.05],// 硬い靴＋小さい鐘
-          seifuku:[160,'bandpass',1100,0.09,'wood',700,1.0],  // ローファーの革
-          mahou:[175,'bandpass',1800,0.08,'bell',1568,0.95],  // ヒール＋星の鐘
-          hero:[105,'bandpass',650,0.11,'wood',420,1.15],     // 重いブーツ
-          maid:[155,'bandpass',1250,0.08,'wood',880,0.95],    // メイド靴のコツン
-          idol:[165,'bandpass',1600,0.08,'sleigh',0,0.9],     // ステージ靴＋鈴
-          witch:[140,'bandpass',950,0.10,'wood',560,1.0],     // 魔女ブーツ＋木
-          gakuran:[170,'bandpass',1300,0.08,'wood',760,1.05], // 硬い革靴
-          miko:[135,'bandpass',800,0.10,'sleigh',0,0.85],     // 草履のぺた＋鈴
-          img_silver:[145,'bandpass',1000,0.10,'squeak',640,1.05],// チャンキースニーカー
-          img_magical:[185,'bandpass',2000,0.08,'bell',2093,0.95],// ヒール＋高い星
-          img_witch:[125,'bandpass',850,0.11,'wood',480,1.0], // 低いブーツ＋木
-          img_idol:[160,'bandpass',1500,0.08,'squeak',820,0.95],// スニーカー＋キュッ
-          img_hero:[155,'bandpass',1200,0.08,'pop',620,1.0],  // 軽快なスニーカー
-          img_ruby:[150,'bandpass',1700,0.09,'metal',1319,1.05],// 海賊ブーツ＋金具
-          img_rei:[165,'bandpass',1150,0.08,'wood',980,1.0],  // 探偵の革靴＋高い木
-          img_sora:[90,'lowpass',520,0.13,'squeak',440,1.2],  // 重い宇宙ブーツ
-          img_kon:[175,'bandpass',2100,0.07,'wood',1240,1.0], // 下駄のからん
-          img_xmas:[120,'lowpass',700,0.11,'sleigh',0,0.95],  // 雪ブーツ＋鈴
-          img_aurora:[140,'bandpass',1050,0.09,'wood',640,1.0], // 郵便ブーツ＋革の鞄の音
-          img_crown:[135,'bandpass',900,0.09,'wood',560,1.0], // 黒い革靴＋ロングコート
-          newyear:[130,'bandpass',820,0.10,'sleigh',0,0.85],  // 草履のぺた＋かんざしの鈴
-          img_jellyfish:[125,'bandpass',760,0.11,'pop',430,0.9], // 濡れたメリージェーンのぺた＋泡ポップ
+          standard:[150,900,1.0],
+          mint:[170,1400,0.95],
+          sunset:[130,700,1.0],
+          grape:[110,600,0.95],
+          gold:[190,2400,1.1],
+          shadow:[75,420,1.05],
+          ninja:[120,500,0.45],
+          panda:[95,380,0.8],
+          champion:[180,2000,1.05],
+          seifuku:[160,1100,1.0],
+          mahou:[175,1800,0.95],
+          hero:[105,650,1.15],
+          maid:[155,1250,0.95],
+          idol:[165,1600,0.9],
+          witch:[140,950,1.0],
+          gakuran:[170,1300,1.05],
+          miko:[135,800,0.85],
+          img_silver:[145,1000,1.05],
+          img_magical:[185,2000,0.95],
+          img_witch:[125,850,1.0],
+          img_idol:[160,1500,0.95],
+          img_hero:[155,1200,1.0],
+          img_ruby:[150,1700,1.05],
+          img_rei:[165,1150,1.0],
+          img_sora:[90,520,1.2],
+          img_kon:[175,2100,1.0],
+          img_xmas:[120,700,0.95],
+          img_aurora:[140,1050,1.0],
+          img_crown:[135,900,1.0],
+          newyear:[130,820,0.85],
+          img_jellyfish:[125,760,0.9],
         };
+
         const fp=FOOT[opt&&opt.char]||FOOT.standard;
         const land=!!(opt&&opt.land);
         const distGain=clamp((opt&&opt.gain)!=null?opt.gain:1,0,1.2); // 相手は距離で小さく
-        const footMul=(opt&&opt.foot)?0.92:1; // 左右の足で少し音程を変える
-        const v=0.13*fp[6]*distGain*(land?1.9:1);
+        const footMul=opt?.foot ? .93:1.04;
+        const v=.098*fp[2]*distGain*(land?1.24:1);
         if(v<=0.001)break;
         const fBus=audioCtx.createGain();
         // 足音音量スライダー反映。効果音音量と合わせても合計1.20で頭打ち（音割れ防止）
         fBus.gain.value=Math.min(footstepVolumeMul(),sfxVolumeMul()>0?1.20/sfxVolumeMul():1.5);
         fBus.connect(audioMaster); sfxBus=fBus;
-        const th=fp[0]*footMul*(land?0.8:1), dec=fp[3]*(land?1.6:1);
-        sfxNoise(dec,v*0.85,fp[1],fp[2]*footMul,Math.max(120,fp[2]*0.45),0); // 靴底の摩擦
-        sfxTone('sine',th*1.6,th*0.55,dec+0.03,v,0);                        // 足の重さ
-        if(fp[4]==='pop')sfxPop(fp[5]*footMul,fp[5]*1.5*footMul,0.005,v*0.55);
-        else if(fp[4]==='wood')sfxWoodblock(fp[5]*footMul,0.005,v*0.7);
-        else if(fp[4]==='bell')sfxBell(fp[5]*footMul,0.01,v*0.28,0.35);
-        else if(fp[4]==='metal')sfxBell(fp[5]*footMul,0.005,v*0.22,0.18);
-        else if(fp[4]==='squeak')sfxTone('sine',fp[5]*footMul,fp[5]*1.35*footMul,0.07,v*0.4,0.01);
-        else if(fp[4]==='sleigh')sfxSleighBell(0.01,v*0.35);
-        else if(fp[4]==='soft')sfxNoise(dec+0.04,v*0.5,'lowpass',420,140,0.01);
-        if(land)sfxGrain(0.16,v*0.5,500,1800,0.01,8); // 着地の砂利
+        const sole=clamp(760+.52*fp[1],940,2220)*footMul;
+        sfxNoise(land ? .086:.058,v,'bandpass',sole,sole*.42,0);
+        sfxNoise(land ? .115:.072,v*.86,'lowpass',510+fp[0],170,.004);
+        if(land)sfxTone('sine',121,61,.085,v*.48,.003);
         sfxBus=null;
         break;}
       case 'fallout': // 落ちていく風＋遠い衝撃
@@ -9044,17 +9037,22 @@ function footstepGainFor(f){
   return clamp(1.15-d/900,0.25,1);
 }
 function updateFootsteps(f,moved){
-  if(simMode||roundState!=='fight'||!f.alive||!(moved>0))return;
+  if(simMode||roundState!=='fight'||!f.alive)return;
+  if(!f.ground||f.dashT>0||f.slideT>0||f.strafeT>0||!(moved>0)||moved>60){
+    f.stepAcc=0;return;
+  }
   f.stepAcc=(f.stepAcc||0)+moved;
-  const stride=46; // 約46px進むごとに1歩（走り速度で約0.1秒間隔）
-  if(f.stepAcc>=stride){
-    f.stepAcc%=stride;
+  if(f.stepAcc>=46){
+    f.stepAcc%=46;
+    if(timeMs<(f.nextStepAt||0))return;
+    f.nextStepAt=timeMs+138;
     f.stepFoot=f.stepFoot?0:1;
     playSfx('footstep',{char:f.skinChar,gain:footstepGainFor(f),foot:f.stepFoot});
   }
 }
 function playFootstepLand(f){
-  if(simMode||roundState!=='fight')return;
+  if(simMode||roundState!=='fight'||f.dashT>0||f.slideT>0||f.strafeT>0)return;
+  f.stepAcc=0;f.nextStepAt=timeMs+160;
   playSfx('footstep',{char:f.skinChar,gain:footstepGainFor(f),foot:f.stepFoot||0,land:true});
 }
 
@@ -11849,7 +11847,7 @@ function onlineGuestInterpolate(dt){
     }
     clampFighterToGround(opp);
     opp.anim+=dt*(Math.abs(opp.vx)>30?1.6:0.6);
-    if(opp.ground&&Math.abs(opp.vx)>60)updateFootsteps(opp,Math.abs(opp.x-opp.prevX)); // 相手の足音（距離で小さく）
+    updateFootsteps(opp,opp.ground&&Math.abs(opp.vx)>60?Math.abs(opp.x-opp.prevX):0);
   }
   for(let bi=bullets.length-1;bi>=0;bi--){
     const b=bullets[bi];
@@ -12070,11 +12068,7 @@ function dopaKill(scorer,victim,label){
   if(p1.score+p2.score<=1||dopa.lastScorer!==who){ dopa.streak=1; }
   else dopa.streak++;
   dopa.lastScorer=who;
-  dopaFlash('216,117,100',0.21);
-  dopa.zoom=1;
-
-  dopaRing(vx,vy,duelRed,146,.47,4);
-  dopaSparks(vx,vy,duelPaper,12,420,Math.random()*6.28,6.28);
+  dopa.zoom=scorer.score>=WIN_SCORE ? .82:.52;
   const matchPoint=scorer.score>=WIN_SCORE-1&&scorer.score<WIN_SCORE;
   const sub=dopa.streak>=2?(dopa.streak+'連勝！'):(matchPoint?'MATCH POINT':'');
   dopaBanner(label==='ワンパン！'?'ONE SHOT':label,sub,scorer.color,vx,vy);
@@ -12141,7 +12135,10 @@ function drawHeartOn(c,x,y,r,rot){
 function drawKillFxShape(c,id,x,y,p,seed,baseColor,scale){
   // p: 0→1 の進行度。原点は倒された位置。プレビューでも使う。
   if(!id||id==='none')return;
-  const sc=scale||1, fade=Math.min(1,(1-p)*2.2)*fxVal(1,0.78), ease=1-Math.pow(1-p,3);
+  const u=clamp(p,0,1);
+  p=1-Math.pow(1-u,1.18);
+  const sc=(scale||1)*(.89-.27*Math.pow(1-Math.min(1,u/.14),3)-.07*Math.max(0,(u-.38)/.62));
+  const fade=Math.min(1,(1-p)*2.2)*fxVal(1,.78), ease=1-Math.pow(1-p,3);
   c.save();c.translate(x,y);c.scale(sc,sc);c.lineCap='round';c.lineJoin='round';
   const R=(n)=>killFxRand(seed,n);
   if(id==='explosion'){
@@ -12660,11 +12657,11 @@ function startKillTimeline(scorer,victim,label,cause,scoresBefore){
     stage60:false,stage150:false,stage400:false,stage650:false,
     final:scorer.score>=WIN_SCORE};
   if(effectsEnabled()){
-    burst(killTimeline.x,killTimeline.y,duelRed,15,350);
-    burst(killTimeline.x,killTimeline.y,duelPaper,7,240);
-    dopaFlash('242,235,221',0.18);
-    dopaRing(killTimeline.x,killTimeline.y,duelPaper,64,0.22,2);
-    shake=Math.max(shake,8);
+    burst(killTimeline.x,killTimeline.y,duelRed,fxVal(8,4),270);
+    burst(killTimeline.x,killTimeline.y,duelPaper,fxVal(4,2),180);
+    dopaFlash('242,235,221',killTimeline.final ? .12:.065);
+    dopaRing(killTimeline.x,killTimeline.y,scorer===p1?duelGold:duelBlue,killTimeline.final?84:60,.235,2.6);
+    shake=Math.max(shake,recordMode?3:killTimeline.final?8:5);
   }
   if(killTimeline.final&&replayEligible()){
     replayPending={freezeAt:now+650,
@@ -12679,9 +12676,8 @@ function processKillTimeline(now){
   const victim=killTimeline.victimIdx===0?p1:p2;
   if(effectsEnabled()&&elapsed>=60&&!killTimeline.stage60){
     killTimeline.stage60=true;
-    shake=Math.max(shake,recordMode?6:22);
-    dopaRing(killTimeline.x,killTimeline.y,scorer===p1?duelGold:duelBlue,112,.32,3);
-    dopaSparks(killTimeline.x,killTimeline.y,'#ffffff',18,560,Math.random()*6.28,6.28);
+    const angle=Math.atan2(killTimeline.y-scorer.y-scorer.h/2,killTimeline.x-scorer.x-scorer.w/2);
+    dopaSparks(killTimeline.x,killTimeline.y,duelPaper,fxVal(8,4),435,angle,1.1);
   }
   if(effectsEnabled()&&elapsed>=150&&!killTimeline.stage150){
     killTimeline.stage150=true;
@@ -13910,7 +13906,7 @@ function updateFighter(f,foe,inp,dt){
     }
   }
   if(f.ground){
-    if(Math.abs(f.vx)>60&&f.slideT<=0)updateFootsteps(f,Math.abs(f.vx)*dt); // 走り・歩きの足音
+    updateFootsteps(f,wasGround&&Math.abs(f.vx)>60?Math.abs(f.x-f.prevX):0);
     f.jumps=0; f.coyote=0.13;f.fastFall=false;f.strafeChain=0;
     if(!wasGround&&f.dashStock<2)f.dashStock++; // 着地でダッシュ1つ回復
     if(!wasGround&&preLandVy>240){ playFootstepLand(f); // 着地音もスキン別の足音（強い版）
@@ -17496,7 +17492,7 @@ function drawTrailShape(c,x1,y1,x2,y2,skinId,seed,baseColor,width){
   const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
   c.save();c.lineCap='round';
   if(id==='standard'){
-    const n=14;
+    const n=len<110?9:14;
     c.strokeStyle=baseColor;
     for(let i=0;i<n;i++){
       const t0=i/n,t1=(i+1)/n,tm=(t0+t1)/2;
@@ -17506,7 +17502,7 @@ function drawTrailShape(c,x1,y1,x2,y2,skinId,seed,baseColor,width){
     }
     c.globalAlpha=1;
   }else if(id==='lightning'){
-    c.shadowColor='#ffe259';c.shadowBlur=8;
+    c.shadowColor='#ffe259';c.shadowBlur=0;
     const n=Math.max(6,Math.min(14,Math.round(len/24)));
     for(let i=0;i<n;i++){
       const t0=i/n,t1=(i+1)/n,tm=(t0+t1)/2;
@@ -17523,7 +17519,7 @@ function drawTrailShape(c,x1,y1,x2,y2,skinId,seed,baseColor,width){
     // チャンピオンの弾道（大会報酬・神々しい）: 金の光の柱＋二重の光レール＋
     // 回る金の円陣＋王冠モチーフ＋金粉。一発の王冠（黒・白・深紅・金）と合わせる
     const n=16,px=-uy,py=ux; // 進行方向に垂直な単位ベクトル
-    c.shadowColor='#ffd23d';c.shadowBlur=12;
+    c.shadowColor='#ffd23d';c.shadowBlur=0;
     // 外側の神々しい発光
     for(let i=0;i<n;i++){
       const t0=i/n,t1=(i+1)/n,tm=(t0+t1)/2;
@@ -17563,7 +17559,7 @@ function drawTrailShape(c,x1,y1,x2,y2,skinId,seed,baseColor,width){
       c.beginPath();c.moveTo(x1+dx*t0,y1+dy*t0);c.lineTo(x1+dx*t1,y1+dy*t1);c.stroke();
     }
     // 回る金の円陣（刻み付き二重リング）と光条・金粉
-    const ringN=Math.max(3,Math.min(6,Math.round(len/34)));
+    const ringN=Math.max(1,Math.min(4,Math.floor(len/43)));
     for(let i=1;i<=ringN;i++){
       const t=i/(ringN+0.6),cx=x1+dx*t,cy=y1+dy*t;
       const r=width*(1.15+0.85*t),rot=seed*1.7+i*1.3;
@@ -17589,11 +17585,11 @@ function drawTrailShape(c,x1,y1,x2,y2,skinId,seed,baseColor,width){
     }
     // 王冠モチーフ（弾の少し後ろ、深紅の宝石入り）
     {
-      const t=0.84,cx=x1+dx*t+px*width*1.5,cy=y1+dy*t+py*width*1.5;
+      const t=0.61,cx=x1+dx*t+px*width*1.5,cy=y1+dy*t+py*width*1.5;
       const s=width*0.95;
       c.globalAlpha=0.95;
       c.save();c.translate(cx,cy);c.rotate(Math.atan2(dy,dx));
-      c.shadowColor='#ffd23d';c.shadowBlur=8;
+      c.shadowColor='#ffd23d';c.shadowBlur=0;
       c.fillStyle='#ffd23d';
       c.beginPath();
       c.moveTo(-s,s*0.55);c.lineTo(-s,-s*0.35);c.lineTo(-s*0.45,s*0.05);
@@ -17609,11 +17605,11 @@ function drawTrailShape(c,x1,y1,x2,y2,skinId,seed,baseColor,width){
     }
     c.globalAlpha=1;
   }else{
-    const n=14;
+    const n=len<110?9:14;
     // 外側の発光（尾ほど薄く）
     for(let i=0;i<n;i++){
       const t0=i/n,t1=(i+1)/n,tm=(t0+t1)/2;
-      c.globalAlpha=0.32*(0.12+0.88*tm);
+      c.globalAlpha=0.16*(0.12+0.88*tm);
       c.lineWidth=width*2.1*(0.30+0.80*tm);
       c.strokeStyle=trailColorAt(id,t0)||baseColor;
       c.beginPath();c.moveTo(x1+dx*t0,y1+dy*t0);c.lineTo(x1+dx*t1,y1+dy*t1);c.stroke();
@@ -17623,7 +17619,7 @@ function drawTrailShape(c,x1,y1,x2,y2,skinId,seed,baseColor,width){
       c.globalAlpha=0.22+0.78*tm;
       c.strokeStyle=trailColorAt(id,t0)||baseColor;
       c.lineWidth=width*(id==='flame'?1.25:1.08)*(0.28+0.82*tm);
-      if(id==='flame'||id==='galaxy'){c.shadowColor=c.strokeStyle;c.shadowBlur=9;}
+      if(id==='flame'||id==='galaxy'){c.shadowColor=c.strokeStyle;c.shadowBlur=0;}
       c.beginPath();c.moveTo(x1+dx*t0,y1+dy*t0);c.lineTo(x1+dx*t1,y1+dy*t1);c.stroke();
     }
     c.shadowBlur=0;
@@ -17637,10 +17633,10 @@ function drawTrailShape(c,x1,y1,x2,y2,skinId,seed,baseColor,width){
     }
     c.globalAlpha=1;
     // 飾り: 星・結晶・花びら・紙吹雪を軌跡に散らす（長い弾道では数を増やす）
-    const decoN=Math.max(6,Math.min(11,Math.round(len/24)));
+    const decoN=Math.max(1,Math.min(8,Math.floor(len/30)));
     for(let i=1;i<=decoN;i++){
-      const t=i/(decoN+1),px=x1+dx*t,py=y1+dy*t+Math.sin(seed*3+i*2.1)*6;
-      c.globalAlpha=0.30+0.70*t;
+      const t=i/(decoN+1),px=x1+dx*t,py=y1+dy*t+Math.sin(seed*3+i*2.1)*3;
+      c.globalAlpha=0.22+0.50*t;
       c.fillStyle=trailColorAt(id,t)||baseColor;
       if(id==='sparkle'||id==='galaxy')drawStarOn(c,px,py,4.5);
       else if(id==='ice'){c.save();c.translate(px,py);c.rotate(seed+i);
@@ -18569,24 +18565,23 @@ function draw(){
       (BULLET_SPEED_MAX-BULLET_SPEED_START),0,1);
     // 弾道の長さ（2026-12-27 本人指示「弾道ながくして」）: 旧0.045〜0.065秒分
     // （約20〜49px）→ 0.135〜0.190秒分（約59〜144px、約3倍）。判定は不変
-    const trailT=0.135+0.055*bRatio;
+    const trailT=.112+.014*bRatio;
+    const ink=b.countered?'#ffe259':(skinItem('char',b.owner.skinChar).color||b.owner.color);
+    const angle=Math.atan2(b.vy,b.vx),ux=Math.cos(angle),uy=Math.sin(angle);
     drawTrailShape(ctx,b.x-b.vx*trailT,b.y-b.vy*trailT,
-      b.x,b.y,b.owner.skinTrail||'standard',(b.id||0)+timeMs/700,
-      b.countered?'#ffe259':(skinItem('char',b.owner.skinChar).color||b.owner.color),6.5+3*bRatio);
+      b.x-ux*5,b.y-uy*5,b.owner.skinTrail||'standard',(b.id||0)+timeMs/700,ink,4.6+1.3*bRatio);
     { // 玉スキン（音なし・判定は従来の円のまま）。配信用は大きく輪郭付き
       const stream=mode==='spectate'&&streamMode;
       if(stream){ctx.fillStyle=b.owner.color;ctx.beginPath();ctx.arc(b.x,b.y,10+2.4*bRatio,0,7);ctx.fill();
         ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=2;ctx.stroke();}
-      drawBulletShape(ctx,b.x,b.y,b.owner.skinBullet||'standard',
-        Math.atan2(b.vy,b.vx),(b.id||0)+timeMs/700,
-        recordMode?7.5:(stream?6.2+1.6*bRatio:5.6+1.6*bRatio),
-        b.countered?'#ffe259':(skinItem('char',b.owner.skinChar).color||b.owner.color));
-      // The short center streak is independent of the equipped trail.
-      const streakTime=.020;
-      ctx.beginPath();ctx.moveTo(b.x-b.vx*streakTime,b.y-b.vy*streakTime);ctx.lineTo(b.x,b.y);
-      ctx.lineWidth=1.6/camScale;
-      ctx.strokeStyle=b.countered?'#fff0db':'rgba(246,241,225,.86)';
-      ctx.stroke();
+      const r=recordMode?7.5:(stream?6.2+1.6*bRatio:5.6+1.6*bRatio);
+      ctx.save();ctx.translate(b.x,b.y);ctx.rotate(angle);
+      ctx.fillStyle='rgba(251,244,220,.87)';
+      ctx.beginPath();ctx.moveTo(-r*3.7,0);ctx.lineTo(-r*.6,-1.3);ctx.lineTo(-r*.6,1.3);ctx.fill();
+      ctx.fillStyle='#141c2a';ctx.beginPath();ctx.arc(0,0,r+1.25,0,7);ctx.fill();
+      ctx.strokeStyle=b.countered?'#ffdf79':'#fff6df';ctx.lineWidth=1.55;
+      ctx.beginPath();ctx.arc(0,0,r+.32,-2.08,2.08);ctx.stroke();ctx.restore();
+      drawBulletShape(ctx,b.x,b.y,b.owner.skinBullet||'standard',angle,(b.id||0)+timeMs/700,r,ink);
     }
   }
   for(const pt of particles){
@@ -19574,7 +19569,7 @@ function drawBulletShape(c,x,y,id,angle,t,r,color){
       c.fillStyle='#ffb7d5';c.beginPath();c.ellipse(0,-r*0.62,r*0.5,r*0.72,0,0,7);c.fill();
       c.strokeStyle='rgba(190,90,130,.6)';c.lineWidth=1;c.stroke();c.restore();}
       circ(r*0.34,'#fff3b0');break;
-    case 'coin': {const sq=Math.abs(Math.cos(spin*1.6))*0.75+0.25;c.scale(sq,1);
+    case 'coin': {const sq=Math.abs(Math.cos(spin*1.6))*0.48+0.52;c.scale(sq,1);
       circ(r,'#ffd23d');c.strokeStyle='#b97e0a';c.lineWidth=r*0.18;
       c.beginPath();c.arc(0,0,r*0.68,0,7);c.stroke();
       c.fillStyle='#b97e0a';c.font='bold '+(r*1.05)+'px sans-serif';c.textAlign='center';
